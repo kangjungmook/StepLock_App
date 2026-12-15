@@ -186,8 +186,15 @@ private fun StepLockNavGraph(
                 },
                 onSocialLogin = viewModel::signInWithSocial,
                 onGuestContinue = {
-                    viewModel.continueAsGuest()
-                    navController.navigate(Route.tutorial())
+                    if (trigger == LoginTrigger.AppStart) {
+                        viewModel.continueAsGuest()
+                        navController.navigate(Route.tutorial())
+                    } else {
+                        // 설정 등에서 로그인하러 왔다가 그만두는 경우입니다. 전에는 여기서도
+                        // 튜토리얼로 보내서, 이미 쓰던 사람이 튜토리얼 · 권한 안내를 처음부터
+                        // 다시 거쳐야 했습니다. 온 곳으로 돌아갑니다.
+                        navController.popBackStack()
+                    }
                 },
                 onForgotPassword = viewModel::requestPasswordReset,
                 trigger = trigger,

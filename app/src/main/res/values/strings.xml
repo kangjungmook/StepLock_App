@@ -30,6 +30,8 @@
     <string name="login_signup_prompt">계정이 없으신가요?</string>
     <string name="login_signup_action">회원가입</string>
     <string name="login_guest">로그인 없이 둘러보기</string>
+    <!-- 설정 등에서 로그인하러 왔을 때. 둘러볼 곳으로 가는 게 아니라 온 화면으로 돌아갑니다. -->
+    <string name="login_skip_back">로그인하지 않고 돌아가기</string>
     <string name="login_submitting">로그인 중…</string>
     <string name="login_error_email">이메일 주소를 다시 확인해 주세요</string>
     <string name="login_error_password">비밀번호는 6자 이상이어야 해요</string>

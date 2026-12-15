@@ -17,6 +17,7 @@ import com.steplock.app.MainActivity
 import com.steplock.app.R
 import com.steplock.app.data.AppUsageReader
 import com.steplock.app.data.DailyStat
+import com.steplock.app.data.DaySteps
 import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.ShortFormState
 import com.steplock.app.data.ShortFormTarget
@@ -75,8 +76,8 @@ class AppWatchService : Service() {
         if (repository.preferences.first().pomodoro.isRunning) startFocusService()
         val sleepRepository = SleepRepository(this, repository)
         val preferences = repository.preferences.stateIn(scope)
-        val steps = StepTracker(this, repository).todaySteps()
-            .stateIn(scope, SharingStarted.Eagerly, 0)
+        val steps = StepTracker(this, repository).dailySteps()
+            .stateIn(scope, SharingStarted.Eagerly, DaySteps(LocalDate.now(), 0))
         var lastSleepRefreshAt = 0L
         var lastRecordAt = 0L
         // 이 서비스가 **잠긴 상태를 본 적이 있는지**. 서비스가 막 떠서 처음 본 게
@@ -95,7 +96,10 @@ class AppWatchService : Service() {
         var shortFormCheckedAt = 0L
 
         while (currentCoroutineContext().isActive) {
-            val current = preferences.value
+            val today = LocalDate.now()
+            // 자정을 넘긴 직후에는 흐름이 어제 기준의 "오늘" 값을 들고 있습니다.
+            // 그대로 쓰면 어제 집중 세션·수면으로 오늘 잠금이 풀립니다.
+            val current = repository.freshForToday(preferences.value, today)
             val now = System.currentTimeMillis()
 
             // 수면은 Health Connect를 매초 읽을 수 없어 캐시를 주기적으로만 갱신합니다.
@@ -107,8 +111,11 @@ class AppWatchService : Service() {
             val stat = DailyStat(
                 deviceUuid = current.settings.deviceUuid,
                 accountId = current.settings.accountId,
-                date = LocalDate.now(),
-                steps = steps.value,
+                date = today,
+                // 걸음도 같습니다 — 자정 직후 아직 다시 계산되지 않은 값은 어제 것이라
+                // 버립니다. 전에는 이 값이 오늘 기록에 남아(같은 날은 큰 값을 남기므로)
+                // 하루 종일 어제 걸음으로 잠금이 풀려 있었습니다.
+                steps = steps.value.takeIf { it.date == today }?.steps ?: 0,
                 sleepMinutes = current.sleepMinutesToday,
                 pomodoroSessions = current.pomodoro.sessionsToday,
             )
@@ -167,18 +174,24 @@ class AppWatchService : Service() {
             // 앱을 열어 볼 필요가 없게 합니다. 날짜가 바뀌면 다시 셉니다.
             // 집중 중에는 조건을 채웠어도 잠겨 있으니 "열렸어요"라고 하지 않습니다.
             // 세션이 끝나 실제로 열리는 순간 알립니다.
-            val unlockedNow = current.settings.blockedAppIds.isNotEmpty() &&
+            val hasBlockedApps = current.settings.blockedAppIds.isNotEmpty()
+            val unlockedNow = hasBlockedApps &&
                 !current.pomodoro.isRunning &&
                 UnlockEvaluator.isUnlocked(current.settings, stat)
             if (sawLockedOn != stat.date) {
                 sawLocked = false
                 sawLockedOn = stat.date
             }
-            if (!unlockedNow) {
-                sawLocked = true
-            } else if (sawLocked) {
-                sawLocked = false
-                notifyUnlocked()
+            when {
+                // 잠근 앱이 없으면 잠긴 것도 열린 것도 아닙니다. 전에는 이때를 "잠김"으로
+                // 세어서, 조건을 이미 채운 날 앱을 처음 잠그면 곧바로 "해냈어요! 오늘은
+                // 열어 둘게요"가 떴습니다 — 잠긴 적이 없는데 열렸다고 알린 셈입니다.
+                !hasBlockedApps -> sawLocked = false
+                !unlockedNow -> sawLocked = true
+                sawLocked -> {
+                    sawLocked = false
+                    notifyUnlocked()
+                }
             }
 
             // 저녁 산책 응원 — 하루 한 번, 저녁에 걸음만 모자라 잠겨 있을 때.

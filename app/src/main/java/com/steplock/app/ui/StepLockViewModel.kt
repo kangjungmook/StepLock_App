@@ -24,6 +24,7 @@ import com.steplock.app.data.StreakCalculator
 import com.steplock.app.data.StepTracker
 import com.steplock.app.data.SyncRepository
 import com.steplock.app.data.ThemeMode
+import com.steplock.app.data.currentDates
 import com.steplock.app.service.PomodoroService
 import com.steplock.app.ui.components.SocialProvider
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -175,12 +176,21 @@ class StepLockViewModel(
 
     /** 설정이 DataStore에서 올라오기 전에는 null입니다. */
     val uiState: StateFlow<StepLockUiState?> =
-        combine(repository.preferences, stepTracker.todaySteps()) { prefs, steps ->
+        combine(
+            repository.preferences,
+            stepTracker.dailySteps(),
+            // 자정에 한 번 더 계산하게 합니다. 앱을 켜 둔 채 자정을 넘기면 저장도 걸음도
+            // 바뀌지 않아, 홈이 어제 숫자를 오늘로 보여 주고 그 값이 오늘 기록에 남았습니다.
+            currentDates(),
+        ) { latest, daySteps, _ ->
+            val date = LocalDate.now()
+            val prefs = repository.freshForToday(latest, date)
             val today = DailyStat(
                 deviceUuid = prefs.settings.deviceUuid,
                 accountId = prefs.settings.accountId,
-                date = LocalDate.now(),
-                steps = steps,
+                date = date,
+                // 날짜가 다르면 아직 다시 계산되지 않은 어제 걸음입니다.
+                steps = daySteps.steps.takeIf { daySteps.date == date } ?: 0,
                 sleepMinutes = prefs.sleepMinutesToday,
                 pomodoroSessions = prefs.pomodoro.sessionsToday,
                 blockedUsageMinutes = (
@@ -222,7 +232,9 @@ class StepLockViewModel(
     }
 
     val pomodoro: StateFlow<PomodoroUiState?> =
-        combine(repository.preferences, secondTicker) { prefs, _ ->
+        combine(repository.preferences, secondTicker) { latest, _ ->
+            // 자정을 넘기면 어제 세션 수로 "목표 달성"이 남지 않게 다시 읽습니다.
+            val prefs = repository.freshForToday(latest)
             val state = prefs.pomodoro
             val settings = prefs.settings
             val remaining = state.endsAt

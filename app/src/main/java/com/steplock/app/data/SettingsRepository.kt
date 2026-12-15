@@ -152,52 +152,62 @@ class SettingsRepository(context: Context) {
     suspend fun updateSettings(transform: (LockSettings) -> LockSettings) {
         store.edit { prefs ->
             prefs.materializeDueRelaxation()
-
-            val current = prefs.readConditions(effective)
-            val previous = prefs.readConditions(desired)
-            val next = transform(previous)
-            val delayDays = current.relaxDelay.days
-
-            // 엄해지는 항목은 지금 적용하고 느슨해지는 항목만 기다립니다.
-            // 통째로 미루면, 완화를 기다리는 동안 새로 고른 앱도 함께 밀려서
-            // 막으려고 고른 앱이 대기가 끝날 때까지 열립니다.
-            val immediate = if (delayDays == 0) next else next.strictestWith(current)
-
-            prefs.writeConditions(effective, immediate)
-            prefs.writeConditions(desired, next)
-
-            when {
-                // 기다릴 완화가 남지 않았습니다.
-                immediate == next -> prefs.remove(Keys.settingsApplyOn)
-
-                // 이미 기다리던 완화보다 **더** 느슨해졌으면 처음부터 다시 셉니다 —
-                // 예약 중에 하나씩 더 풀어 두고 원래 날짜에 한꺼번에 받는 걸
-                // 막습니다. 엄해지는 변경은 날짜를 건드리지 않습니다.
-                next.isLooserThan(previous) || prefs[Keys.settingsApplyOn] == null ->
-                    prefs[Keys.settingsApplyOn] =
-                        LocalDate.now().plusDays(delayDays.toLong()).toString()
-            }
-
+            val next = transform(prefs.readConditions(desired))
+            prefs.applyDesired(next)
             prefs.writeAccountFields(next)
             prefs[Keys.settingsUpdatedAt] = System.currentTimeMillis()
         }
     }
 
     /**
-     * 서버 값이 더 최신일 때 통째로 덮어씁니다. 서버의 시각을 그대로 보관합니다.
+     * 서버 값이 더 최신일 때 받아들입니다. 서버의 시각을 그대로 보관합니다.
      *
-     * 서버 스냅샷은 그 자체가 결론이라 예약을 남겨 두지 않습니다 — 적용 중인 값과
-     * 정해 둔 값을 모두 서버 값으로 맞추고 예약을 지웁니다.
+     * **화면에서 바꾼 것과 같은 규칙**을 탑니다 — 엄해지는 항목은 바로, 느슨해지는 항목은
+     * 이 기기의 대기 기간 뒤에. 전에는 서버 값으로 적용 중인 값까지 곧바로 덮어써서,
+     * 다른 기기(또는 서버 표)에서 목표를 낮추면 대기 기간 없이 **이 기기의 잠금이 바로
+     * 풀렸습니다** — 완화 대기 장치를 통째로 건너뛰는 길이었습니다.
+     * 새로 설치한 기기는 대기 기간이 "바로"라서 서버 값이 그대로 들어옵니다.
      */
     suspend fun applyRemoteSettings(settings: LockSettings, updatedAt: Long) {
         store.edit { prefs ->
-            prefs.writeConditions(effective, settings)
-            prefs.writeConditions(desired, settings)
-            prefs.remove(Keys.settingsApplyOn)
+            prefs.materializeDueRelaxation()
+            prefs.applyDesired(settings)
             // 표시 이름은 서버에서 되살리지 않습니다. 방금 로그인하며 사업자에게서 받은
             // 이름(카카오 닉네임)이 더 정확한데, 서버에는 예전 이름이 남아 있을 수 있습니다.
             settings.accountId?.let { prefs[Keys.accountId] = it }
             prefs[Keys.settingsUpdatedAt] = updatedAt
+        }
+    }
+
+    /**
+     * [next] 를 정해 둔 값으로 삼고, 적용 중인 값에는 엄해진 항목만 바로 넣습니다.
+     *
+     * 대기 기간은 **적용 중인 설정**의 것을 씁니다 — 방금 줄인 기간이 스스로에게
+     * 적용되지 않게.
+     */
+    private fun MutablePreferences.applyDesired(next: LockSettings) {
+        val current = readConditions(effective)
+        val previous = readConditions(desired)
+        val delayDays = current.relaxDelay.days
+
+        // 엄해지는 항목은 지금 적용하고 느슨해지는 항목만 기다립니다.
+        // 통째로 미루면, 완화를 기다리는 동안 새로 고른 앱도 함께 밀려서
+        // 막으려고 고른 앱이 대기가 끝날 때까지 열립니다.
+        val immediate = if (delayDays == 0) next else next.strictestWith(current)
+
+        writeConditions(effective, immediate)
+        writeConditions(desired, next)
+
+        when {
+            // 기다릴 완화가 남지 않았습니다.
+            readConditions(effective) == readConditions(desired) -> remove(Keys.settingsApplyOn)
+
+            // 이미 기다리던 완화보다 **더** 느슨해졌으면 처음부터 다시 셉니다 —
+            // 예약 중에 하나씩 더 풀어 두고 원래 날짜에 한꺼번에 받는 걸
+            // 막습니다. 엄해지는 변경은 날짜를 건드리지 않습니다.
+            next.isLooserThan(previous) || this[Keys.settingsApplyOn] == null ->
+                this[Keys.settingsApplyOn] =
+                    LocalDate.now().plusDays(delayDays.toLong()).toString()
         }
     }
 
@@ -604,14 +614,24 @@ class SettingsRepository(context: Context) {
         )
     }
 
+    /**
+     * 지금 날짜 기준으로 다시 읽은 값. [current] 가 오늘 계산된 것이면 그대로 돌려줍니다.
+     *
+     * 자정을 넘긴 직후 흐름이 들고 있는 값은 어제 기준이라([AppPreferences.readOn]),
+     * 감시 서비스·화면처럼 값을 오래 들고 있는 쪽이 이걸로 맞춥니다.
+     */
+    suspend fun freshForToday(current: AppPreferences, today: LocalDate = LocalDate.now()): AppPreferences =
+        if (current.readOn == today) current else preferences.first()
+
     private fun Preferences.toAppPreferences(): AppPreferences {
+        val today = LocalDate.now()
         val desiredSettings = readConditions(desired)
         val applyOn = this[Keys.settingsApplyOn]
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         // 날짜가 지났으면 읽는 시점에 이미 적용된 것으로 봅니다. 읽기(Flow)는
         // 저장소를 고칠 수 없어서 계산으로 맞추고, 실제 정리는 다음 쓰기 때
         // materializeDueRelaxation() 이 합니다. 앱을 안 열어도 날이 지나면 풀립니다.
-        val due = applyOn != null && !LocalDate.now().isBefore(applyOn)
+        val due = applyOn != null && !today.isBefore(applyOn)
         val settings = if (due) desiredSettings else readConditions(effective)
         val accountId = this[Keys.accountId]
         return AppPreferences(
@@ -624,18 +644,19 @@ class SettingsRepository(context: Context) {
                 this[Keys.guest] == true -> AuthState.Guest
                 else -> AuthState.Unknown
             },
-            sleepMinutesToday = if (this[Keys.sleepMinutesDate] == LocalDate.now().toString()) {
+            sleepMinutesToday = if (this[Keys.sleepMinutesDate] == today.toString()) {
                 this[Keys.sleepMinutes] ?: 0
             } else {
                 0
             },
             settingsUpdatedAt = this[Keys.settingsUpdatedAt] ?: 0L,
-            blockedToday = if (this[Keys.blockedHitsDate] == LocalDate.now().toString()) {
+            readOn = today,
+            blockedToday = if (this[Keys.blockedHitsDate] == today.toString()) {
                 decodeHits(this[Keys.blockedHits].orEmpty())
             } else {
                 emptyMap()
             },
-            usageToday = if (this[Keys.usageDate] == LocalDate.now().toString()) {
+            usageToday = if (this[Keys.usageDate] == today.toString()) {
                 this[Keys.usageMs].orEmpty().mapNotNull { line ->
                     val pkg = line.substringBeforeLast('=', "")
                     val ms = line.substringAfterLast('=').toLongOrNull()
@@ -644,7 +665,7 @@ class SettingsRepository(context: Context) {
             } else {
                 emptyMap()
             },
-            lockedSecondsToday = if (this[Keys.lockedDate] == LocalDate.now().toString()) {
+            lockedSecondsToday = if (this[Keys.lockedDate] == today.toString()) {
                 this[Keys.lockedSeconds] ?: 0L
             } else {
                 0L
@@ -653,7 +674,7 @@ class SettingsRepository(context: Context) {
                 .mapNotNull { decodeDay(it, settings.deviceUuid, accountId) }
                 .sortedBy { it.date },
             temporaryAllow = run {
-                val sameDay = this[Keys.tempAllowDate] == LocalDate.now().toString()
+                val sameDay = this[Keys.tempAllowDate] == today.toString()
                 TemporaryAllowState(
                     allowedUntil = this[Keys.tempAllowUntil],
                     usedToday = if (sameDay) this[Keys.tempAllowCount] ?: 0 else 0,
@@ -662,7 +683,7 @@ class SettingsRepository(context: Context) {
             },
             pomodoro = PomodoroState(
                 endsAt = this[Keys.pomodoroEndsAt],
-                sessionsToday = if (this[Keys.pomodoroSessionsDate] == LocalDate.now().toString()) {
+                sessionsToday = if (this[Keys.pomodoroSessionsDate] == today.toString()) {
                     this[Keys.pomodoroSessionsCount] ?: 0
                 } else {
                     0

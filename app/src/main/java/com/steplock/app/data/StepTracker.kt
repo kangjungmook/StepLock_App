@@ -15,6 +15,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -42,7 +43,12 @@ class StepTracker(
     fun hasPermission(): Boolean = hasActivityRecognitionPermission(context)
 
     /**
-     * 오늘 걸음 수.
+     * 오늘 걸음 수. 날짜가 함께 붙어 있는 값은 [dailySteps] 를 씁니다.
+     */
+    fun todaySteps(): Flow<Int> = dailySteps().map { it.steps }.distinctUntilChanged()
+
+    /**
+     * 날짜가 붙은 오늘 걸음 수.
      *
      * 권한과 센서는 **수집을 시작할 때** 확인합니다. 플로우를 만드는 시점에 한 번만
      * 확인하면 안 됩니다 — 뷰모델은 온보딩보다 먼저 만들어지므로, 그때는 걸음 권한이
@@ -50,11 +56,17 @@ class StepTracker(
      * 준 뒤에도 **앱을 완전히 종료하기 전까지 걸음이 0에서 멈춰 있었습니다.**
      *
      * 그래서 권한이 없으면 0을 내보내며 기다리다가, 생기는 즉시 센서로 넘어갑니다.
+     *
+     * **자정이 지나면 마지막 누적값으로 다시 계산합니다**([currentDates]). 걸음 센서는
+     * 걸을 때만 값을 주므로, 그러지 않으면 자다가 자정을 넘긴 사람의 "오늘 걸음"이 첫
+     * 걸음을 뗄 때까지 어제 숫자로 남았습니다 — 어제 걸음으로 오늘 잠금이 풀리고, 그
+     * 숫자가 오늘 기록으로 저장됐습니다. 받는 쪽은 [DaySteps.date] 가 오늘이 아니면
+     * 낡은 값으로 보고 버리면 됩니다.
      */
-    fun todaySteps(): Flow<Int> = flow {
+    fun dailySteps(): Flow<DaySteps> = flow {
         // 첫 값을 바로 내보냅니다. 이 플로우가 combine 의 한쪽이라서, 여기서
         // 아무것도 내보내지 않으면 홈 화면 전체가 빈 채로 대기합니다.
-        emit(0)
+        emit(DaySteps(LocalDate.now(), 0))
 
         while (true) {
             val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
@@ -62,13 +74,19 @@ class StepTracker(
             if (sensor == null) return@flow
             if (hasPermission()) {
                 emitAll(
-                    counterTotals(sensor).map { total ->
+                    // 날짜 흐름은 다시 계산할 때를 알려 줄 뿐이고, 날짜는 지금 다시
+                    // 읽습니다 — 깊은 잠에서 늦게 깬 날짜 흐름이 하루 늦은 값을 들고 있어도
+                    // 걸음이 엉뚱한 날로 가지 않습니다.
+                    combine(counterTotals(sensor), currentDates()) { total, _ ->
                         val today = LocalDate.now()
-                        repository.countTodaySteps(
-                            total = total,
-                            today = today,
-                            bootCount = currentBootCount(),
-                            bootedToday = bootedOn(today),
+                        DaySteps(
+                            date = today,
+                            steps = repository.countTodaySteps(
+                                total = total,
+                                today = today,
+                                bootCount = currentBootCount(),
+                                bootedToday = bootedOn(today),
+                            ),
                         )
                     },
                 )
@@ -106,6 +124,9 @@ class StepTracker(
         return bootedAt.atZone(ZoneId.systemDefault()).toLocalDate() == today
     }
 }
+
+/** 어느 날의 걸음인지까지 함께 담은 값. */
+data class DaySteps(val date: LocalDate, val steps: Int)
 
 /** 권한이 생겼는지 다시 확인하는 간격. 온보딩에서 허용한 직후 곧 반영됩니다. */
 private const val PERMISSION_POLL_MS = 1_000L
