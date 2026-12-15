@@ -230,7 +230,9 @@ fun LoginScreen(
             )
         }
         TextLink(
-            text = stringResource(R.string.login_guest),
+            text = stringResource(
+                if (trigger == LoginTrigger.AppStart) R.string.login_guest else R.string.login_skip_back,
+            ),
             onClick = onGuestContinue,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -191,6 +191,13 @@ data class AppPreferences(
     val usageToday: Map<String, Long> = emptyMap(),
     /** 오늘 잠금이 걸려 있던 시간(초). */
     val lockedSecondsToday: Long = 0L,
+    /**
+     * 이 값을 계산한 날. "오늘" 값들(수면 · 세션 수 · 임시 허용 · 막은 횟수 …)은 읽는
+     * 순간의 날짜로 고르는데, DataStore 흐름은 저장할 때만 새 값을 내보냅니다. 그래서
+     * 자정을 넘겨 아무것도 저장하지 않으면 **어제의 "오늘" 값**이 남습니다. 받는 쪽은
+     * 이 날짜가 오늘이 아니면 다시 읽어야 합니다.
+     */
+    val readOn: LocalDate = LocalDate.now(),
 )
 
 /**

@@ -52,7 +52,9 @@ class SyncRepository(private val settingsRepository: SettingsRepository) {
 
         if (remoteSettings != null && remoteSettings.updatedAtMillis() > localUpdatedAt) {
             settingsRepository.applyRemoteSettings(
-                settings = remoteSettings.toSettings(local.settings),
+                // 서버에 없는 값(대기 기간 · 쇼츠만)은 이 기기에서 정해 둔 값을 그대로 둡니다.
+                // 적용 중인 값을 바탕으로 삼으면 기다리던 완화가 말없이 취소됩니다.
+                settings = remoteSettings.toSettings(local.desiredSettings),
                 updatedAt = remoteSettings.updatedAtMillis(),
             )
         } else {
