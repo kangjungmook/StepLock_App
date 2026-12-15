@@ -157,6 +157,9 @@
     <!-- 권한이 꺼져 잠금이 멈춘 상태 — "감지 중"이 거짓이 되지 않게 알려 줍니다 -->
     <string name="home_watch_stopped">잠금이 멈춰 있어요</string>
     <string name="home_steps_stopped">걸음 수를 세지 못하고 있어요</string>
+    <string name="home_step_sensor_title">이 폰에서는 걸음을 셀 수 없어요</string>
+    <string name="home_step_sensor_missing_desc">걸음 센서가 없는 기기예요. 눌러서 수면이나 집중 타이머 조건으로 바꿔 주세요</string>
+    <string name="home_step_sensor_failed_desc">걸음 센서를 켜지 못했어요. 폰을 다시 켜 보고, 그래도 0보면 눌러서 다른 조건으로 바꿔 주세요</string>
     <string name="home_permission_usage">사용 정보 접근 권한이 꺼졌어요. 눌러서 다시 켜 주세요</string>
     <string name="home_permission_overlay">다른 앱 위에 표시 권한이 꺼졌어요. 눌러서 다시 켜 주세요</string>
     <string name="home_permission_activity">걸음 수 접근 권한이 꺼졌어요. 눌러서 다시 켜 주세요</string>

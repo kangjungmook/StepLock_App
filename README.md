@@ -233,6 +233,18 @@
   듣고 있기 때문입니다.
 - 이 규칙은 기기에서 재현하기 어려워 단위 테스트로 확인합니다
   ([`StepCountingTest.kt`](app/src/test/java/com/steplock/app/data/StepCountingTest.kt), CI `unit-tests` 잡).
+- **걸음 센서가 없는 기기**(일부 보급형 · 태블릿)이거나 센서 등록이 거절되면 걸음을 셀 수
+  없습니다. 걸음 조건을 켜 두었으면 홈에 "이 폰에서는 걸음을 셀 수 없어요"가 뜨고, 누르면 설정으로
+  가서 다른 조건으로 바꿀 수 있습니다(`stepSensorState`).
+
+**걸음이 0에서 늘지 않을 때** — 디버그 APK를 깔고 컴퓨터에 연결해 확인합니다.
+
+```bash
+adb logcat -s StepLockSteps
+# "걸음 센서(TYPE_STEP_COUNTER)가 없는 기기입니다"  → 기기에 센서가 없음
+# "걸음 센서 등록 실패: ..."                        → 센서는 있으나 등록이 거절됨
+# "걸음 센서 등록 성공: ..." 뒤에 누적값이 안 찍힘   → 센서가 값을 보내지 않음(제조사 절전 등)
+```
 
 수면은 Health Connect의 `SleepSessionRecord` 중 **오늘 끝난 세션**을 분으로 합칩니다
 ([`SleepMinutes.kt`](app/src/main/java/com/steplock/app/data/SleepMinutes.kt)) — 어젯밤 23시에 자서

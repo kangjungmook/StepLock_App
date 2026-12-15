@@ -10,7 +10,9 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.ContextCompat
+import com.steplock.app.BuildConfig
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -70,8 +72,12 @@ class StepTracker(
 
         while (true) {
             val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            // 센서가 없는 기기에서는 기다려도 생기지 않습니다.
-            if (sensor == null) return@flow
+            // 센서가 없는 기기에서는 기다려도 생기지 않습니다. 홈이 [stepSensorState] 로
+            // 알립니다 — 전에는 아무 안내 없이 0보에 머물렀습니다.
+            if (sensor == null) {
+                debugLog { "걸음 센서(TYPE_STEP_COUNTER)가 없는 기기입니다" }
+                return@flow
+            }
             if (hasPermission()) {
                 emitAll(
                     // 날짜 흐름은 다시 계산할 때를 알려 줄 뿐이고, 날짜는 지금 다시
@@ -100,12 +106,26 @@ class StepTracker(
     private fun counterTotals(sensor: Sensor): Flow<Long> = callbackFlow {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                trySend(event.values.firstOrNull()?.toLong() ?: 0L)
+                val total = event.values.firstOrNull()?.toLong() ?: 0L
+                debugLog { "걸음 센서 누적값 $total" }
+                trySend(total)
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
-        sensorManager?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        val registered = sensorManager?.registerListener(
+            listener,
+            sensor,
+            SensorManager.SENSOR_DELAY_NORMAL,
+        ) == true
+        StepSensorStatus.registerFailed = !registered
+        debugLog { "걸음 센서 등록 ${if (registered) "성공" else "실패"}: ${sensor.name} (${sensor.vendor})" }
+        // 등록이 안 되면 값이 영영 오지 않습니다. 전에는 이걸 확인하지 않아서 아무 안내
+        // 없이 0보에 머물렀습니다 — 홈이 [stepSensorState] 로 알리게 남겨 두고 끝냅니다.
+        if (!registered) {
+            close()
+            return@callbackFlow
+        }
         awaitClose { sensorManager?.unregisterListener(listener) }
     }
 
@@ -123,6 +143,38 @@ class StepTracker(
         val bootedAt = Instant.ofEpochMilli(System.currentTimeMillis() - SystemClock.elapsedRealtime())
         return bootedAt.atZone(ZoneId.systemDefault()).toLocalDate() == today
     }
+}
+
+/** 걸음을 셀 수 있는 상태인지. 홈이 0보에 멈춘 이유를 알려 주는 데 씁니다. */
+enum class StepSensorState {
+    Ok,
+
+    /** 기기에 걸음 센서가 없습니다. 일부 보급형 기기 · 태블릿이 그렇습니다. */
+    Missing,
+
+    /** 센서는 있는데 등록이 거절됐습니다. 값이 오지 않습니다. */
+    RegisterFailed,
+}
+
+/** 센서 등록 결과. 감시 서비스와 화면이 같은 프로세스라 메모리로 나눕니다. */
+object StepSensorStatus {
+    @Volatile
+    var registerFailed: Boolean = false
+}
+
+fun stepSensorState(context: Context): StepSensorState = when {
+    context.getSystemService(SensorManager::class.java)
+        ?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) == null -> StepSensorState.Missing
+    StepSensorStatus.registerFailed -> StepSensorState.RegisterFailed
+    else -> StepSensorState.Ok
+}
+
+/**
+ * 디버그 빌드에서만 걸음 센서 상황을 남깁니다. 걸음이 0에 멈췄을 때
+ * `adb logcat -s StepLockSteps` 로 센서가 있는지 · 등록됐는지 · 값이 오는지 봅니다.
+ */
+private inline fun debugLog(message: () -> String) {
+    if (BuildConfig.DEBUG) Log.d("StepLockSteps", message())
 }
 
 /** 어느 날의 걸음인지까지 함께 담은 값. */

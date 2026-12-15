@@ -22,7 +22,9 @@ import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.ShortFormState
 import com.steplock.app.data.ShortFormTarget
 import com.steplock.app.data.SleepRepository
+import com.steplock.app.data.StepSensorState
 import com.steplock.app.data.StepTracker
+import com.steplock.app.data.stepSensorState
 import com.steplock.app.data.UnlockEvaluator
 import com.steplock.app.data.hasActivityRecognitionPermission
 import com.steplock.app.system.ForceStopCheck
@@ -205,7 +207,9 @@ class AppWatchService : Service() {
                 current.settings.blockedAppIds.isNotEmpty() &&
                 current.settings.stepsEnabled &&
                 stat.steps < current.settings.stepGoal &&
-                hasActivityRecognitionPermission(this)
+                hasActivityRecognitionPermission(this) &&
+                // 걸음을 셀 수 없는 기기에서는 0보가 진짜가 아니라 권하지 않습니다.
+                stepSensorState(this) == StepSensorState.Ok
             ) {
                 nudgedOn = stat.date
                 notifyEveningWalk(current.settings.stepGoal - stat.steps)

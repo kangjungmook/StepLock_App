@@ -29,6 +29,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.steplock.app.R
 import com.steplock.app.data.AuthState
+import com.steplock.app.data.StepSensorState
+import com.steplock.app.data.stepSensorState
 import com.steplock.app.service.AppWatchService
 import com.steplock.app.system.AppPermissions
 import com.steplock.app.system.PermissionGroup
@@ -319,9 +321,11 @@ private fun StepLockNavGraph(
             // 홈으로 돌아올 때마다 다시 확인합니다.
             var permissionStep by remember { mutableStateOf(nextPermissionStep(context)) }
             var shortFormAccessOn by remember { mutableStateOf(ShortFormAccess.isEnabled(context)) }
+            var stepSensor by remember { mutableStateOf(stepSensorState(context)) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 permissionStep = nextPermissionStep(context)
                 shortFormAccessOn = ShortFormAccess.isEnabled(context)
+                stepSensor = stepSensorState(context)
                 PermissionReturn.cancel()
                 viewModel.refreshSleep()
                 viewModel.recordToday()
@@ -329,6 +333,9 @@ private fun StepLockNavGraph(
             }
             val shortFormStopped = !shortFormAccessOn &&
                 state.settings.shortFormOnly.any { it in state.settings.blockedAppIds }
+            // 권한은 다 있는데 걸음을 셀 수 없는 기기. 전에는 아무 안내 없이 0보에 머물러서
+            // 걸어도 안 느는 고장처럼 보였습니다. 걸음 조건을 켠 사람에게만 알립니다.
+            val stepsUnavailable = state.settings.stepsEnabled && stepSensor != StepSensorState.Ok
             HomeScreen(
                 userName = state.settings.displayName,
                 stat = state.today,
@@ -350,26 +357,33 @@ private fun StepLockNavGraph(
                 // 셋 다 있는데 "쇼츠만" 막기의 접근성 권한만 꺼졌으면 그걸 알립니다 —
                 // 그동안은 앱 전체가 잠겨서, 모르면 앱이 고장 난 줄 압니다.
                 warningTitle = when (permissionStep) {
-                    PermissionStep.Ready -> if (shortFormStopped) {
-                        stringResource(R.string.home_short_form_off_title)
-                    } else {
-                        null
+                    PermissionStep.Ready -> when {
+                        stepsUnavailable -> stringResource(R.string.home_step_sensor_title)
+                        shortFormStopped -> stringResource(R.string.home_short_form_off_title)
+                        else -> null
                     }
                     PermissionStep.ActivityRecognition -> stringResource(R.string.home_steps_stopped)
                     else -> stringResource(R.string.home_watch_stopped)
                 },
                 warningDescription = when (permissionStep) {
-                    PermissionStep.Ready -> if (shortFormStopped) {
-                        stringResource(R.string.home_short_form_off_desc)
-                    } else {
-                        null
+                    PermissionStep.Ready -> when {
+                        stepsUnavailable && stepSensor == StepSensorState.Missing ->
+                            stringResource(R.string.home_step_sensor_missing_desc)
+                        stepsUnavailable -> stringResource(R.string.home_step_sensor_failed_desc)
+                        shortFormStopped -> stringResource(R.string.home_short_form_off_desc)
+                        else -> null
                     }
                     PermissionStep.ActivityRecognition ->
                         stringResource(R.string.home_permission_activity)
                     PermissionStep.UsageAccess -> stringResource(R.string.home_permission_usage)
                     PermissionStep.Overlay -> stringResource(R.string.home_permission_overlay)
                 },
-                onWarningClick = {
+                onWarningClick = onWarningClick@{
+                    // 걸음을 셀 수 없으면 켤 권한이 없습니다. 다른 조건으로 바꾸도록 설정으로.
+                    if (permissionStep == PermissionStep.Ready && stepsUnavailable) {
+                        navController.navigateTab(NavTab.Settings)
+                        return@onWarningClick
+                    }
                     when (permissionStep) {
                         PermissionStep.UsageAccess ->
                             PermissionReturn.watch(context, AppPermissions::hasUsageAccess)
