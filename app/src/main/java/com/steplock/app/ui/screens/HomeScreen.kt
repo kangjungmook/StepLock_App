@@ -126,6 +126,13 @@ fun HomeScreen(
     warningDescription: String?,
     onWarningClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * 고장은 아니지만 해 두면 좋은 일(삼성 헬스 걸음 연결 · 배터리 제한 풀기). 경고보다
+     * 조용하게, 경고가 없을 때만 보입니다. 없으면 null.
+     */
+    hintTitle: String? = null,
+    hintDescription: String? = null,
+    onHintClick: () -> Unit = {},
     /** 집중 세션이 도는 중. 감시 서비스는 이 동안 조건과 무관하게 잠급니다. */
     focusing: Boolean = false,
     /** 임시 허용이 끝나는 시각(epoch ms). 이미 지났을 수 있습니다. */
@@ -180,6 +187,9 @@ fun HomeScreen(
                     description = warningDescription,
                     onClick = onWarningClick,
                 )
+            } else if (hintTitle != null && hintDescription != null) {
+                Spacer(Modifier.height(20.dp))
+                HomeHint(title = hintTitle, description = hintDescription, onClick = onHintClick)
             }
 
             when {
@@ -967,6 +977,23 @@ private fun PermissionWarning(title: String, description: String, onClick: () ->
     }
 }
 
+/** 경고(진홍 테두리)보다 한 단계 조용한 안내 — 테두리 없이 옅은 면 한 장. */
+@Composable
+private fun HomeHint(title: String, description: String, onClick: () -> Unit) {
+    SlPanel(
+        containerColor = SlColor.SurfaceAlt,
+        borderColor = SlColor.SurfaceAlt,
+        contentPadding = PaddingValues(SlDimen.PanelPadding),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    ) {
+        SlDetailRow(
+            title = title,
+            description = description,
+            trailing = { SlChevron() },
+        )
+    }
+}
+
 @Composable
 private fun DetectingStatus() {
     Row(
@@ -1116,6 +1143,33 @@ private fun HomeScreenPreview() {
             warningTitle = null,
             warningDescription = null,
             onWarningClick = {},
+            weekly = SampleData.weekly,
+            blockedToday = SampleData.blockedToday,
+            usageToday = SampleData.usageToday,
+        )
+    }
+}
+
+/** 고장은 아니지만 해 두면 좋은 일 — 삼성 헬스 걸음 연결 안내. */
+@Preview(widthDp = 412, heightDp = 892, name = "Hint")
+@Composable
+private fun HomeScreenHintPreview() {
+    StepLockTheme {
+        HomeScreen(
+            userName = SampleData.settings.displayName,
+            stat = SampleData.today.copy(steps = 0),
+            settings = SampleData.settings,
+            apps = SampleData.apps,
+            selectedTab = NavTab.Home,
+            onTabSelected = {},
+            onManageLocks = {},
+            onPomodoroClick = {},
+            streak = 5,
+            warningTitle = null,
+            warningDescription = null,
+            onWarningClick = {},
+            hintTitle = stringResource(R.string.home_hint_health_title),
+            hintDescription = stringResource(R.string.home_hint_health_desc),
             weekly = SampleData.weekly,
             blockedToday = SampleData.blockedToday,
             usageToday = SampleData.usageToday,

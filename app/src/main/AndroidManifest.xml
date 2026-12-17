@@ -13,6 +13,8 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <!-- 삼성 헬스 등이 Health Connect에 남긴 걸음. 폰 센서가 걸음을 못 셀 때 대신 씁니다. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
     <!--
       광고 ID. AdMob 이 광고를 고르는 데 씁니다. 이 권한을 선언하면 플레이 콘솔
       데이터 안전성에서도 "광고 ID 수집"을 함께 밝혀야 합니다(docs/play-store-checklist.md).

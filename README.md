@@ -246,6 +246,18 @@ adb logcat -s StepLockSteps
 # "걸음 센서 등록 성공: ..." 뒤에 누적값이 안 찍힘   → 센서가 값을 보내지 않음(제조사 절전 등)
 ```
 
+**삼성 헬스 걸음 함께 쓰기.** 폰 센서와 별도로 Health Connect의 오늘 걸음(`StepsRecord` 합계)을
+읽어 **둘 중 큰 쪽**을 씁니다([`HealthStepsRepository.kt`](app/src/main/java/com/steplock/app/data/HealthStepsRepository.kt),
+`combinedSteps`). 더하지 않는 건 삼성 헬스가 대개 같은 폰의 같은 걸음을 세기 때문입니다.
+홈은 센서가 없거나 오늘 0보에 머물러 있으면 "삼성 헬스 걸음도 함께 셀까요?"를 띄우고, 누르면 걸음
+읽기 권한을 묻습니다. 감시 서비스가 2분마다 다시 읽습니다. 허용해도 0이면 **삼성 헬스 → 설정 →
+Health Connect**에서 걸음 보내기가 켜져 있는지 확인하세요 — 스텝락 쪽에서는 켤 수 없습니다.
+
+**배터리 제한.** 배터리 최적화에서 빠져 있지 않으면(갤럭시의 "절전 상태" 앱 등) 감시 서비스가
+멈춰 잠금과 걸음 세기가 멈출 수 있습니다. 잠근 앱이 있는데 제한이 걸려 있으면 홈이 안내하고, 누르면
+앱 정보 화면이 열립니다(배터리 → "제한 없음"). 바로 묻는 대화상자(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)는
+플레이 정책상 쓰임새가 제한돼 쓰지 않았습니다.
+
 수면은 Health Connect의 `SleepSessionRecord` 중 **오늘 끝난 세션**을 분으로 합칩니다
 ([`SleepMinutes.kt`](app/src/main/java/com/steplock/app/data/SleepMinutes.kt)) — 어젯밤 23시에 자서
 오늘 7시에 깼으면 8시간이 통째로 오늘 몫입니다. 건강 앱들이 수면을 깬 날로 치는 것과 같습니다.

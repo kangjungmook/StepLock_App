@@ -157,6 +157,12 @@
     <!-- 권한이 꺼져 잠금이 멈춘 상태 — "감지 중"이 거짓이 되지 않게 알려 줍니다 -->
     <string name="home_watch_stopped">잠금이 멈춰 있어요</string>
     <string name="home_steps_stopped">걸음 수를 세지 못하고 있어요</string>
+    <string name="home_hint_health_title">삼성 헬스 걸음도 함께 셀까요?</string>
+    <string name="home_hint_health_desc">폰 센서가 걸음을 못 세도 삼성 헬스가 센 걸음으로 잠금이 풀려요. 누르면 걸음 읽기를 허용하는 화면이 열려요.</string>
+    <string name="home_hint_battery_title">잠금이 멈추지 않게 배터리 제한을 풀어 주세요</string>
+    <string name="home_hint_battery_desc">갤럭시는 오래 안 연 앱을 재워서 잠금과 걸음 세기가 멈출 수 있어요. 앱 정보 → 배터리 → \'제한 없음\'을 골라 주세요.</string>
+    <string name="health_steps_permission_denied">걸음 읽기를 허용하지 않아 폰 센서 걸음만 셀게요</string>
+    <string name="home_step_sensor_health_silent_desc">폰 센서가 걸음을 못 세고, 삼성 헬스 걸음도 아직 들어오지 않았어요. 삼성 헬스 → 설정 → Health Connect에서 걸음 보내기를 켜 주세요.</string>
     <string name="home_step_sensor_title">이 폰에서는 걸음을 셀 수 없어요</string>
     <string name="home_step_sensor_missing_desc">걸음 센서가 없는 기기예요. 눌러서 수면이나 집중 타이머 조건으로 바꿔 주세요</string>
     <string name="home_step_sensor_failed_desc">걸음 센서를 켜지 못했어요. 폰을 다시 켜 보고, 그래도 0보면 눌러서 다른 조건으로 바꿔 주세요</string>

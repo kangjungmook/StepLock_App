@@ -20,6 +20,8 @@ import com.steplock.app.data.Pomodoro
 import com.steplock.app.data.RelaxDelay
 import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.SleepRepository
+import com.steplock.app.data.HealthStepsRepository
+import com.steplock.app.data.combinedSteps
 import com.steplock.app.data.StreakCalculator
 import com.steplock.app.data.StepTracker
 import com.steplock.app.data.SyncRepository
@@ -142,6 +144,7 @@ class StepLockViewModel(
     private val repository: SettingsRepository,
     stepTracker: StepTracker,
     private val sleepRepository: SleepRepository,
+    private val healthStepsRepository: HealthStepsRepository,
     private val authRepository: AuthRepository,
     private val syncRepository: SyncRepository,
     private val installedApps: InstalledAppsRepository,
@@ -190,7 +193,11 @@ class StepLockViewModel(
                 accountId = prefs.settings.accountId,
                 date = date,
                 // 날짜가 다르면 아직 다시 계산되지 않은 어제 걸음입니다.
-                steps = daySteps.steps.takeIf { daySteps.date == date } ?: 0,
+                // 삼성 헬스 등이 Health Connect에 남긴 걸음과 큰 쪽을 씁니다 — 감시 서비스와 같은 규칙.
+                steps = combinedSteps(
+                    sensorSteps = daySteps.steps.takeIf { daySteps.date == date } ?: 0,
+                    healthSteps = prefs.healthStepsToday,
+                ),
                 sleepMinutes = prefs.sleepMinutesToday,
                 pomodoroSessions = prefs.pomodoro.sessionsToday,
                 blockedUsageMinutes = (
@@ -309,6 +316,15 @@ class StepLockViewModel(
     fun setSleepEnabled(enabled: Boolean) = edit { it.copy(sleepEnabled = enabled) }
 
     fun isHealthConnectAvailable(): Boolean = sleepRepository.isAvailable()
+
+    val healthStepsPermission: String get() = healthStepsRepository.readPermission
+
+    /** 삼성 헬스 걸음을 읽을 수 있는지. Health Connect가 없는 기기면 false. */
+    suspend fun hasHealthStepsPermission(): Boolean = healthStepsRepository.hasPermission()
+
+    fun refreshHealthSteps() {
+        viewModelScope.launch { healthStepsRepository.refresh() }
+    }
 
     fun refreshSleep() {
         viewModelScope.launch { sleepRepository.refresh() }
@@ -598,6 +614,7 @@ class StepLockViewModel(
                     repository = repository,
                     stepTracker = StepTracker(app, repository),
                     sleepRepository = SleepRepository(app, repository),
+                    healthStepsRepository = HealthStepsRepository(app, repository),
                     authRepository = AuthRepository(),
                     syncRepository = SyncRepository(repository),
                     installedApps = InstalledAppsRepository(app),
