@@ -69,6 +69,7 @@ import com.steplock.app.ui.components.SlDivider
 import com.steplock.app.ui.components.SlEmptyState
 import com.steplock.app.ui.components.SlIcons
 import com.steplock.app.ui.components.SlPanel
+import com.steplock.app.ui.components.SceneryBand
 import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.StepiSays
 import com.steplock.app.ui.theme.SlColor
@@ -198,6 +199,9 @@ fun HomeScreen(
                         )
                         ConditionPreview(conditions = conditions, settings = settings)
                     }
+                    // 앱을 고르면 오를 산 — 아직은 멀리서 보이기만 합니다.
+                    Spacer(Modifier.height(24.dp))
+                    SceneryBand(height = 140.dp, bleed = SlDimen.ScreenPadding)
                 }
 
                 conditions.isEmpty() -> {

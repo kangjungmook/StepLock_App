@@ -55,6 +55,9 @@ class SlPalette(
     val sleepTint: Color,
     val focusInk: Color,
     val focusTint: Color,
+    // 다 채운 날 — 정상에 닿은 숲의 초록. 그 위 숫자는 [onDone].
+    val doneFill: Color,
+    val onDone: Color,
 )
 
 /**
@@ -109,6 +112,8 @@ val LightPalette = SlPalette(
     sleepTint = Color(0xFFE3E8FE), // oklch(93.5% 0.03 275)
     focusInk = Color(0xFF00736F), // oklch(50% 0.09 190) — 띠 위 4.8:1
     focusTint = Color(0xFFD4F0EE), // oklch(93.5% 0.03 190)
+    doneFill = Color(0xFF3E7A5B), // oklch(53% 0.08 160) — 위 숫자 5.0:1
+    onDone = Color(0xFFF4FAF6),
 )
 
 /**
@@ -157,6 +162,8 @@ val DarkPalette = SlPalette(
     sleepTint = Color(0xFF21253A), // oklch(27% 0.04 275)
     focusInk = Color(0xFF73D1CA), // oklch(80% 0.09 190)
     focusTint = Color(0xFF0F2C2A), // oklch(27% 0.035 190)
+    doneFill = Color(0xFF2F5A45), // oklch(42% 0.06 160) — 위 숫자 6.8:1
+    onDone = Color(0xFFE6EFE9),
 )
 
 val LocalSlPalette = staticCompositionLocalOf { LightPalette }
@@ -246,6 +253,10 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusInk
     val FocusTint: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusTint
+    val DoneFill: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.doneFill
+    val OnDone: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.onDone
 
     /** 앱 뱃지는 식별을 위해 각 서비스 색을 유지합니다. */
     object Social {

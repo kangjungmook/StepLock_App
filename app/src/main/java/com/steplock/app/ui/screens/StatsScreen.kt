@@ -69,8 +69,8 @@ import java.util.Locale
  * 통계 — **달력 한 장**.
  *
  * 차트와 요약 칸을 쌓던 화면을 지난 30일 달력 하나로 바꿨습니다. 칸 하나가 하루이고,
- * 채운 날은 흑연, 못 채운 날은 얼마나 갔는지만큼 옅은 회색, 기록이 없는 날은 테두리만,
- * 고른 날은 주황입니다. "얼마나 꾸준했나"는 검은 칸이 이어진 모양으로 보이고,
+ * 채운 날은 숲 초록, 못 채운 날은 얼마나 갔는지만큼 옅은 회색, 기록이 없는 날은 테두리만,
+ * 고른 날은 주황입니다. "얼마나 꾸준했나"는 초록 칸이 이어진 모양으로 보이고,
  * 하루를 누르면 그날의 걸음 · 잠근 앱 사용 · 잠겨 있던 시간이 아래에 나옵니다.
  *
  * 맨 위는 연속 기록 숫자 하나, 맨 아래는 하루 평균 몇 줄 — 그 사이는 달력뿐입니다.
@@ -141,7 +141,7 @@ fun StatsScreen(
                     color = SlColor.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                LegendDot(color = SlColor.TextPrimary, label = stringResource(R.string.stats_legend_done))
+                LegendDot(color = SlColor.DoneFill, label = stringResource(R.string.stats_legend_done))
                 Spacer(Modifier.width(12.dp))
                 LegendDot(color = SlColor.TrackOff, label = stringResource(R.string.stats_legend_not))
             }
@@ -340,7 +340,7 @@ private fun DayCell(
     val partial = lerp(SlColor.TrackOff, SlColor.TextSecondary, (progress * 0.6f).coerceIn(0f, 0.6f))
     val (container, content) = when {
         selected -> SlColor.Brand to SlColor.OnBrand
-        done -> SlColor.TextPrimary to SlColor.Background
+        done -> SlColor.DoneFill to SlColor.OnDone
         empty -> Color.Transparent to SlColor.TextTertiary
         else -> partial to SlColor.TextPrimary
     }
