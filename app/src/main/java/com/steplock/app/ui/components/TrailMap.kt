@@ -90,7 +90,10 @@ fun TrailMap(
             }
             if (ticks.size == 3) {
                 ticks.forEachIndexed { index, label ->
-                    val p = trail.at((index + 1) / 4f * ROAD_END)
+                    val at = (index + 1) / 4f
+                    // 스텝이가 선 자리의 이정표는 그림에 가려 읽히지 않고 겹쳐 지저분해 보입니다.
+                    if (kotlin.math.abs(at - animated) < TICK_CLEARANCE) return@forEachIndexed
+                    val p = trail.at(at * ROAD_END)
                     val layout = textMeasurer.measure(label, tickStyle)
                     drawText(
                         textLayoutResult = layout,
@@ -208,6 +211,9 @@ private const val MARKS = 26
 
 /** 칸이 놓이는 마지막 지점. 그 위는 자물쇠 기둥 자리입니다. */
 private const val ROAD_END = 0.94f
+
+/** 스텝이 곁에서 이정표를 숨기는 거리(진행률). 그림 높이(60dp)가 길의 약 1/8 입니다. */
+private const val TICK_CLEARANCE = 0.1f
 
 private val LOCK_HALF = 16.dp
 private val MASCOT_W = 48.dp

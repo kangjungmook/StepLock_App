@@ -294,22 +294,14 @@ private fun LockingContent(
                 settings = settings,
                 allowUntil = temporaryAllowUntil,
             )
+            // 지금까지 / 목표 — 큰 숫자(남은 양) 바로 아래에 이름을 붙여 둡니다. 길 아래
+            // 끝에 따로 두면 큰 숫자가 둘로 읽혀 어느 쪽이 내 걸음인지 헷갈립니다.
+            Spacer(Modifier.height(24.dp))
+            HeroProgress(
+                current = hero.currentNumber(stat),
+                goal = hero.goalText(settings),
+            )
         }
-        // 왼쪽 아래 — 지금까지 / 목표. 길의 시작점 곁입니다.
-        Text(
-            text = buildAnnotatedString {
-                withStyle(SlText.TrailProgress.toSpanStyle().copy(color = SlColor.TextPrimary)) {
-                    append(hero.currentNumber(stat))
-                }
-                append(" / ")
-                append(hero.goalText(settings))
-            },
-            style = SlText.LabelSm,
-            color = SlColor.TextSecondary,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 20.dp),
-        )
     }
 
     // 집중 타이머가 맨 앞 조건이면 타이머로 가는 길을 길 바로 아래에 둡니다.
@@ -641,6 +633,30 @@ private fun BigHero(
     }
 }
 
+/** 큰 숫자 아래 "지금까지 5,240 / 8,000보". */
+@Composable
+private fun HeroProgress(current: String, goal: String) {
+    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        Text(
+            text = stringResource(R.string.home_progress_label),
+            style = SlText.LabelSm,
+            color = SlColor.TextSecondary,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SlText.TrailProgress.toSpanStyle().copy(color = SlColor.TextPrimary)) {
+                    append(current)
+                }
+                append(" / ")
+                append(goal)
+            },
+            style = SlText.LabelSm,
+            color = SlColor.TextSecondary,
+        )
+    }
+}
+
 /**
  * 나머지 조건 한 줄. 옅은 면(SurfaceAlt) 띠 — 홈에서 면을 쓰는 유일한 곳이라,
  * 카드처럼 테두리를 두르지 않고 색만 살짝 깔아 "곁가지"로 읽히게 합니다.
@@ -784,8 +800,7 @@ private fun TodayStrip(figures: List<Pair<String, String>>) {
                     .width(148.dp)
                     .height(104.dp)
                     .clip(RoundedCornerShape(SlDimen.RadiusCard))
-                    .background(SlColor.Surface)
-                    .border(1.dp, SlColor.Border, RoundedCornerShape(SlDimen.RadiusCard))
+                    .background(SlColor.SurfaceAlt)
                     .padding(horizontal = 16.dp, vertical = 14.dp)
                     .semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -1069,7 +1084,7 @@ private const val STEPS_PER_MINUTE = 100.0
 
 
 /** 등산로 구역 높이. 큰 숫자 · 두 줄 설명 · 길의 굽이가 모두 들어가는 높이입니다. */
-private val TRAIL_HEIGHT = 460.dp
+private val TRAIL_HEIGHT = 400.dp
 
 /**
  * 홈 맨 위 한 줄이 말하는 상태. 감시 서비스의 판단 순서와 같습니다.

@@ -187,20 +187,17 @@ private fun LockContent(
                     mood = if (hero.progress(stat, settings) >= 1f) MascotMood.Resting else MascotMood.Walking,
                     modifier = Modifier.fillMaxSize(),
                 )
-                LockHeadline(
-                    hero = hero,
-                    stat = stat,
-                    settings = settings,
+                // 길 왼쪽 — "얼마나 더", 그 아래 나머지 조건을 세로로. 칩을 맨 아래 한 줄에
+                // 몰아 두면 길 왼쪽이 통째로 비고 칩 줄은 답답해집니다.
+                Column(
                     modifier = Modifier
                         .fillMaxWidth(0.62f)
                         .padding(top = 16.dp),
-                )
+                ) {
+                    LockHeadline(hero = hero, stat = stat, settings = settings)
+                    OtherConditions(hero = hero, stat = stat, settings = settings)
+                }
             }
-        }
-
-        // 3. 다른 조건 — 길로 보여 준 조건은 빼고 칩으로.
-        if (!focusing) {
-            OtherConditions(hero = hero, stat = stat, settings = settings)
         }
 
         // 4. 할 수 있는 일. 집중 중이면 타이머로 가는 길이 맨 위입니다.
@@ -299,6 +296,18 @@ private fun LockHeadline(
         }
         Spacer(Modifier.height(6.dp))
         Text(text = line, style = SlText.HomeLine.copy(fontSize = 19.sp), color = SlColor.TextPrimary)
+        if (hero == UnlockCondition.Steps && !hero.isAchieved(stat, settings)) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.home_progress_label) + " " + stringResource(
+                    R.string.home_steps_value,
+                    stat.steps.formatThousands(),
+                    settings.stepGoal.formatThousands(),
+                ),
+                style = SlText.Body,
+                color = SlColor.TextSecondary,
+            )
+        }
     }
 }
 
@@ -335,10 +344,18 @@ private fun FocusLockBody(remainingMs: Long) {
 private fun OtherConditions(hero: UnlockCondition, stat: DailyStat, settings: LockSettings) {
     val others = enabledConditions(settings).filter { it != hero }
     if (others.isEmpty()) return
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Spacer(Modifier.height(32.dp))
+    Text(
+        text = stringResource(
+            if (settings.requireAllConditions) R.string.lock_rule_all else R.string.lock_rule_any,
+        ),
+        style = SlText.LabelSm,
+        color = SlColor.TextSecondary,
+    )
+    Spacer(Modifier.height(8.dp))
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
     ) {
         others.forEach { condition ->
             val achieved = condition.isAchieved(stat, settings)
@@ -368,14 +385,6 @@ private fun OtherConditions(hero: UnlockCondition, stat: DailyStat, settings: Lo
                 state = if (achieved) ChipState.Achieved else ChipState.Idle,
             )
         }
-        Text(
-            text = stringResource(
-                if (settings.requireAllConditions) R.string.lock_rule_all else R.string.lock_rule_any,
-            ),
-            style = SlText.LabelSm,
-            color = SlColor.TextTertiary,
-            modifier = Modifier.padding(start = 4.dp),
-        )
     }
 }
 

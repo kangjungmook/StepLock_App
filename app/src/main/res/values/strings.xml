@@ -100,7 +100,7 @@
     <string name="nudge_channel_name">스텝이 저녁 응원</string>
     <string name="nudge_notification_title">오늘 %1$s보 남았어요</string>
     <string name="nudge_notification_text">저녁 산책 같이 가요? 채우면 잠근 앱을 열어 둘게요</string>
-    <string name="tutorial_hello_title">안녕하세요, 저는 스텝이예요</string>
+    <string name="tutorial_hello_title">안녕하세요, 저는 스텝이에요</string>
     <string name="tutorial_hello_body">걸어 다니는 자물쇠예요. 시간을 자꾸 뺏어 가는 앱을 제가 잠가 둘게요. 잠글 앱은 직접 고를 수 있어요.</string>
     <string name="tutorial_unlock_title">하루 습관을 채우면 열어 드려요</string>
     <string name="tutorial_unlock_body">걸음 수, 수면 시간, 집중 타이머 중에서 조건을 골라 두세요. 채우는 순간 알림으로 알려 드릴게요.</string>
@@ -123,7 +123,7 @@
     <string name="settings_tutorial_replay">사용 방법 다시 보기</string>
     <string name="settings_tutorial_replay_desc">처음 설치했을 때 본 안내를 다시 봅니다</string>
     <string name="onboarding_skip_permissions">권한 없이 먼저 둘러보기</string>
-    <string name="onboarding_privacy">화면 위에 떠 있는 앱 이름만 확인하며,\n화면 내용은 수집하거나 저장하지 않습니다.\n(\'쇼츠만 막기\'를 직접 켜면 YouTube·Instagram의 화면 구성 요소 이름만 읽어요)</string>
+    <string name="onboarding_privacy">지금 열린 앱의 이름만 확인하고, 화면 내용은 모으거나 저장하지 않아요.\n\'쇼츠만 막기\'를 켜면 YouTube·Instagram의 화면 구성 요소 이름만 읽어요.</string>
 
     <!-- 홈 -->
     <string name="home_date_pattern">M월 d일 EEEE</string>
@@ -405,6 +405,7 @@
     <string name="permission_overlay_steps">① 설정이 열리면 \'다른 앱 위에 표시 허용\' 스위치를 켜요\n② 켜면 스텝락으로 저절로 돌아와요</string>
     <string name="permission_usage_steps">① 설정이 열리면 \'사용 정보 접근 허용\'을 켜요 (앱 목록이 먼저 보이면 \'스텝락\'을 눌러요)\n② 켜면 스텝락으로 저절로 돌아와요</string>
     <string name="home_unit_steps">보</string>
+    <string name="home_progress_label">지금까지</string>
     <string name="home_unit_times">번</string>
     <string name="home_section_today_title">오늘</string>
     <string name="home_tile_usage">잠근 앱 사용</string>
@@ -471,7 +472,7 @@
     <string name="login_continue_apple">Apple로 계속하기</string>
     <string name="login_email_open">이메일로 로그인하기</string>
     <string name="login_email_section">이메일로 로그인</string>
-    <string name="onboarding_headline">시작하려면\n세 가지만\n허락해 주세요</string>
+    <string name="onboarding_headline">세 가지만 허락하면\n바로 시작해요</string>
     <string name="onboarding_headline_done">준비 끝!\n이제 걸어 볼까요</string>
     <!-- 회원가입 단계 · 튜토리얼 구조 개편 -->
     <string name="signup_q_email">어떤 이메일로\n가입할까요?</string>
