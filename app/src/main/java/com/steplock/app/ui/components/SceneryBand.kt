@@ -1,6 +1,7 @@
 package com.steplock.app.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,18 +11,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.StepLockTheme
 
 /**
@@ -43,16 +39,7 @@ fun SceneryBand(
     bleed: Dp = 0.dp,
     mascot: MascotMood? = null,
 ) {
-    val colors = BandColors(
-        background = SlColor.Background,
-        sun = SlColor.SceneSun,
-        cloud = SlColor.SceneCloud,
-        far = SlColor.SceneFar,
-        mid = SlColor.SceneMid,
-        near = SlColor.SceneNear,
-        tree = SlColor.SceneTree,
-        star = SlColor.SceneStar,
-    )
+    val colors = landscapeColors()
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
@@ -77,7 +64,7 @@ fun SceneryBand(
             val h = 50.dp
             Box(
                 Modifier
-                    .offset(x = maxWidth * MASCOT_X - w / 2, y = maxHeight * MASCOT_Y - h)
+                    .offset(x = maxWidth * MASCOT_X - w / 2, y = maxHeight * MASCOT_Y - h * 0.78f)
                     .size(width = w, height = h),
             ) {
                 StepLockMascot(modifier = Modifier.fillMaxSize(), mood = mascot)
@@ -87,126 +74,97 @@ fun SceneryBand(
 }
 
 private const val MASCOT_X = 0.72f
-private const val MASCOT_Y = 0.70f
+private const val MASCOT_Y = 0.74f
 
-private class BandColors(
-    val background: Color,
-    val sun: Color,
-    val cloud: Color,
-    val far: Color,
-    val mid: Color,
-    val near: Color,
-    val tree: Color,
-    val star: Color,
+private val BAND_STARS = listOf(
+    Triple(0.12f, 0.14f, 1f),
+    Triple(0.26f, 0.08f, 0.8f),
+    Triple(0.42f, 0.22f, 1.2f),
+    Triple(0.55f, 0.10f, 0.9f),
+    Triple(0.68f, 0.30f, 0.7f),
+    Triple(0.93f, 0.12f, 1.1f),
 )
 
-private fun DrawScope.drawBand(c: BandColors) {
+private fun DrawScope.drawBand(c: LandscapeColors) {
     val w = size.width
     val h = size.height
     fun x(f: Float) = w * f
     fun y(f: Float) = h * f
+    val mist = c.background
+    // 띠가 낮을수록 해와 나무를 작게 — 120dp 띠를 기준으로 비례.
+    val k = (h / 140.dp.toPx()).coerceIn(0.75f, 1.3f)
 
-    if (c.star.alpha > 0f) {
-        listOf(
-            Triple(0.18f, 0.12f, 1f),
-            Triple(0.42f, 0.22f, 1.2f),
-            Triple(0.58f, 0.08f, 0.9f),
-            Triple(0.93f, 0.14f, 1.1f),
-        ).forEach { (fx, fy, r) ->
-            drawCircle(c.star.copy(alpha = 0.7f), radius = r * density, center = Offset(x(fx), y(fy)))
-        }
+    if (c.night) drawStars(BAND_STARS, c.star)
+    val sunR = 18.dp.toPx() * k
+    drawSun(Offset(x(0.82f), maxOf(y(0.26f), sunR * 1.8f)), sunR, c.sun, c.night, glow = 1.8f)
+
+    val haze = Ridge(
+        w, h,
+        listOf(-0.05f to 0.42f, 0.18f to 0.32f, 0.34f to 0.40f, 0.54f to 0.26f, 0.70f to 0.36f, 0.90f to 0.28f, 1.05f to 0.34f),
+        rough = 4.dp.toPx() * k, seed = 4, rocky = true,
+    )
+    drawRidgeLayer(haze, 0f, w, c.haze, mist, 0.2f)
+    drawCloud(x(0.62f), y(0.34f), 7.dp.toPx() * k, c.cloud)
+    drawCloud(x(0.20f), y(0.28f), 5.dp.toPx() * k, c.cloud)
+
+    val far = Ridge(
+        w, h,
+        listOf(-0.05f to 0.58f, 0.16f to 0.44f, 0.32f to 0.54f, 0.50f to 0.46f, 0.66f to 0.54f, 0.86f to 0.36f, 1.05f to 0.48f),
+        rough = 6.dp.toPx() * k, seed = 12, rocky = true,
+    )
+    drawRidgeLayer(far, 0f, w, c.far, mist, 0.25f)
+
+    val mid = Ridge(
+        w, h,
+        listOf(-0.05f to 0.70f, 0.22f to 0.60f, 0.44f to 0.68f, 0.70f to 0.58f, 1.05f to 0.64f),
+        rough = 4.dp.toPx() * k, seed = 22,
+    )
+    drawRidgeLayer(mid, 0f, w, c.mid, mist, 0.35f)
+    drawForest(mid, x(0.02f), x(0.30f), 6.dp.toPx() * k, 9.dp.toPx() * k, lerpTo(c.mid, c.tree, 0.35f), seed = 6)
+    drawForest(mid, x(0.60f), w, 6.dp.toPx() * k, 9.dp.toPx() * k, lerpTo(c.mid, c.tree, 0.35f), seed = 7)
+
+    val hill = Ridge(
+        w, h,
+        listOf(-0.05f to 0.82f, 0.28f to 0.72f, 0.52f to 0.80f, 0.80f to 0.70f, 1.05f to 0.76f),
+        rough = 3.dp.toPx() * k, seed = 32,
+    )
+    drawRidgeLayer(hill, 0f, w, c.hill, mist, 0.35f)
+    drawForest(hill, x(0.08f), x(0.40f), 9.dp.toPx() * k, 14.dp.toPx() * k, lerpTo(c.hill, c.tree, 0.55f), seed = 8)
+
+    // 가까운 숲 언덕 — 스텝이가 서는 자리(MASCOT_X, MASCOT_Y)를 지나는 평평한 둔덕.
+    val near = Ridge(
+        w, h,
+        listOf(0.36f to 1.04f, 0.54f to 0.82f, 0.72f to MASCOT_Y, 0.86f to 0.76f, 1.05f to 0.84f),
+        rough = 1.dp.toPx(), seed = 48,
+    )
+    drawRidgeLayer(near, x(0.36f), w, c.near, mist, 0.3f)
+    drawForest(
+        near, x(0.50f), w, 13.dp.toPx() * k, 20.dp.toPx() * k, c.tree, seed = 14,
+        skip = x(MASCOT_X - 0.07f)..x(MASCOT_X + 0.06f),
+    )
+
+    if (!c.night) {
+        drawBird(x(0.40f), y(0.20f), 4.dp.toPx() * k, c.bird.copy(alpha = 0.55f))
+        drawBird(x(0.45f), y(0.26f), 3.dp.toPx() * k, c.bird.copy(alpha = 0.45f))
     }
 
-    drawCircle(c.sun, radius = 22.dp.toPx(), center = Offset(x(0.80f), y(0.22f)))
-
-    fun cloud(cx: Float, cy: Float, s: Float) {
-        val r = 9.dp.toPx() * s
-        drawCircle(c.cloud, r, Offset(cx - r * 1.1f, cy + r * 0.25f))
-        drawCircle(c.cloud, r * 1.35f, Offset(cx, cy))
-        drawCircle(c.cloud, r, Offset(cx + r * 1.2f, cy + r * 0.3f))
-        drawRoundRect(
-            c.cloud,
-            topLeft = Offset(cx - r * 2.1f, cy + r * 0.2f),
-            size = Size(r * 4.3f, r * 1.05f),
-            cornerRadius = CornerRadius(r * 0.5f),
-        )
-    }
-    cloud(x(0.66f), y(0.32f), 1f)
-    cloud(x(0.30f), y(0.26f), 0.7f)
-
-    // 먼 산 — 왼쪽은 낮게, 오른쪽에서 봉우리.
-    drawPath(
-        Path().apply {
-            moveTo(0f, y(0.74f))
-            quadraticBezierTo(x(0.30f), y(0.58f), x(0.52f), y(0.56f))
-            quadraticBezierTo(x(0.74f), y(0.54f), x(0.88f), y(0.34f))
-            quadraticBezierTo(x(0.95f), y(0.26f), w, y(0.36f))
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        },
-        c.far,
-    )
-    // 중간 언덕.
-    drawPath(
-        Path().apply {
-            moveTo(0f, y(0.88f))
-            quadraticBezierTo(x(0.24f), y(0.70f), x(0.46f), y(0.74f))
-            quadraticBezierTo(x(0.70f), y(0.78f), w, y(0.58f))
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        },
-        c.mid,
-    )
-    // 가까운 언덕 — 스텝이가 서는 자리(MASCOT_X, MASCOT_Y)를 지납니다.
-    drawPath(
-        Path().apply {
-            moveTo(x(0.40f), h)
-            quadraticBezierTo(x(0.58f), y(0.72f), x(0.76f), y(0.70f))
-            quadraticBezierTo(x(0.90f), y(0.68f), w, y(0.76f))
-            lineTo(w, h)
-            close()
-        },
-        c.near,
-    )
-
-    fun tree(fx: Float, fy: Float, s: Float = 1f) {
-        val tw = 9.dp.toPx() * s
-        val th = 16.dp.toPx() * s
-        val bx = x(fx)
-        val by = y(fy)
-        drawPath(
-            Path().apply {
-                moveTo(bx, by - th)
-                lineTo(bx + tw / 2, by)
-                lineTo(bx - tw / 2, by)
-                close()
-            },
-            c.tree,
-        )
-    }
-    tree(0.14f, 0.80f, 0.8f)
-    tree(0.18f, 0.78f)
-    tree(0.56f, 0.80f, 0.9f)
-    tree(0.88f, 0.71f, 1.1f)
-    tree(0.92f, 0.72f, 0.8f)
-
-    // 아래 가장자리를 바탕색으로 덮어 다음 내용과 선 없이 잇습니다.
-    drawRect(
-        brush = Brush.verticalGradient(
-            0f to c.background.copy(alpha = 0f),
-            1f to c.background,
-            startY = y(0.82f),
-            endY = h,
-        ),
-        topLeft = Offset(0f, y(0.82f)),
-        size = Size(w, h - y(0.82f)),
-    )
+    fadeBottom(c.background, 0.84f)
 }
+
+private fun lerpTo(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
 @Preview(widthDp = 412)
 @Composable
 private fun SceneryBandPreview() {
-    StepLockTheme { SceneryBand(mascot = MascotMood.Resting) }
+    StepLockTheme { SceneryBand(height = 200.dp, mascot = MascotMood.Resting) }
+}
+
+@Preview(widthDp = 412)
+@Composable
+private fun SceneryBandDarkPreview() {
+    StepLockTheme(darkTheme = true) {
+        Box(Modifier.background(com.steplock.app.ui.theme.SlColor.Background)) {
+            SceneryBand(height = 200.dp, mascot = MascotMood.Resting)
+        }
+    }
 }

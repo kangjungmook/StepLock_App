@@ -75,16 +75,7 @@ fun TrailMap(
     val tickStyle = SlText.TrailTick.copy(color = SlColor.TextTertiary)
     val markOn = SlColor.Brand
     val markOff = SlColor.TrackOff
-    val scene = SceneColors(
-        background = SlColor.Background,
-        sun = SlColor.SceneSun,
-        cloud = SlColor.SceneCloud,
-        far = SlColor.SceneFar,
-        mid = SlColor.SceneMid,
-        near = SlColor.SceneNear,
-        tree = SlColor.SceneTree,
-        star = SlColor.SceneStar,
-    )
+    val scene = landscapeColors()
 
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -162,135 +153,109 @@ fun TrailMap(
     }
 }
 
-/** 풍경 색 묶음. 그리기 블록 안에서는 테마를 읽을 수 없어 밖에서 꺼내 넘깁니다. */
-private class SceneColors(
-    val background: Color,
-    val sun: Color,
-    val cloud: Color,
-    val far: Color,
-    val mid: Color,
-    val near: Color,
-    val tree: Color,
-    val star: Color,
-)
-
 /**
- * 길 뒤의 풍경. 길이 오르는 **오른쪽 위 봉우리**가 정상(자물쇠 자리)이고, 큰 숫자가 놓이는
- * 왼쪽은 가장 옅은 먼 산만 지나갑니다. 가까운 언덕은 글자가 없는 오른쪽 아래에만 둡니다.
+ * 길 뒤의 풍경. 길이 오르는 **오른쪽 위 봉우리**가 정상(자물쇠 자리)입니다.
+ *
+ * 다섯 겹의 산을 멀리서부터 그립니다 — 멀수록 밝고 푸르게, 가까울수록 진하고 초록으로
+ * (대기 원근). 큰 숫자가 놓이는 왼쪽 위에는 가장 옅은 두 겹(지평선 너머 산, 정상이 있는
+ * 먼 산)만 지나가 글자 대비를 지킵니다. 진한 겹과 숲은 글자가 없는 오른쪽과 맨 아래에만 둡니다.
  * 맨 아래는 바탕색으로 서서히 덮어 다음 구역과 경계선 없이 이어집니다.
  *
  * 좌표는 이 상자 크기에 대한 비율입니다(길과 같은 기준). [bleed] 만큼 좌우로 더 그립니다.
  */
-private fun DrawScope.drawScenery(c: SceneColors, bleed: Float) {
+private fun DrawScope.drawScenery(c: LandscapeColors, bleed: Float) {
     val w = size.width
     val h = size.height
     val left = -bleed
     val right = w + bleed
     fun x(f: Float) = w * f
     fun y(f: Float) = h * f
+    val mist = c.background
 
-    // 별 — 다크에서만. 정해 둔 자리에 작은 점 몇 개(무작위면 그릴 때마다 바뀝니다).
-    if (c.star.alpha > 0f) {
-        STARS.forEach { (fx, fy, r) ->
-            drawCircle(c.star.copy(alpha = 0.7f), radius = r * density, center = Offset(x(fx), y(fy)))
-        }
-    }
+    if (c.night) drawStars(STARS, c.star)
 
-    // 해(달) — 정상 왼쪽 위.
-    drawCircle(c.sun, radius = 30.dp.toPx(), center = Offset(x(0.64f), y(0.10f)))
+    // 해(달) — 정상 왼쪽 위. 빛무리가 상자 위로 넘치지 않게 작게.
+    drawSun(Offset(x(0.66f), y(0.12f)), 24.dp.toPx(), c.sun, c.night, glow = 1.9f)
 
-    // 구름 — 둥근 덩어리 셋을 겹칩니다.
-    fun cloud(cx: Float, cy: Float, s: Float) {
-        val r = 11.dp.toPx() * s
-        drawCircle(c.cloud, r, Offset(cx - r * 1.1f, cy + r * 0.25f))
-        drawCircle(c.cloud, r * 1.35f, Offset(cx, cy))
-        drawCircle(c.cloud, r, Offset(cx + r * 1.2f, cy + r * 0.3f))
-        drawRoundRect(
-            c.cloud,
-            topLeft = Offset(cx - r * 2.1f, cy + r * 0.2f),
-            size = Size(r * 4.3f, r * 1.05f),
-            cornerRadius = CornerRadius(r * 0.5f),
-        )
-    }
-    cloud(x(0.86f), y(0.30f), 1f)
-    cloud(right - 4.dp.toPx(), y(0.47f), 0.7f)
-
-    // 먼 산 — 정상이 길 끝(자물쇠)에 닿는 큰 산.
-    val far = Path().apply {
-        moveTo(left, y(0.78f))
-        quadraticBezierTo(x(0.22f), y(0.60f), x(0.42f), y(0.58f))
-        quadraticBezierTo(x(0.62f), y(0.56f), x(0.76f), y(0.30f))
-        quadraticBezierTo(x(0.84f), y(0.14f), x(0.90f), y(0.13f))
-        quadraticBezierTo(x(0.97f), y(0.14f), right, y(0.34f))
-        lineTo(right, h)
-        lineTo(left, h)
-        close()
-    }
-    drawPath(far, c.far)
-
-    // 중간 언덕 — 길이 굽이치는 오른쪽 가운데.
-    val mid = Path().apply {
-        moveTo(x(0.40f), h)
-        quadraticBezierTo(x(0.56f), y(0.66f), x(0.74f), y(0.62f))
-        quadraticBezierTo(x(0.92f), y(0.58f), right, y(0.52f))
-        lineTo(right, h)
-        close()
-    }
-    drawPath(mid, c.mid)
-
-    // 가까운 언덕 — 길이 시작하는 오른쪽 아래.
-    val near = Path().apply {
-        moveTo(x(0.58f), h)
-        quadraticBezierTo(x(0.74f), y(0.80f), x(0.90f), y(0.80f))
-        quadraticBezierTo(right - bleed * 0.5f, y(0.80f), right, y(0.76f))
-        lineTo(right, h)
-        close()
-    }
-    drawPath(near, c.near)
-
-    // 나무 — 언덕 능선에 작은 삼각형 몇 그루.
-    fun tree(fx: Float, fy: Float, s: Float = 1f) {
-        val tw = 10.dp.toPx() * s
-        val th = 18.dp.toPx() * s
-        val bx = x(fx)
-        val by = y(fy)
-        drawPath(
-            Path().apply {
-                moveTo(bx, by - th)
-                lineTo(bx + tw / 2, by)
-                lineTo(bx - tw / 2, by)
-                close()
-            },
-            c.tree,
-        )
-    }
-    tree(0.60f, 0.71f, 0.8f)
-    tree(0.64f, 0.69f)
-    tree(0.95f, 0.60f, 0.9f)
-    tree(0.80f, 0.82f, 1.1f)
-    tree(0.84f, 0.81f, 0.85f)
-
-    // 아래쪽을 바탕색으로 서서히 덮습니다 — 상자 끝에 산이 칼로 자른 듯 끊기지 않게.
-    drawRect(
-        brush = Brush.verticalGradient(
-            0f to c.background.copy(alpha = 0f),
-            1f to c.background,
-            startY = y(0.86f),
-            endY = h,
-        ),
-        topLeft = Offset(left, y(0.86f)),
-        size = Size(right - left, h - y(0.86f)),
+    // 지평선 너머 산 — 가장 옅게, 화면 전체.
+    val haze = Ridge(
+        w, h,
+        listOf(-0.1f to 0.46f, 0.14f to 0.40f, 0.30f to 0.45f, 0.48f to 0.35f, 0.62f to 0.40f, 0.78f to 0.30f, 1.1f to 0.36f),
+        rough = 5.dp.toPx(), seed = 3, rocky = true,
     )
+    drawRidgeLayer(haze, left, right, c.haze, mist, 0.2f)
+
+    // 구름 — 먼 산 앞, 정상 쪽.
+    drawCloud(x(0.84f), y(0.33f), 8.dp.toPx(), c.cloud)
+    drawCloud(right - 6.dp.toPx(), y(0.50f), 5.5.dp.toPx(), c.cloud)
+
+    // 정상이 있는 먼 산 — 바위 능선이 길 끝(자물쇠)에 닿습니다.
+    val far = Ridge(
+        w, h,
+        listOf(
+            -0.1f to 0.76f, 0.20f to 0.64f, 0.42f to 0.60f, 0.62f to 0.50f,
+            0.76f to 0.30f, 0.86f to 0.16f, 0.90f to 0.125f, 0.95f to 0.16f, 1.1f to 0.34f,
+        ),
+        rough = 7.dp.toPx(), seed = 11, rocky = true,
+    )
+    drawRidgeLayer(far, left, right, c.far, mist, 0.25f)
+
+    // 오른쪽 가운데 능선 — 길이 굽이치는 자리.
+    val mid = Ridge(
+        w, h,
+        listOf(0.56f to 1.04f, 0.66f to 0.66f, 0.80f to 0.56f, 0.94f to 0.48f, 1.1f to 0.50f),
+        rough = 6.dp.toPx(), seed = 23, rocky = true,
+    )
+    drawRidgeLayer(mid, x(0.56f), right, c.mid, mist, 0.35f)
+    drawForest(mid, x(0.70f), right, 7.dp.toPx(), 11.dp.toPx(), lerpColor(c.mid, c.tree, 0.35f), seed = 5)
+
+    // 왼쪽 아래 낮은 언덕 — 큰 숫자 아래, 진행 글자보다 아래에서만 보입니다.
+    val foothill = Ridge(
+        w, h,
+        listOf(-0.1f to 0.88f, 0.18f to 0.81f, 0.36f to 0.84f, 0.56f to 0.96f, 0.64f to 1.06f),
+        rough = 3.dp.toPx(), seed = 41,
+    )
+    drawRidgeLayer(foothill, left, x(0.64f), c.mid, mist, 0.5f)
+
+    // 언덕 — 오른쪽 아래.
+    val hill = Ridge(
+        w, h,
+        listOf(0.60f to 1.04f, 0.72f to 0.74f, 0.86f to 0.66f, 1.1f to 0.60f),
+        rough = 4.dp.toPx(), seed = 31,
+    )
+    drawRidgeLayer(hill, x(0.60f), right, c.hill, mist, 0.35f)
+    drawForest(hill, x(0.74f), right, 10.dp.toPx(), 16.dp.toPx(), lerpColor(c.hill, c.tree, 0.55f), seed = 9)
+
+    // 가까운 숲 언덕 — 길이 시작하는 오른쪽 아래.
+    val near = Ridge(
+        w, h,
+        listOf(0.68f to 1.04f, 0.80f to 0.84f, 0.94f to 0.80f, 1.1f to 0.76f),
+        rough = 3.dp.toPx(), seed = 47,
+    )
+    drawRidgeLayer(near, x(0.68f), right, c.near, mist, 0.3f)
+    drawForest(near, x(0.80f), right, 14.dp.toPx(), 22.dp.toPx(), c.tree, seed = 13)
+
+    // 새 — 낮에만, 해 왼쪽 아래.
+    if (!c.night) {
+        drawBird(x(0.56f), y(0.20f), 4.dp.toPx(), c.bird.copy(alpha = 0.55f))
+        drawBird(x(0.60f), y(0.25f), 3.dp.toPx(), c.bird.copy(alpha = 0.45f))
+    }
+
+    fadeBottom(c.background, 0.86f, left, right)
 }
+
+private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
 /** 밤하늘 별 자리(가로 비율, 세로 비율, 반지름 dp). */
 private val STARS = listOf(
-    Triple(0.52f, 0.06f, 1.2f),
-    Triple(0.61f, 0.22f, 0.9f),
-    Triple(0.83f, 0.05f, 1.4f),
-    Triple(0.95f, 0.18f, 1f),
-    Triple(0.68f, 0.36f, 1f),
-    Triple(0.99f, 0.40f, 0.8f),
+    Triple(0.50f, 0.05f, 1.1f),
+    Triple(0.58f, 0.24f, 0.8f),
+    Triple(0.76f, 0.04f, 1.3f),
+    Triple(0.83f, 0.10f, 0.8f),
+    Triple(0.97f, 0.06f, 1.1f),
+    Triple(0.72f, 0.20f, 0.9f),
+    Triple(0.99f, 0.24f, 0.8f),
+    Triple(0.45f, 0.16f, 0.7f),
 )
 
 private fun Dp.toPx(density: androidx.compose.ui.unit.Density) = with(density) { this@toPx.toPx() }

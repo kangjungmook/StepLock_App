@@ -41,12 +41,16 @@ class SlPalette(
     val mascotBody: Color,
     val mascotShade: Color,
     val mascotEye: Color,
-    // 등산로 풍경 — 길 뒤의 산 · 해(달) · 구름 · 나무. 글자 뒤에 깔리는 산은 보조 글자가
-    // 4.5:1 을 넘도록 밝기를 정했습니다. [sceneStar] 가 투명이면 별을 그리지 않습니다(낮).
+    // 등산로 풍경 — 해(달) · 구름 · 산 다섯 겹 · 나무. 멀수록 밝고 푸르며(대기 원근),
+    // 가까울수록 어둡고 초록으로 기웁니다. 채도는 모두 낮게 두어 주황 표식만 튀게 합니다.
+    // 큰 숫자 뒤에는 [sceneHaze] · [sceneFar] 만 지나가며 보조 글자 대비 5.4:1 이상입니다.
+    // [sceneStar] 가 투명이면 별을 그리지 않습니다(낮).
     val sceneSun: Color,
     val sceneCloud: Color,
+    val sceneHaze: Color,
     val sceneFar: Color,
     val sceneMid: Color,
+    val sceneHill: Color,
     val sceneNear: Color,
     val sceneTree: Color,
     val sceneStar: Color,
@@ -101,18 +105,21 @@ val LightPalette = SlPalette(
     mascotBody = Color(0xFFEC5A24), // = Brand
     mascotShade = Color(0xFFB23E10), // = BrandInk
     mascotEye = Color(0xFF1A2026), // 흑연 눈
-    sceneSun = Color(0xFFF9D9A6), // oklch(90% 0.075 80) 옅은 아침 해
+    sceneSun = Color(0xFFF6D5A8), // oklch(89% 0.07 75) 옅은 아침 해
     sceneCloud = Color(0xFFF9FBFC), // oklch(98.8% 0.003 230)
-    sceneFar = Color(0xFFD2EAEC), // oklch(92% 0.025 205) 먼 산 — 위 보조 글자 5.1:1
-    sceneMid = Color(0xFFC7E7D7), // oklch(90% 0.04 165)
-    sceneNear = Color(0xFFB1D8B8), // oklch(84.5% 0.06 150) 가까운 언덕 — 글자 없는 오른쪽 아래만
-    sceneTree = Color(0xFF4D896A), // oklch(58% 0.08 160)
+    sceneHaze = Color(0xFFEBF1F4), // oklch(95.5% 0.008 225) 지평선 너머 산
+    sceneFar = Color(0xFFE3EDF1), // oklch(94% 0.012 225) 정상이 있는 먼 산 — 위 보조 글자 5.4:1
+    sceneMid = Color(0xFFC5D8DD), // oklch(87% 0.022 215) — 글자 없는 오른쪽 · 아래만
+    sceneHill = Color(0xFFA7C5C4), // oklch(80% 0.032 195)
+    sceneNear = Color(0xFF85A79B), // oklch(70% 0.042 172) 가까운 숲 언덕
+    sceneTree = Color(0xFF5B7E6C), // oklch(56% 0.048 162) 전나무
     sceneStar = Color(0x00000000),
-    sleepInk = Color(0xFF4F5AAC), // oklch(50% 0.13 275) — 띠 위 5.1:1
-    sleepTint = Color(0xFFE3E8FE), // oklch(93.5% 0.03 275)
-    focusInk = Color(0xFF00736F), // oklch(50% 0.09 190) — 띠 위 4.8:1
-    focusTint = Color(0xFFD4F0EE), // oklch(93.5% 0.03 190)
-    doneFill = Color(0xFF3E7A5B), // oklch(53% 0.08 160) — 위 숫자 5.0:1
+    // 세 색 모두 밝기 50% · 낮은 채도로 맞춰, 주황 곁에서 한 벌로 보이게 했습니다.
+    sleepInk = Color(0xFF535D9C), // oklch(50% 0.10 275) 남색 — 띠 위 5.1:1
+    sleepTint = Color(0xFFE6EAFC), // oklch(94% 0.025 275)
+    focusInk = Color(0xFF2B6D7C), // oklch(50% 0.07 215) 물빛 — 띠 위 5.0:1
+    focusTint = Color(0xFFDCEFF4), // oklch(94% 0.022 215)
+    doneFill = Color(0xFF446E57), // oklch(50% 0.06 160) 전나무 — 위 숫자 5.5:1
     onDone = Color(0xFFF4FAF6),
 )
 
@@ -152,17 +159,20 @@ val DarkPalette = SlPalette(
     mascotShade = Color(0xFFC14A1C),
     mascotEye = Color(0xFF12171B),
     sceneSun = Color(0xFFE8DDC1), // 달 oklch(90% 0.04 90)
-    sceneCloud = Color(0xFF1C252C),
-    sceneFar = Color(0xFF172629), // oklch(25.5% 0.022 210)
-    sceneMid = Color(0xFF152C2B), // oklch(27.5% 0.03 190)
-    sceneNear = Color(0xFF1C352C), // oklch(30.5% 0.035 170)
-    sceneTree = Color(0xFF2A4A3C), // oklch(38% 0.045 165)
+    sceneCloud = Color(0xFF232C34), // oklch(28.5% 0.015 240)
+    // 밤에는 먼 산이 하늘빛을 받아 더 밝고, 가까운 산일수록 실루엣으로 가라앉습니다.
+    sceneHaze = Color(0xFF262F38), // oklch(30% 0.02 250)
+    sceneFar = Color(0xFF1D2831), // oklch(27% 0.022 245)
+    sceneMid = Color(0xFF15222A), // oklch(24.5% 0.024 235)
+    sceneHill = Color(0xFF0F1E24), // oklch(22.5% 0.024 225)
+    sceneNear = Color(0xFF0B1A1D), // oklch(20.5% 0.022 215)
+    sceneTree = Color(0xFF071416), // oklch(18% 0.02 210)
     sceneStar = Color(0xFFDCD7C9), // oklch(88% 0.02 90)
-    sleepInk = Color(0xFFA4B3F8), // oklch(78% 0.1 275)
-    sleepTint = Color(0xFF21253A), // oklch(27% 0.04 275)
-    focusInk = Color(0xFF73D1CA), // oklch(80% 0.09 190)
-    focusTint = Color(0xFF0F2C2A), // oklch(27% 0.035 190)
-    doneFill = Color(0xFF2F5A45), // oklch(42% 0.06 160) — 위 숫자 6.8:1
+    sleepInk = Color(0xFFA8B4EB), // oklch(78% 0.08 275) — 띠 위 7.5:1
+    sleepTint = Color(0xFF222535), // oklch(27% 0.03 275)
+    focusInk = Color(0xFF8BC2CF), // oklch(78% 0.06 215) — 띠 위 7.6:1
+    focusTint = Color(0xFF142A30), // oklch(27% 0.03 215)
+    doneFill = Color(0xFF315643), // oklch(42% 0.055 160) — 위 숫자 7.0:1
     onDone = Color(0xFFE6EFE9),
 )
 
@@ -235,8 +245,12 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneSun
     val SceneCloud: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneCloud
+    val SceneHaze: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneHaze
     val SceneFar: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneFar
+    val SceneHill: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneHill
     val SceneMid: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneMid
     val SceneNear: Color
