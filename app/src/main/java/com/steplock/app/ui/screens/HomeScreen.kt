@@ -273,6 +273,7 @@ private fun LockingContent(
         TrailMap(
             progress = hero.progress(stat, settings),
             ticks = if (hero == UnlockCondition.Steps) stepTicks(settings.stepGoal) else emptyList(),
+            sceneryBleed = SlDimen.ScreenPadding,
             mood = when (status) {
                 HomeStatus.Focusing -> MascotMood.Focusing
                 HomeStatus.Locked -> MascotMood.Walking
@@ -669,11 +670,12 @@ private fun ConditionStrip(
     onClick: (() -> Unit)?,
 ) {
     val achieved = condition.isAchieved(stat, settings)
+    val (ink, tint) = condition.colors()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(SlDimen.RadiusCta))
-            .background(SlColor.SurfaceAlt)
+            .background(tint)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -689,7 +691,7 @@ private fun ConditionStrip(
         Icon(
             imageVector = condition.icon(),
             contentDescription = null,
-            tint = if (achieved) SlColor.BrandDeep else SlColor.TextSecondary,
+            tint = ink,
             modifier = Modifier.size(20.dp),
         )
         Text(
@@ -706,7 +708,7 @@ private fun ConditionStrip(
             Icon(
                 imageVector = SlIcons.CheckBold,
                 contentDescription = null,
-                tint = SlColor.Brand,
+                tint = ink,
                 modifier = Modifier.size(18.dp),
             )
         } else {
@@ -1001,6 +1003,15 @@ private fun DetectingStatus() {
         )
     }
 }
+
+/** 조건마다 제 색(글자·아이콘, 옅은 면). 걸음은 표식 주황, 수면은 남색, 집중은 청록. */
+@Composable
+private fun UnlockCondition.colors(): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> =
+    when (this) {
+        UnlockCondition.Steps -> SlColor.BrandInk to SlColor.BrandTintAlt
+        UnlockCondition.Sleep -> SlColor.SleepInk to SlColor.SleepTint
+        UnlockCondition.Pomodoro -> SlColor.FocusInk to SlColor.FocusTint
+    }
 
 private fun UnlockCondition.icon(): ImageVector = when (this) {
     UnlockCondition.Steps -> SlIcons.Steps

@@ -106,6 +106,7 @@ fun LoginScreen(
                 .height(HERO_HEIGHT),
         ) {
             TrailMap(
+                sceneryBleed = SlDimen.ScreenPadding,
                 progress = 0.04f,
                 modifier = Modifier
                     .fillMaxSize()

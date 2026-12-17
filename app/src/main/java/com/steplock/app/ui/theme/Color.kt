@@ -41,6 +41,20 @@ class SlPalette(
     val mascotBody: Color,
     val mascotShade: Color,
     val mascotEye: Color,
+    // 등산로 풍경 — 길 뒤의 산 · 해(달) · 구름 · 나무. 글자 뒤에 깔리는 산은 보조 글자가
+    // 4.5:1 을 넘도록 밝기를 정했습니다. [sceneStar] 가 투명이면 별을 그리지 않습니다(낮).
+    val sceneSun: Color,
+    val sceneCloud: Color,
+    val sceneFar: Color,
+    val sceneMid: Color,
+    val sceneNear: Color,
+    val sceneTree: Color,
+    val sceneStar: Color,
+    // 조건마다 제 색 — 걸음은 표식 주황, 수면은 밤하늘 남색, 집중은 청록.
+    val sleepInk: Color,
+    val sleepTint: Color,
+    val focusInk: Color,
+    val focusTint: Color,
 )
 
 /**
@@ -84,6 +98,17 @@ val LightPalette = SlPalette(
     mascotBody = Color(0xFFEC5A24), // = Brand
     mascotShade = Color(0xFFB23E10), // = BrandInk
     mascotEye = Color(0xFF1A2026), // 흑연 눈
+    sceneSun = Color(0xFFF9D9A6), // oklch(90% 0.075 80) 옅은 아침 해
+    sceneCloud = Color(0xFFF9FBFC), // oklch(98.8% 0.003 230)
+    sceneFar = Color(0xFFD2EAEC), // oklch(92% 0.025 205) 먼 산 — 위 보조 글자 5.1:1
+    sceneMid = Color(0xFFC7E7D7), // oklch(90% 0.04 165)
+    sceneNear = Color(0xFFB1D8B8), // oklch(84.5% 0.06 150) 가까운 언덕 — 글자 없는 오른쪽 아래만
+    sceneTree = Color(0xFF4D896A), // oklch(58% 0.08 160)
+    sceneStar = Color(0x00000000),
+    sleepInk = Color(0xFF4F5AAC), // oklch(50% 0.13 275) — 띠 위 5.1:1
+    sleepTint = Color(0xFFE3E8FE), // oklch(93.5% 0.03 275)
+    focusInk = Color(0xFF00736F), // oklch(50% 0.09 190) — 띠 위 4.8:1
+    focusTint = Color(0xFFD4F0EE), // oklch(93.5% 0.03 190)
 )
 
 /**
@@ -121,6 +146,17 @@ val DarkPalette = SlPalette(
     mascotBody = Color(0xFFF7743F),
     mascotShade = Color(0xFFC14A1C),
     mascotEye = Color(0xFF12171B),
+    sceneSun = Color(0xFFE8DDC1), // 달 oklch(90% 0.04 90)
+    sceneCloud = Color(0xFF1C252C),
+    sceneFar = Color(0xFF172629), // oklch(25.5% 0.022 210)
+    sceneMid = Color(0xFF152C2B), // oklch(27.5% 0.03 190)
+    sceneNear = Color(0xFF1C352C), // oklch(30.5% 0.035 170)
+    sceneTree = Color(0xFF2A4A3C), // oklch(38% 0.045 165)
+    sceneStar = Color(0xFFDCD7C9), // oklch(88% 0.02 90)
+    sleepInk = Color(0xFFA4B3F8), // oklch(78% 0.1 275)
+    sleepTint = Color(0xFF21253A), // oklch(27% 0.04 275)
+    focusInk = Color(0xFF73D1CA), // oklch(80% 0.09 190)
+    focusTint = Color(0xFF0F2C2A), // oklch(27% 0.035 190)
 )
 
 val LocalSlPalette = staticCompositionLocalOf { LightPalette }
@@ -187,6 +223,29 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotShade
     val MascotEye: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotEye
+
+    val SceneSun: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneSun
+    val SceneCloud: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneCloud
+    val SceneFar: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneFar
+    val SceneMid: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneMid
+    val SceneNear: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneNear
+    val SceneTree: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneTree
+    val SceneStar: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneStar
+    val SleepInk: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sleepInk
+    val SleepTint: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sleepTint
+    val FocusInk: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusInk
+    val FocusTint: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusTint
 
     /** 앱 뱃지는 식별을 위해 각 서비스 색을 유지합니다. */
     object Social {

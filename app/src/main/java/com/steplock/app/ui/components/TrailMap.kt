@@ -21,6 +21,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,6 +59,12 @@ fun TrailMap(
     modifier: Modifier = Modifier,
     ticks: List<String> = emptyList(),
     mood: MascotMood = MascotMood.Walking,
+    /**
+     * 길 뒤에 산 · 해(다크에서는 달과 별) · 나무를 그립니다. 산은 이만큼 좌우로 더 그려서
+     * 화면 여백 바깥 끝까지 이어지게 합니다 — 화면의 좌우 여백과 같은 값을 주세요.
+     */
+    sceneryBleed: Dp = 0.dp,
+    scenery: Boolean = true,
 ) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -65,6 +75,16 @@ fun TrailMap(
     val tickStyle = SlText.TrailTick.copy(color = SlColor.TextTertiary)
     val markOn = SlColor.Brand
     val markOff = SlColor.TrackOff
+    val scene = SceneColors(
+        background = SlColor.Background,
+        sun = SlColor.SceneSun,
+        cloud = SlColor.SceneCloud,
+        far = SlColor.SceneFar,
+        mid = SlColor.SceneMid,
+        near = SlColor.SceneNear,
+        tree = SlColor.SceneTree,
+        star = SlColor.SceneStar,
+    )
 
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -73,6 +93,7 @@ fun TrailMap(
         val density = androidx.compose.ui.platform.LocalDensity.current
 
         Canvas(modifier = Modifier.fillMaxSize()) {
+            if (scenery) drawScenery(scene, sceneryBleed.toPx())
             val markW = 14.dp.toPx()
             val markH = 8.dp.toPx()
             for (i in 0 until MARKS) {
@@ -140,6 +161,137 @@ fun TrailMap(
         )
     }
 }
+
+/** 풍경 색 묶음. 그리기 블록 안에서는 테마를 읽을 수 없어 밖에서 꺼내 넘깁니다. */
+private class SceneColors(
+    val background: Color,
+    val sun: Color,
+    val cloud: Color,
+    val far: Color,
+    val mid: Color,
+    val near: Color,
+    val tree: Color,
+    val star: Color,
+)
+
+/**
+ * 길 뒤의 풍경. 길이 오르는 **오른쪽 위 봉우리**가 정상(자물쇠 자리)이고, 큰 숫자가 놓이는
+ * 왼쪽은 가장 옅은 먼 산만 지나갑니다. 가까운 언덕은 글자가 없는 오른쪽 아래에만 둡니다.
+ * 맨 아래는 바탕색으로 서서히 덮어 다음 구역과 경계선 없이 이어집니다.
+ *
+ * 좌표는 이 상자 크기에 대한 비율입니다(길과 같은 기준). [bleed] 만큼 좌우로 더 그립니다.
+ */
+private fun DrawScope.drawScenery(c: SceneColors, bleed: Float) {
+    val w = size.width
+    val h = size.height
+    val left = -bleed
+    val right = w + bleed
+    fun x(f: Float) = w * f
+    fun y(f: Float) = h * f
+
+    // 별 — 다크에서만. 정해 둔 자리에 작은 점 몇 개(무작위면 그릴 때마다 바뀝니다).
+    if (c.star.alpha > 0f) {
+        STARS.forEach { (fx, fy, r) ->
+            drawCircle(c.star.copy(alpha = 0.7f), radius = r * density, center = Offset(x(fx), y(fy)))
+        }
+    }
+
+    // 해(달) — 정상 왼쪽 위.
+    drawCircle(c.sun, radius = 30.dp.toPx(), center = Offset(x(0.64f), y(0.10f)))
+
+    // 구름 — 둥근 덩어리 셋을 겹칩니다.
+    fun cloud(cx: Float, cy: Float, s: Float) {
+        val r = 11.dp.toPx() * s
+        drawCircle(c.cloud, r, Offset(cx - r * 1.1f, cy + r * 0.25f))
+        drawCircle(c.cloud, r * 1.35f, Offset(cx, cy))
+        drawCircle(c.cloud, r, Offset(cx + r * 1.2f, cy + r * 0.3f))
+        drawRoundRect(
+            c.cloud,
+            topLeft = Offset(cx - r * 2.1f, cy + r * 0.2f),
+            size = Size(r * 4.3f, r * 1.05f),
+            cornerRadius = CornerRadius(r * 0.5f),
+        )
+    }
+    cloud(x(0.86f), y(0.30f), 1f)
+    cloud(right - 4.dp.toPx(), y(0.47f), 0.7f)
+
+    // 먼 산 — 정상이 길 끝(자물쇠)에 닿는 큰 산.
+    val far = Path().apply {
+        moveTo(left, y(0.78f))
+        quadraticBezierTo(x(0.22f), y(0.60f), x(0.42f), y(0.58f))
+        quadraticBezierTo(x(0.62f), y(0.56f), x(0.76f), y(0.30f))
+        quadraticBezierTo(x(0.84f), y(0.14f), x(0.90f), y(0.13f))
+        quadraticBezierTo(x(0.97f), y(0.14f), right, y(0.34f))
+        lineTo(right, h)
+        lineTo(left, h)
+        close()
+    }
+    drawPath(far, c.far)
+
+    // 중간 언덕 — 길이 굽이치는 오른쪽 가운데.
+    val mid = Path().apply {
+        moveTo(x(0.40f), h)
+        quadraticBezierTo(x(0.56f), y(0.66f), x(0.74f), y(0.62f))
+        quadraticBezierTo(x(0.92f), y(0.58f), right, y(0.52f))
+        lineTo(right, h)
+        close()
+    }
+    drawPath(mid, c.mid)
+
+    // 가까운 언덕 — 길이 시작하는 오른쪽 아래.
+    val near = Path().apply {
+        moveTo(x(0.58f), h)
+        quadraticBezierTo(x(0.74f), y(0.80f), x(0.90f), y(0.80f))
+        quadraticBezierTo(right - bleed * 0.5f, y(0.80f), right, y(0.76f))
+        lineTo(right, h)
+        close()
+    }
+    drawPath(near, c.near)
+
+    // 나무 — 언덕 능선에 작은 삼각형 몇 그루.
+    fun tree(fx: Float, fy: Float, s: Float = 1f) {
+        val tw = 10.dp.toPx() * s
+        val th = 18.dp.toPx() * s
+        val bx = x(fx)
+        val by = y(fy)
+        drawPath(
+            Path().apply {
+                moveTo(bx, by - th)
+                lineTo(bx + tw / 2, by)
+                lineTo(bx - tw / 2, by)
+                close()
+            },
+            c.tree,
+        )
+    }
+    tree(0.60f, 0.71f, 0.8f)
+    tree(0.64f, 0.69f)
+    tree(0.95f, 0.60f, 0.9f)
+    tree(0.80f, 0.82f, 1.1f)
+    tree(0.84f, 0.81f, 0.85f)
+
+    // 아래쪽을 바탕색으로 서서히 덮습니다 — 상자 끝에 산이 칼로 자른 듯 끊기지 않게.
+    drawRect(
+        brush = Brush.verticalGradient(
+            0f to c.background.copy(alpha = 0f),
+            1f to c.background,
+            startY = y(0.86f),
+            endY = h,
+        ),
+        topLeft = Offset(left, y(0.86f)),
+        size = Size(right - left, h - y(0.86f)),
+    )
+}
+
+/** 밤하늘 별 자리(가로 비율, 세로 비율, 반지름 dp). */
+private val STARS = listOf(
+    Triple(0.52f, 0.06f, 1.2f),
+    Triple(0.61f, 0.22f, 0.9f),
+    Triple(0.83f, 0.05f, 1.4f),
+    Triple(0.95f, 0.18f, 1f),
+    Triple(0.68f, 0.36f, 1f),
+    Triple(0.99f, 0.40f, 0.8f),
+)
 
 private fun Dp.toPx(density: androidx.compose.ui.unit.Density) = with(density) { this@toPx.toPx() }
 

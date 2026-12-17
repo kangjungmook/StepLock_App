@@ -184,6 +184,7 @@ private fun LockContent(
                 TrailMap(
                     progress = hero.progress(stat, settings),
                     ticks = if (hero == UnlockCondition.Steps) lockTicks(settings.stepGoal) else emptyList(),
+                    sceneryBleed = SlDimen.ScreenPadding,
                     mood = if (hero.progress(stat, settings) >= 1f) MascotMood.Resting else MascotMood.Walking,
                     modifier = Modifier.fillMaxSize(),
                 )

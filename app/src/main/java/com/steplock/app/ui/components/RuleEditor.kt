@@ -85,6 +85,16 @@ fun RuleEditor(
     val tokenStyle = TextLinkStyles(
         style = SpanStyle(color = SlColor.BrandInk, textDecoration = TextDecoration.Underline),
     )
+    // 조건 값은 홈의 조건 띠와 같은 제 색으로 — 걸음 주황 · 수면 남색 · 집중 청록.
+    val conditionStyles = mapOf(
+        UnlockCondition.Steps to tokenStyle,
+        UnlockCondition.Sleep to TextLinkStyles(
+            style = SpanStyle(color = SlColor.SleepInk, textDecoration = TextDecoration.Underline),
+        ),
+        UnlockCondition.Pomodoro to TextLinkStyles(
+            style = SpanStyle(color = SlColor.FocusInk, textDecoration = TextDecoration.Underline),
+        ),
+    )
     val steps = stringResource(R.string.rule_steps_token, settings.stepGoal.formatThousands())
     val sleep = sleepGoalLabel(settings.sleepGoalHours)
     val pomodoro = stringResource(R.string.rule_pomodoro_token, settings.pomodoroGoal)
@@ -106,7 +116,7 @@ fun RuleEditor(
                     enabled.forEachIndexed { index, condition ->
                         val last = index == enabled.lastIndex
                         withLink(
-                            LinkAnnotation.Clickable(tag = condition.name, styles = tokenStyle) {
+                            LinkAnnotation.Clickable(tag = condition.name, styles = conditionStyles.getValue(condition)) {
                                 editing = condition
                             },
                         ) {

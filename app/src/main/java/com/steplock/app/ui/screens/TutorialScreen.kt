@@ -125,6 +125,7 @@ fun TutorialScreen(
         // 길 — 장마다 한 구간. 그림이라 읽는 도구에는 숨깁니다.
         TrailMap(
             progress = (pagerState.currentPage + 1f) / pages.size,
+            sceneryBleed = SlDimen.ScreenPadding,
             mood = page.mood,
             modifier = Modifier
                 .weight(1f)
