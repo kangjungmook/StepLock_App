@@ -299,8 +299,10 @@ private fun ConditionSheet(
                 enabled = enabled,
             )
             Text(
-                text = valueText,
-                style = SlText.HomeNumeral.copy(fontSize = 56.sp(), lineHeight = 60.sp()),
+                // 단위("걸음" · "시간" · "번")는 작게 — 숫자가 버튼 사이에 넉넉히 들어가게.
+                text = com.steplock.app.ui.util.numeralText(valueText, unitSize = 24.sp()),
+                style = SlText.HomeNumeral.copy(fontSize = 48.sp(), lineHeight = 56.sp()),
+                maxLines = 1,
                 color = if (enabled) SlColor.TextPrimary else SlColor.TextTertiary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
