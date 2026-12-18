@@ -69,7 +69,6 @@ import com.steplock.app.ui.components.SlDivider
 import com.steplock.app.ui.components.SlEmptyState
 import com.steplock.app.ui.components.SlIcons
 import com.steplock.app.ui.components.SlPanel
-import com.steplock.app.ui.components.SceneryBand
 import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.StepiSays
 import com.steplock.app.ui.theme.SlColor
@@ -199,9 +198,6 @@ fun HomeScreen(
                         )
                         ConditionPreview(conditions = conditions, settings = settings)
                     }
-                    // 앱을 고르면 오를 산 — 아직은 멀리서 보이기만 합니다.
-                    Spacer(Modifier.height(24.dp))
-                    SceneryBand(height = 140.dp, bleed = SlDimen.ScreenPadding)
                 }
 
                 conditions.isEmpty() -> {
@@ -277,7 +273,6 @@ private fun LockingContent(
         TrailMap(
             progress = hero.progress(stat, settings),
             ticks = if (hero == UnlockCondition.Steps) stepTicks(settings.stepGoal) else emptyList(),
-            sceneryBleed = SlDimen.ScreenPadding,
             mood = when (status) {
                 HomeStatus.Focusing -> MascotMood.Focusing
                 HomeStatus.Locked -> MascotMood.Walking
@@ -674,12 +669,11 @@ private fun ConditionStrip(
     onClick: (() -> Unit)?,
 ) {
     val achieved = condition.isAchieved(stat, settings)
-    val (ink, tint) = condition.colors()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(SlDimen.RadiusCta))
-            .background(tint)
+            .background(SlColor.SurfaceAlt)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -695,7 +689,7 @@ private fun ConditionStrip(
         Icon(
             imageVector = condition.icon(),
             contentDescription = null,
-            tint = ink,
+            tint = if (achieved) SlColor.BrandDeep else SlColor.TextSecondary,
             modifier = Modifier.size(20.dp),
         )
         Text(
@@ -712,7 +706,7 @@ private fun ConditionStrip(
             Icon(
                 imageVector = SlIcons.CheckBold,
                 contentDescription = null,
-                tint = ink,
+                tint = SlColor.Brand,
                 modifier = Modifier.size(18.dp),
             )
         } else {
@@ -1007,15 +1001,6 @@ private fun DetectingStatus() {
         )
     }
 }
-
-/** 조건마다 제 색(글자·아이콘, 옅은 면). 걸음은 표식 주황, 수면은 남색, 집중은 청록. */
-@Composable
-private fun UnlockCondition.colors(): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> =
-    when (this) {
-        UnlockCondition.Steps -> SlColor.BrandInk to SlColor.BrandTintAlt
-        UnlockCondition.Sleep -> SlColor.SleepInk to SlColor.SleepTint
-        UnlockCondition.Pomodoro -> SlColor.FocusInk to SlColor.FocusTint
-    }
 
 private fun UnlockCondition.icon(): ImageVector = when (this) {
     UnlockCondition.Steps -> SlIcons.Steps

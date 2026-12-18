@@ -37,7 +37,6 @@ import com.steplock.app.system.PermissionGroup
 import com.steplock.app.ui.components.MascotMood
 import com.steplock.app.ui.components.PrimaryButton
 import com.steplock.app.ui.components.SlIcons
-import com.steplock.app.ui.components.SceneryBand
 import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.TextLink
 import com.steplock.app.ui.components.Wordmark
@@ -129,9 +128,6 @@ fun OnboardingScreen(
             }
             Spacer(Modifier.height(24.dp))
         }
-
-        // 권한 목록과 아래 안내 사이 — 홈에서 오를 산이 멀리 보입니다.
-        SceneryBand(height = 112.dp)
 
         Column(
             modifier = Modifier.padding(

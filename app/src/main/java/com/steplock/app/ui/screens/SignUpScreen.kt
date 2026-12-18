@@ -51,7 +51,7 @@ import com.steplock.app.ui.components.PrimaryButton
 import com.steplock.app.ui.components.SlIcons
 import com.steplock.app.ui.components.SocialLoginButton
 import com.steplock.app.ui.components.SocialProvider
-import com.steplock.app.ui.components.SceneryBand
+import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.TextLink
 import com.steplock.app.ui.components.UnderlineTextField
 import com.steplock.app.ui.theme.SlColor
@@ -433,9 +433,12 @@ private fun ConfirmSent(email: String, onBackToLogin: () -> Unit) {
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            // 메일을 기다리는 동안 스텝이가 언덕에서 쉬고 있습니다.
-            SceneryBand(height = 200.dp, bleed = SlDimen.ScreenPadding, mascot = MascotMood.Resting)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(40.dp))
+            StepLockMascot(
+                modifier = Modifier.size(width = 64.dp, height = 79.dp),
+                mood = MascotMood.Resting,
+            )
+            Spacer(Modifier.height(24.dp))
             Text(
                 text = stringResource(R.string.signup_sent_title),
                 style = SlText.HomeBig.copy(fontSize = 32.sp, lineHeight = 40.sp),

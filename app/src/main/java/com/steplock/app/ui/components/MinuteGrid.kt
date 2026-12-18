@@ -21,7 +21,7 @@ import com.steplock.app.ui.theme.StepLockTheme
  * 집중 세션 25분을 **25칸**으로 — 한 칸이 1분입니다.
  *
  * 줄어드는 링은 "얼마나 남았나"를 각도로 어림하게 하지만, 칸은 세어집니다. 지난 분은
- * 집중 청록으로 칠해지고 지금 분은 지난 만큼만 차며, 남은 분은 옅은 청록입니다. 홈의
+ * 주황으로 칠해지고 지금 분은 지난 만큼만 차며, 남은 분은 흐린 회색입니다. 홈의
  * 등산로 표식 칸과 같은 모양이라, 걸음과 집중이 같은 "칸을 채우는 일"로 읽힙니다.
  *
  * 5칸 × 5줄. 줄마다 5분이라 "세 줄 남았다 = 15분"이 눈으로 나눠집니다.
@@ -31,8 +31,8 @@ fun MinuteGrid(
     remainingMs: Long,
     description: String,
     modifier: Modifier = Modifier,
-    filledColor: Color = SlColor.FocusInk,
-    emptyColor: Color = SlColor.FocusTint,
+    filledColor: Color = SlColor.Brand,
+    emptyColor: Color = SlColor.TrackOff,
 ) {
     val total = Pomodoro.SESSION_MINUTES
     val elapsedMinutes = ((Pomodoro.SESSION_MS - remainingMs).coerceIn(0L, Pomodoro.SESSION_MS)) / 60_000f

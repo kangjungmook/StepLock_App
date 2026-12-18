@@ -41,27 +41,6 @@ class SlPalette(
     val mascotBody: Color,
     val mascotShade: Color,
     val mascotEye: Color,
-    // 등산로 풍경 — 해(달) · 구름 · 산 다섯 겹 · 나무. 멀수록 밝고 푸르며(대기 원근),
-    // 가까울수록 어둡고 초록으로 기웁니다. 채도는 모두 낮게 두어 주황 표식만 튀게 합니다.
-    // 큰 숫자 뒤에는 [sceneHaze] · [sceneFar] 만 지나가며 보조 글자 대비 5.4:1 이상입니다.
-    // [sceneStar] 가 투명이면 별을 그리지 않습니다(낮).
-    val sceneSun: Color,
-    val sceneCloud: Color,
-    val sceneHaze: Color,
-    val sceneFar: Color,
-    val sceneMid: Color,
-    val sceneHill: Color,
-    val sceneNear: Color,
-    val sceneTree: Color,
-    val sceneStar: Color,
-    // 조건마다 제 색 — 걸음은 표식 주황, 수면은 밤하늘 남색, 집중은 청록.
-    val sleepInk: Color,
-    val sleepTint: Color,
-    val focusInk: Color,
-    val focusTint: Color,
-    // 다 채운 날 — 정상에 닿은 숲의 초록. 그 위 숫자는 [onDone].
-    val doneFill: Color,
-    val onDone: Color,
 )
 
 /**
@@ -105,22 +84,6 @@ val LightPalette = SlPalette(
     mascotBody = Color(0xFFEC5A24), // = Brand
     mascotShade = Color(0xFFB23E10), // = BrandInk
     mascotEye = Color(0xFF1A2026), // 흑연 눈
-    sceneSun = Color(0xFFF6D5A8), // oklch(89% 0.07 75) 옅은 아침 해
-    sceneCloud = Color(0xFFF9FBFC), // oklch(98.8% 0.003 230)
-    sceneHaze = Color(0xFFEBF1F4), // oklch(95.5% 0.008 225) 지평선 너머 산
-    sceneFar = Color(0xFFE3EDF1), // oklch(94% 0.012 225) 정상이 있는 먼 산 — 위 보조 글자 5.4:1
-    sceneMid = Color(0xFFC5D8DD), // oklch(87% 0.022 215) — 글자 없는 오른쪽 · 아래만
-    sceneHill = Color(0xFFA7C5C4), // oklch(80% 0.032 195)
-    sceneNear = Color(0xFF85A79B), // oklch(70% 0.042 172) 가까운 숲 언덕
-    sceneTree = Color(0xFF5B7E6C), // oklch(56% 0.048 162) 전나무
-    sceneStar = Color(0x00000000),
-    // 세 색 모두 밝기 50% · 낮은 채도로 맞춰, 주황 곁에서 한 벌로 보이게 했습니다.
-    sleepInk = Color(0xFF535D9C), // oklch(50% 0.10 275) 남색 — 띠 위 5.1:1
-    sleepTint = Color(0xFFE6EAFC), // oklch(94% 0.025 275)
-    focusInk = Color(0xFF2B6D7C), // oklch(50% 0.07 215) 물빛 — 띠 위 5.0:1
-    focusTint = Color(0xFFDCEFF4), // oklch(94% 0.022 215)
-    doneFill = Color(0xFF446E57), // oklch(50% 0.06 160) 전나무 — 위 숫자 5.5:1
-    onDone = Color(0xFFF4FAF6),
 )
 
 /**
@@ -158,22 +121,6 @@ val DarkPalette = SlPalette(
     mascotBody = Color(0xFFF7743F),
     mascotShade = Color(0xFFC14A1C),
     mascotEye = Color(0xFF12171B),
-    sceneSun = Color(0xFFE8DDC1), // 달 oklch(90% 0.04 90)
-    sceneCloud = Color(0xFF232C34), // oklch(28.5% 0.015 240)
-    // 밤에는 먼 산이 하늘빛을 받아 더 밝고, 가까운 산일수록 실루엣으로 가라앉습니다.
-    sceneHaze = Color(0xFF262F38), // oklch(30% 0.02 250)
-    sceneFar = Color(0xFF1D2831), // oklch(27% 0.022 245)
-    sceneMid = Color(0xFF15222A), // oklch(24.5% 0.024 235)
-    sceneHill = Color(0xFF0F1E24), // oklch(22.5% 0.024 225)
-    sceneNear = Color(0xFF0B1A1D), // oklch(20.5% 0.022 215)
-    sceneTree = Color(0xFF071416), // oklch(18% 0.02 210)
-    sceneStar = Color(0xFFDCD7C9), // oklch(88% 0.02 90)
-    sleepInk = Color(0xFFA8B4EB), // oklch(78% 0.08 275) — 띠 위 7.5:1
-    sleepTint = Color(0xFF222535), // oklch(27% 0.03 275)
-    focusInk = Color(0xFF8BC2CF), // oklch(78% 0.06 215) — 띠 위 7.6:1
-    focusTint = Color(0xFF142A30), // oklch(27% 0.03 215)
-    doneFill = Color(0xFF315643), // oklch(42% 0.055 160) — 위 숫자 7.0:1
-    onDone = Color(0xFFE6EFE9),
 )
 
 val LocalSlPalette = staticCompositionLocalOf { LightPalette }
@@ -240,37 +187,6 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotShade
     val MascotEye: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotEye
-
-    val SceneSun: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneSun
-    val SceneCloud: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneCloud
-    val SceneHaze: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneHaze
-    val SceneFar: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneFar
-    val SceneHill: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneHill
-    val SceneMid: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneMid
-    val SceneNear: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneNear
-    val SceneTree: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneTree
-    val SceneStar: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sceneStar
-    val SleepInk: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sleepInk
-    val SleepTint: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.sleepTint
-    val FocusInk: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusInk
-    val FocusTint: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.focusTint
-    val DoneFill: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.doneFill
-    val OnDone: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.onDone
 
     /** 앱 뱃지는 식별을 위해 각 서비스 색을 유지합니다. */
     object Social {

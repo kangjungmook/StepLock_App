@@ -103,7 +103,7 @@ fun PomodoroScreen(
             Text(
                 text = formatCountdown(state.remainingMs),
                 style = SlText.HomeNumeral.copy(fontSize = 120.sp, lineHeight = 120.sp),
-                color = if (state.running) SlColor.FocusInk else SlColor.TextTertiary,
+                color = if (state.running) SlColor.TextPrimary else SlColor.TextTertiary,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -239,8 +239,8 @@ private fun SessionPlates(done: Int, goal: Int, running: Boolean) {
                     .clip(shape)
                     .then(
                         when {
-                            isDone -> Modifier.background(SlColor.FocusInk)
-                            isNow -> Modifier.border(2.dp, SlColor.FocusInk, shape)
+                            isDone -> Modifier.background(SlColor.TextPrimary)
+                            isNow -> Modifier.border(2.dp, SlColor.Brand, shape)
                             else -> Modifier.border(1.dp, SlColor.Border, shape)
                         },
                     )
@@ -252,7 +252,7 @@ private fun SessionPlates(done: Int, goal: Int, running: Boolean) {
                     style = SlText.RowNumeral,
                     color = when {
                         isDone -> SlColor.Background
-                        isNow -> SlColor.FocusInk
+                        isNow -> SlColor.BrandInk
                         else -> SlColor.TextTertiary
                     },
                 )

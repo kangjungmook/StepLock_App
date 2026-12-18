@@ -21,10 +21,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,12 +55,6 @@ fun TrailMap(
     modifier: Modifier = Modifier,
     ticks: List<String> = emptyList(),
     mood: MascotMood = MascotMood.Walking,
-    /**
-     * 길 뒤에 산 · 해(다크에서는 달과 별) · 나무를 그립니다. 산은 이만큼 좌우로 더 그려서
-     * 화면 여백 바깥 끝까지 이어지게 합니다 — 화면의 좌우 여백과 같은 값을 주세요.
-     */
-    sceneryBleed: Dp = 0.dp,
-    scenery: Boolean = true,
 ) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -75,7 +65,6 @@ fun TrailMap(
     val tickStyle = SlText.TrailTick.copy(color = SlColor.TextTertiary)
     val markOn = SlColor.Brand
     val markOff = SlColor.TrackOff
-    val scene = landscapeColors()
 
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -84,7 +73,6 @@ fun TrailMap(
         val density = androidx.compose.ui.platform.LocalDensity.current
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            if (scenery) drawScenery(scene, sceneryBleed.toPx())
             val markW = 14.dp.toPx()
             val markH = 8.dp.toPx()
             for (i in 0 until MARKS) {
@@ -152,111 +140,6 @@ fun TrailMap(
         )
     }
 }
-
-/**
- * 길 뒤의 풍경. 길이 오르는 **오른쪽 위 봉우리**가 정상(자물쇠 자리)입니다.
- *
- * 다섯 겹의 산을 멀리서부터 그립니다 — 멀수록 밝고 푸르게, 가까울수록 진하고 초록으로
- * (대기 원근). 큰 숫자가 놓이는 왼쪽 위에는 가장 옅은 두 겹(지평선 너머 산, 정상이 있는
- * 먼 산)만 지나가 글자 대비를 지킵니다. 진한 겹과 숲은 글자가 없는 오른쪽과 맨 아래에만 둡니다.
- * 맨 아래는 바탕색으로 서서히 덮어 다음 구역과 경계선 없이 이어집니다.
- *
- * 좌표는 이 상자 크기에 대한 비율입니다(길과 같은 기준). [bleed] 만큼 좌우로 더 그립니다.
- */
-private fun DrawScope.drawScenery(c: LandscapeColors, bleed: Float) {
-    val w = size.width
-    val h = size.height
-    val left = -bleed
-    val right = w + bleed
-    fun x(f: Float) = w * f
-    fun y(f: Float) = h * f
-    val mist = c.background
-
-    if (c.night) drawStars(STARS, c.star)
-
-    // 해(달) — 정상 왼쪽 위. 빛무리가 상자 위로 넘치지 않게 작게.
-    drawSun(Offset(x(0.66f), y(0.12f)), 24.dp.toPx(), c.sun, c.night, glow = 1.9f)
-
-    // 지평선 너머 산 — 가장 옅게, 화면 전체.
-    val haze = Ridge(
-        w, h,
-        listOf(-0.1f to 0.46f, 0.14f to 0.40f, 0.30f to 0.45f, 0.48f to 0.35f, 0.62f to 0.40f, 0.78f to 0.30f, 1.1f to 0.36f),
-        rough = 5.dp.toPx(), seed = 3, rocky = true,
-    )
-    drawRidgeLayer(haze, left, right, c.haze, mist, 0.2f)
-
-    // 구름 — 먼 산 앞, 정상 쪽.
-    drawCloud(x(0.84f), y(0.33f), 8.dp.toPx(), c.cloud)
-    drawCloud(right - 6.dp.toPx(), y(0.50f), 5.5.dp.toPx(), c.cloud)
-
-    // 정상이 있는 먼 산 — 바위 능선이 길 끝(자물쇠)에 닿습니다.
-    val far = Ridge(
-        w, h,
-        listOf(
-            -0.1f to 0.76f, 0.20f to 0.64f, 0.42f to 0.60f, 0.62f to 0.50f,
-            0.76f to 0.30f, 0.86f to 0.16f, 0.90f to 0.125f, 0.95f to 0.16f, 1.1f to 0.34f,
-        ),
-        rough = 7.dp.toPx(), seed = 11, rocky = true,
-    )
-    drawRidgeLayer(far, left, right, c.far, mist, 0.25f)
-
-    // 오른쪽 가운데 능선 — 길이 굽이치는 자리.
-    val mid = Ridge(
-        w, h,
-        listOf(0.56f to 1.04f, 0.66f to 0.66f, 0.80f to 0.56f, 0.94f to 0.48f, 1.1f to 0.50f),
-        rough = 6.dp.toPx(), seed = 23, rocky = true,
-    )
-    drawRidgeLayer(mid, x(0.56f), right, c.mid, mist, 0.35f)
-    drawForest(mid, x(0.70f), right, 7.dp.toPx(), 11.dp.toPx(), lerpColor(c.mid, c.tree, 0.35f), seed = 5)
-
-    // 왼쪽 아래 낮은 언덕 — 큰 숫자 아래, 진행 글자보다 아래에서만 보입니다.
-    val foothill = Ridge(
-        w, h,
-        listOf(-0.1f to 0.88f, 0.18f to 0.81f, 0.36f to 0.84f, 0.56f to 0.96f, 0.64f to 1.06f),
-        rough = 3.dp.toPx(), seed = 41,
-    )
-    drawRidgeLayer(foothill, left, x(0.64f), c.mid, mist, 0.5f)
-
-    // 언덕 — 오른쪽 아래.
-    val hill = Ridge(
-        w, h,
-        listOf(0.60f to 1.04f, 0.72f to 0.74f, 0.86f to 0.66f, 1.1f to 0.60f),
-        rough = 4.dp.toPx(), seed = 31,
-    )
-    drawRidgeLayer(hill, x(0.60f), right, c.hill, mist, 0.35f)
-    drawForest(hill, x(0.74f), right, 10.dp.toPx(), 16.dp.toPx(), lerpColor(c.hill, c.tree, 0.55f), seed = 9)
-
-    // 가까운 숲 언덕 — 길이 시작하는 오른쪽 아래.
-    val near = Ridge(
-        w, h,
-        listOf(0.68f to 1.04f, 0.80f to 0.84f, 0.94f to 0.80f, 1.1f to 0.76f),
-        rough = 3.dp.toPx(), seed = 47,
-    )
-    drawRidgeLayer(near, x(0.68f), right, c.near, mist, 0.3f)
-    drawForest(near, x(0.80f), right, 14.dp.toPx(), 22.dp.toPx(), c.tree, seed = 13)
-
-    // 새 — 낮에만, 해 왼쪽 아래.
-    if (!c.night) {
-        drawBird(x(0.56f), y(0.20f), 4.dp.toPx(), c.bird.copy(alpha = 0.55f))
-        drawBird(x(0.60f), y(0.25f), 3.dp.toPx(), c.bird.copy(alpha = 0.45f))
-    }
-
-    fadeBottom(c.background, 0.86f, left, right)
-}
-
-private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
-
-/** 밤하늘 별 자리(가로 비율, 세로 비율, 반지름 dp). */
-private val STARS = listOf(
-    Triple(0.50f, 0.05f, 1.1f),
-    Triple(0.58f, 0.24f, 0.8f),
-    Triple(0.76f, 0.04f, 1.3f),
-    Triple(0.83f, 0.10f, 0.8f),
-    Triple(0.97f, 0.06f, 1.1f),
-    Triple(0.72f, 0.20f, 0.9f),
-    Triple(0.99f, 0.24f, 0.8f),
-    Triple(0.45f, 0.16f, 0.7f),
-)
 
 private fun Dp.toPx(density: androidx.compose.ui.unit.Density) = with(density) { this@toPx.toPx() }
 
