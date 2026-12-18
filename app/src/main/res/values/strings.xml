@@ -572,4 +572,21 @@
     <string name="pomodoro_h_off">집중 타이머가\n꺼져 있어요</string>
     <string name="pomodoro_session_nth">오늘 %1$d번째 세션</string>
     <string name="pomodoro_session_count">오늘 %2$d번 중 %1$d번 했어요</string>
+
+    <!-- Health Connect 권한 화면에서 넘어오는 "건강 정보를 어떻게 쓰나요" (docs/privacy-policy.md 1-3과 같게) -->
+    <string name="health_privacy_title">스텝락이 건강 정보를\n쓰는 방법</string>
+    <string name="health_privacy_intro">잠금을 풀 조건을 확인하는 데만 써요. 자세한 내용은 아래 개인정보처리방침에 있어요.</string>
+    <string name="health_privacy_read_title">읽는 것</string>
+    <string name="health_privacy_read_steps">걸음 수 — 폰 걸음 센서, 그리고 허용하면 Health Connect(삼성 헬스 등)에 기록된 오늘 걸음</string>
+    <string name="health_privacy_read_sleep">수면 시간 — 수면 조건을 켰을 때만 Health Connect에서</string>
+    <string name="health_privacy_use_title">쓰는 곳</string>
+    <string name="health_privacy_use_unlock">오늘 목표를 채웠는지 판단해 잠금을 풀고, 홈과 기록 화면에 보여 줘요</string>
+    <string name="health_privacy_use_server">로그인했을 때만 날짜별 합계(걸음 수, 수면 분)를 계정에 저장해 기기를 바꿔도 이어지게 해요. 최근 30일만 보관해요</string>
+    <string name="health_privacy_never_title">하지 않는 것</string>
+    <string name="health_privacy_never_ads">광고, 마케팅, 프로파일링에 쓰지 않고 광고 SDK에 넘기지 않아요</string>
+    <string name="health_privacy_never_share">Health Connect에서 읽은 정보를 다른 회사에 주거나 팔지 않아요</string>
+    <string name="health_privacy_revoke_title">그만 쓰게 하려면</string>
+    <string name="health_privacy_revoke_body">Health Connect 설정에서 스텝락 권한을 언제든 끌 수 있어요. 꺼도 다른 조건(폰 센서 걸음 · 집중 타이머)으로 계속 쓸 수 있어요</string>
+    <string name="health_privacy_open_policy">개인정보처리방침 전체 보기</string>
+    <string name="health_privacy_close">확인했어요, 닫기</string>
 </resources>

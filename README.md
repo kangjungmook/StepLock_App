@@ -674,7 +674,7 @@ https://thcchvmwkgfhqqzponnx.supabase.co/auth/v1/callback
   Health Connect · UsageStatsManager · 포그라운드 서비스
 - Google AdMob (배너 · 리워드) + UMP 동의 관리
 - Gradle KTS + 버전 카탈로그 (`gradle/libs.versions.toml`)
-- minSdk 26 / targetSdk 35 · edge-to-edge
+- minSdk 26 / targetSdk 36 (Android 16) · edge-to-edge
 
 ```
 app/src/main/java/com/steplock/app

@@ -60,8 +60,7 @@ import com.steplock.app.ui.theme.SlText
 import com.steplock.app.ui.theme.StepLockTheme
 
 /** 개인정보 처리방침. 저장소의 문서를 그대로 보여 줍니다. */
-private const val PRIVACY_POLICY_URL =
-    "https://github.com/kangjungmook/StepLock_App/blob/main/docs/privacy-policy.md"
+private const val PRIVACY_POLICY_URL = com.steplock.app.ui.PolicyLinks.PRIVACY_POLICY
 
 /** 비밀번호 최소 길이. Supabase 기본값과 같습니다. */
 private const val MIN_PASSWORD = 6
