@@ -1,13 +1,6 @@
 package com.steplock.app.ui.screens
 
 import androidx.compose.foundation.background
-import com.steplock.app.ui.components.TrailMap
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.layout.layout
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -28,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,17 +27,16 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import com.steplock.app.R
 import com.steplock.app.data.DailyStat
 import com.steplock.app.data.InstalledApp
@@ -57,20 +47,18 @@ import com.steplock.app.data.TemporaryAllow
 import com.steplock.app.data.UnlockEvaluator
 import com.steplock.app.ui.components.AppIcon
 import com.steplock.app.ui.components.BottomNavBar
-import com.steplock.app.ui.components.BubbleTail
-import com.steplock.app.ui.components.ConditionRow
-import com.steplock.app.ui.components.IconTile
+import com.steplock.app.ui.components.EmojiTile
 import com.steplock.app.ui.components.MascotMood
 import com.steplock.app.ui.components.NavTab
 import com.steplock.app.ui.components.PrimaryButton
 import com.steplock.app.ui.components.SlChevron
 import com.steplock.app.ui.components.SlDetailRow
-import com.steplock.app.ui.components.SlDivider
 import com.steplock.app.ui.components.SlEmptyState
-import com.steplock.app.ui.components.SlIcons
 import com.steplock.app.ui.components.SlPanel
+import com.steplock.app.ui.components.SlProgressBar
+import com.steplock.app.ui.components.SlSection
 import com.steplock.app.ui.components.StepLockMascot
-import com.steplock.app.ui.components.StepiSays
+import com.steplock.app.ui.components.Wordmark
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -81,7 +69,6 @@ import com.steplock.app.ui.util.enabledConditions
 import com.steplock.app.ui.util.formatThousands
 import com.steplock.app.ui.util.isAchieved
 import com.steplock.app.ui.util.minutesLabel
-import com.steplock.app.ui.util.numeralText
 import com.steplock.app.ui.util.primaryCondition
 import com.steplock.app.ui.util.progress
 import com.steplock.app.ui.util.sleepGoalLabel
@@ -89,25 +76,20 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * 홈. **할 일의 양을 가장 크게** 말하고, 그 아래로 길 → 나머지 조건 → 오늘 한눈에 →
- * 최근 7일 → 오늘 막은 앱 순서입니다.
+ * 홈. 회색 바탕 위에 흰 묶음 세 개를 쌓습니다.
  *
- * 1. 지금: 어떤 앱이 잠겼는지 한 줄, 그리고 큰 숫자 "2,760보" + "더 걸으면 잠금이 풀려요".
- *    화면을 연 사람이 가장 알고 싶은 "얼마나 더"를 제일 먼저, 제일 크게 답합니다.
- * 2. 길: 스텝이가 굵은 길 위를 걸어가고, 끝에는 자물쇠가 있습니다(2k · 4k · 6k 이정표).
- * 3. 나머지 조건: 옅은 띠 한 줄씩("수면 7시간 채웠어요 ✓").
- * 4. 오늘 한눈에: 숫자 넷을 2×2로. 칸은 선으로만 나눕니다.
- * 5. 최근 7일: 걸음 막대와 목표 점선. 채운 날은 진한 색, 오늘은 가장 진한 색.
- * 6. 오늘 막은 앱: 앱마다 막은 횟수만큼 차는 막대.
+ * 1. 지금: 무엇이 잠겼는지 칩 한 개, "**2,760걸음**만 더 걸으면 잠금이 풀려요" 한 문장,
+ *    굵은 진행 막대. 오른쪽 위에서 스텝이가 걷습니다.
+ * 2. 오늘 채울 조건: 조건마다 한 줄(이모지 칸 · 이름 · 진행 · 오른쪽 결과).
+ * 3. 오늘 잠근 앱: 앱마다 한 줄(아이콘 · 막은 횟수 · 쓴 시간).
  *
- * 카드를 쌓지 않습니다. 구역은 44dp 여백과 섹션 제목으로 나누고, 면을 쓰는 건
- * 나머지 조건 띠뿐입니다. 하단 탭은 내용 위에 떠 있고, 내용은 그 뒤로 흐릅니다.
+ * 묶음 안에 묶음을 넣지 않고, 묶음 사이는 바탕 회색 12dp 로만 띄웁니다.
+ * 주황은 "얼마나 더"와 누를 곳에만 씁니다.
  */
 @Composable
 fun HomeScreen(
@@ -130,12 +112,12 @@ fun HomeScreen(
     focusing: Boolean = false,
     /** 임시 허용이 끝나는 시각(epoch ms). 이미 지났을 수 있습니다. */
     temporaryAllowUntil: Long? = null,
-    /** 오늘까지 7일. 마지막 항목이 오늘입니다. */
-    weekly: List<DailyStat> = emptyList(),
+    /** 오늘까지 7일. 마지막 항목이 오늘입니다. 주간 그림은 기록 탭이 맡습니다. */
+    @Suppress("UNUSED_PARAMETER") weekly: List<DailyStat> = emptyList(),
     /** 오늘 잠금 화면으로 막은 횟수 — 패키지 이름별. */
     blockedToday: Map<String, Int> = emptyMap(),
     /** 오늘 더 쓸 수 있는 임시 허용 횟수. */
-    temporaryAllowRemaining: Int = TemporaryAllow.DAILY_LIMIT,
+    @Suppress("UNUSED_PARAMETER") temporaryAllowRemaining: Int = TemporaryAllow.DAILY_LIMIT,
     /** 오늘 잠근 앱별 사용 시간(ms). */
     usageToday: Map<String, Long> = emptyMap(),
 ) {
@@ -153,28 +135,24 @@ fun HomeScreen(
         else -> HomeStatus.Locked
     }
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(SlColor.Background),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(
-                    start = SlDimen.ScreenPadding,
-                    end = SlDimen.ScreenPadding,
-                    top = 12.dp,
-                    bottom = SlDimen.FloatingNavReserve,
-                )
-                .navigationBarsPadding(),
+                .padding(horizontal = SlDimen.ScreenPadding)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            HomeHeader(userName = userName, stat = stat, streak = streak)
+            HomeTopBar(userName = userName, streak = streak)
 
             if (warningTitle != null && warningDescription != null) {
-                Spacer(Modifier.height(20.dp))
                 PermissionWarning(
                     title = warningTitle,
                     description = warningDescription,
@@ -187,7 +165,7 @@ fun HomeScreen(
                     // 잠근 앱이 없으면 막을 게 없으니 조건도 진행하지 않습니다.
                     IdleHero(onPickApps = onManageLocks)
                     if (conditions.isNotEmpty()) {
-                        HomeSectionHeader(
+                        SlSection(
                             title = stringResource(R.string.home_section_conditions_preview),
                             trailing = {
                                 SectionLink(
@@ -195,14 +173,16 @@ fun HomeScreen(
                                     onClick = { onTabSelected(NavTab.Settings) },
                                 )
                             },
-                        )
-                        ConditionPreview(conditions = conditions, settings = settings)
+                        ) {
+                            conditions.forEach { condition ->
+                                ConditionPreviewRow(condition = condition, settings = settings)
+                            }
+                        }
                     }
                 }
 
                 conditions.isEmpty() -> {
-                    Spacer(Modifier.height(24.dp))
-                    SlPanel {
+                    SlPanel(contentPadding = PaddingValues(SlDimen.PanelPadding)) {
                         // 조건은 설정 탭에서 켭니다.
                         SlEmptyState(
                             title = stringResource(R.string.home_no_conditions_title),
@@ -212,313 +192,253 @@ fun HomeScreen(
                     }
                 }
 
-                else -> LockingContent(
-                    status = status,
-                    stat = stat,
-                    settings = settings,
-                    apps = apps,
-                    conditions = conditions,
-                    streak = streak,
-                    focusing = focusing,
-                    temporaryAllowUntil = temporaryAllowUntil,
-                    weekly = weekly,
-                    blockedToday = blockedToday,
-                    temporaryAllowRemaining = temporaryAllowRemaining,
-                    usageToday = usageToday,
-                    detecting = warningTitle == null,
-                    onPomodoroClick = onPomodoroClick,
-                    onManageLocks = onManageLocks,
-                    onOpenStats = { onTabSelected(NavTab.Stats) },
-                )
-            }
-        }
-
-        BottomNavBar(
-            selected = selectedTab,
-            onSelect = onTabSelected,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-    }
-}
-
-/** 앱을 잠근 뒤의 홈 — 큰 숫자부터 오늘 막은 앱까지. */
-@Composable
-private fun LockingContent(
-    status: HomeStatus,
-    stat: DailyStat,
-    settings: LockSettings,
-    apps: List<InstalledApp>,
-    conditions: List<UnlockCondition>,
-    streak: Int,
-    focusing: Boolean,
-    temporaryAllowUntil: Long?,
-    weekly: List<DailyStat>,
-    blockedToday: Map<String, Int>,
-    temporaryAllowRemaining: Int,
-    usageToday: Map<String, Long>,
-    detecting: Boolean,
-    onPomodoroClick: () -> Unit,
-    onManageLocks: () -> Unit,
-    onOpenStats: () -> Unit,
-) {
-    val hero = primaryCondition(settings)
-
-    // 1. 지금 — 등산로 위의 스텝이, 그 왼쪽에 "얼마나 더".
-    Spacer(Modifier.height(8.dp))
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(TRAIL_HEIGHT),
-    ) {
-        TrailMap(
-            progress = hero.progress(stat, settings),
-            ticks = if (hero == UnlockCondition.Steps) stepTicks(settings.stepGoal) else emptyList(),
-            mood = when (status) {
-                HomeStatus.Focusing -> MascotMood.Focusing
-                HomeStatus.Locked -> MascotMood.Walking
-                else -> MascotMood.Resting
-            },
-            modifier = Modifier.fillMaxSize(),
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.64f)
-                .padding(top = 20.dp),
-        ) {
-            StatusLine(status = status, apps = apps)
-            Spacer(Modifier.height(20.dp))
-            BigHero(
-                status = status,
-                hero = hero,
-                stat = stat,
-                settings = settings,
-                allowUntil = temporaryAllowUntil,
-            )
-        }
-        // 왼쪽 아래 — 지금까지 / 목표. 길의 시작점 곁입니다.
-        Text(
-            text = buildAnnotatedString {
-                withStyle(SlText.TrailProgress.toSpanStyle().copy(color = SlColor.TextPrimary)) {
-                    append(hero.currentNumber(stat))
+                else -> {
+                    val hero = primaryCondition(settings)
+                    HeroSection(
+                        status = status,
+                        hero = hero,
+                        stat = stat,
+                        settings = settings,
+                        apps = apps,
+                        allowUntil = temporaryAllowUntil,
+                        focusing = focusing,
+                        onPomodoroClick = onPomodoroClick,
+                    )
+                    SlSection(title = stringResource(R.string.home_section_conditions)) {
+                        conditions.forEach { condition ->
+                            ConditionRow(
+                                condition = condition,
+                                stat = stat,
+                                settings = settings,
+                                onClick = if (condition == UnlockCondition.Pomodoro) onPomodoroClick else null,
+                            )
+                        }
+                    }
+                    LockedAppsSection(
+                        apps = apps,
+                        blockedToday = blockedToday,
+                        usageToday = usageToday,
+                        detecting = warningTitle == null,
+                        onManageLocks = onManageLocks,
+                    )
+                    // 쇼츠만 따로 재지 못한다는 걸 숨기지 않습니다 — 유튜브 시간은 앱 전체입니다.
+                    Text(
+                        text = stringResource(R.string.home_usage_note),
+                        style = SlText.Caption,
+                        color = SlColor.TextTertiary,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
                 }
-                append(" / ")
-                append(hero.goalText(settings))
-            },
-            style = SlText.LabelSm,
-            color = SlColor.TextSecondary,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 20.dp),
-        )
-    }
-
-    // 집중 타이머가 맨 앞 조건이면 타이머로 가는 길을 길 바로 아래에 둡니다.
-    if (hero == UnlockCondition.Pomodoro) {
-        Spacer(Modifier.height(20.dp))
-        PrimaryButton(
-            text = stringResource(
-                if (focusing) R.string.home_focus_resume else R.string.home_focus_open,
-            ),
-            onClick = onPomodoroClick,
-        )
-    }
-
-    // 3. 나머지 조건 — 옅은 띠 한 줄씩.
-    val rest = conditions.filter { it != hero }
-    if (rest.isNotEmpty()) {
-        Spacer(Modifier.height(24.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            rest.forEach { condition ->
-                ConditionStrip(
-                    condition = condition,
-                    stat = stat,
-                    settings = settings,
-                    onClick = if (condition == UnlockCondition.Pomodoro) onPomodoroClick else null,
-                )
             }
         }
-    }
 
-    // 4. 오늘 — 옆으로 넘겨 보는 숫자 칸. 맨 앞은 잠근 앱 사용 시간과 잠긴 시간.
-    HomeSectionHeader(stringResource(R.string.home_section_today_title))
-    val achievedDays = weekly.count { UnlockEvaluator.isUnlocked(settings, it) }
-    TodayStrip(
-        figures = buildList {
-            add(minutesLabel(stat.blockedUsageMinutes) to stringResource(R.string.home_tile_usage))
-            add(minutesLabel(stat.lockedMinutes) to stringResource(R.string.home_glance_locked))
-            add(
-                stringResource(R.string.home_times, blockedToday.values.sum()) to
-                    stringResource(R.string.home_glance_blocked),
-            )
-            add(distanceText(stat.steps) to stringResource(R.string.home_today_distance))
-            add(
-                stringResource(R.string.home_times, temporaryAllowRemaining) to
-                    stringResource(R.string.home_glance_allow_left, TemporaryAllow.MINUTES),
-            )
-            if (settings.pomodoroEnabled) {
-                add(
-                    stringResource(
-                        R.string.home_glance_focus_value,
-                        stat.pomodoroSessions,
-                        settings.pomodoroGoal,
-                    ) to stringResource(R.string.home_glance_focus),
-                )
-            }
-        },
-    )
-
-    // 5. 이번 주 — 일곱 칸. 채운 날은 흑연, 오늘은 주황 테두리.
-    if (weekly.isNotEmpty()) {
-        HomeSectionHeader(
-            title = stringResource(R.string.home_section_week_title),
-            trailing = {
-                SectionLink(
-                    text = stringResource(R.string.home_week_achieved, achievedDays),
-                    onClick = onOpenStats,
-                )
-            },
-        )
-        WeekSquares(days = weekly, settings = settings, hero = hero, onClick = onOpenStats)
+        BottomNavBar(selected = selectedTab, onSelect = onTabSelected)
     }
-
-    // 6. 오늘 막은 앱
-    HomeSectionHeader(
-        title = stringResource(R.string.home_section_usage_title),
-        trailing = {
-            // 감지는 앱별 상태가 아니라 하나뿐인 감시 서비스의 상태입니다.
-            if (detecting) DetectingStatus()
-            SectionLink(
-                text = stringResource(R.string.home_manage_apps),
-                onClick = onManageLocks,
-                chevron = false,
-            )
-        },
-    )
-    // 오래 쓴 앱이 위로, 같으면 많이 막은 앱이 위로. 같은 값끼리는 이름 순을 지킵니다.
-    val sorted = apps.sortedWith(
-        compareByDescending<InstalledApp> { usageToday[it.packageName] ?: 0L }
-            .thenByDescending { blockedToday[it.packageName] ?: 0 },
-    )
-    val maxUsage = sorted.maxOfOrNull { usageToday[it.packageName] ?: 0L }?.coerceAtLeast(1L) ?: 1L
-    sorted.forEachIndexed { index, app ->
-        if (index > 0) Spacer(Modifier.height(8.dp))
-        BlockedAppRow(
-            app = app,
-            usageMs = usageToday[app.packageName] ?: 0L,
-            maxUsageMs = maxUsage,
-            blockedCount = blockedToday[app.packageName] ?: 0,
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    // 쇼츠만 따로 재지 못한다는 걸 숨기지 않습니다 — 유튜브 시간은 앱 전체입니다.
-    Text(
-        text = stringResource(R.string.home_usage_note),
-        style = SlText.Caption,
-        color = SlColor.TextTertiary,
-    )
 }
 
-/** 날짜와 이름 한 줄, 오른쪽에 연속 달성. 큰 숫자가 주인공이라 인사는 작게 둡니다. */
+/** 맨 위 한 줄 — 왼쪽 워드마크, 오른쪽 연속 달성 알약. */
 @Composable
-private fun HomeHeader(userName: String?, stat: DailyStat, streak: Int) {
+private fun HomeTopBar(userName: String?, streak: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 32.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val date = stat.date.format(
-            DateTimeFormatter.ofPattern(stringResource(R.string.home_date_pattern), Locale.KOREAN),
-        )
-        Text(
-            text = if (userName != null) {
-                stringResource(R.string.home_header_with_name, date, userName)
-            } else {
-                date
-            },
-            style = SlText.RowValue,
-            color = SlColor.TextSecondary,
-            modifier = Modifier.weight(1f),
-        )
+        Wordmark(text = "Steplock", modifier = Modifier.weight(1f))
         // 하루치로는 자랑할 게 없어서 이틀 이상일 때만 보여 줍니다.
         if (streak >= 2) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(SlColor.Surface)
+                    .heightIn(min = 32.dp)
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = "🔥", style = SlText.Chip)
+                Text(
+                    text = stringResource(R.string.home_streak, streak),
+                    style = SlText.Chip,
+                    color = SlColor.TextPrimary,
+                )
+            }
+        } else if (userName != null) {
             Text(
-                text = stringResource(R.string.home_streak, streak),
+                text = stringResource(R.string.home_hello, userName),
                 style = SlText.Chip,
-                color = SlColor.BrandDeep,
+                color = SlColor.TextSecondary,
             )
         }
-    }
-}
-
-/** 섹션 제목 줄. 섹션 사이는 카드 대신 이 여백(44)으로 나눕니다. */
-@Composable
-private fun HomeSectionHeader(
-    title: String,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-    Spacer(Modifier.height(36.dp))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = SlDimen.TouchTarget),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = SlText.SectionTitle,
-            color = SlColor.TextPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        trailing?.invoke()
-    }
-    Spacer(Modifier.height(8.dp))
-}
-
-/** "5일 달성 ›" 같은 섹션 오른쪽 링크. 44dp 터치 높이를 지킵니다. */
-@Composable
-private fun SectionLink(text: String, onClick: () -> Unit, chevron: Boolean = true) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(SlDimen.RadiusSmall))
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = SlDimen.TouchTarget)
-            .padding(start = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = text, style = SlText.LinkSm, color = SlColor.BrandInk)
-        if (chevron) SlChevron(tint = SlColor.BrandInk, modifier = Modifier.padding(start = 2.dp))
     }
 }
 
 /**
- * 무엇이 잠겼는지 — 표지판 판 하나. 잠김은 **흑연 판에 흰 글자와 자물쇠**, 열림·허용·
- * 집중은 주황 판, 잠근 앱 없음은 회색 판입니다. 색 하나로 상태가 먼저 읽힙니다.
+ * 첫 묶음 — 상태 칩, 주인공 문장, 막대. 스텝이는 오른쪽 위에서 상태에 맞는 몸짓을 합니다.
  */
 @Composable
-private fun StatusLine(status: HomeStatus, apps: List<InstalledApp>) {
+private fun HeroSection(
+    status: HomeStatus,
+    hero: UnlockCondition,
+    stat: DailyStat,
+    settings: LockSettings,
+    apps: List<InstalledApp>,
+    allowUntil: Long?,
+    focusing: Boolean,
+    onPomodoroClick: () -> Unit,
+) {
+    val emphasis = SpanStyle(color = SlColor.BrandInk)
+    var sub: String? = null
+    val headline: AnnotatedString = when (status) {
+        HomeStatus.Locked -> when {
+            // 전부 만족 모드에서 맨 앞 조건은 채웠지만 다른 조건이 남은 경우.
+            hero.isAchieved(stat, settings) -> emphasized(
+                stringResource(R.string.home_h_almost),
+                stringResource(R.string.home_big_almost),
+                emphasis,
+            )
+            hero == UnlockCondition.Steps -> {
+                val remaining = (settings.stepGoal - stat.steps).coerceAtLeast(0)
+                // 보통 걸음(분당 약 100걸음)으로 몇 분이면 되는지. 너무 길면 나눠 걸으라고.
+                val minutes = ceil(remaining / STEPS_PER_MINUTE).toInt().coerceAtLeast(1)
+                sub = if (minutes <= 90) {
+                    stringResource(R.string.home_sub_steps_minutes, minutes)
+                } else {
+                    stringResource(R.string.home_sub_steps_long)
+                }
+                emphasized(
+                    stringResource(R.string.home_h_steps),
+                    stringResource(R.string.unit_steps, remaining.formatThousands()),
+                    emphasis,
+                )
+            }
+            // 지금 당장 채울 수 없는 조건이라 숫자로 재촉하지 않습니다.
+            hero == UnlockCondition.Sleep -> emphasized(
+                stringResource(R.string.home_h_sleep),
+                stringResource(R.string.home_big_sleep),
+                emphasis,
+            )
+            else -> {
+                sub = stringResource(R.string.home_sub_pomodoro, Pomodoro.SESSION_MINUTES)
+                emphasized(
+                    stringResource(R.string.home_h_pomodoro),
+                    stringResource(
+                        R.string.home_times,
+                        (settings.pomodoroGoal - stat.pomodoroSessions).coerceAtLeast(1),
+                    ),
+                    emphasis,
+                )
+            }
+        }
+        HomeStatus.Unlocked -> emphasized(
+            stringResource(R.string.home_h_unlocked),
+            stringResource(R.string.home_h_unlocked_em),
+            emphasis,
+        )
+        HomeStatus.Allowed -> {
+            val time = Instant.ofEpochMilli(allowUntil ?: 0L).atZone(ZoneId.systemDefault())
+            emphasized(
+                stringResource(R.string.home_h_allowed),
+                time.format(DateTimeFormatter.ofPattern("a h:mm", Locale.KOREAN)),
+                emphasis,
+            )
+        }
+        HomeStatus.Focusing -> emphasized(
+            stringResource(R.string.home_h_focusing),
+            stringResource(R.string.home_h_focusing_em),
+            emphasis,
+        )
+        HomeStatus.Idle -> AnnotatedString(stringResource(R.string.home_hero_idle))
+    }
+
+    SlPanel(contentPadding = PaddingValues(SlDimen.PanelPadding)) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            StepLockMascot(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 64.dp, height = 79.dp),
+                mood = when (status) {
+                    HomeStatus.Locked -> MascotMood.Walking
+                    HomeStatus.Unlocked -> MascotMood.Happy
+                    HomeStatus.Focusing -> MascotMood.Focusing
+                    else -> MascotMood.Resting
+                },
+            )
+            Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                StatusChip(status = status, apps = apps)
+                Spacer(Modifier.height(16.dp))
+                Text(text = headline, style = SlText.HeroHeadline, color = SlColor.TextPrimary)
+                if (sub != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(text = sub, style = SlText.Body, color = SlColor.TextSecondary)
+                }
+            }
+        }
+
+        // 막대는 "얼마나 왔나"가 뜻이 있을 때만 — 잠김과 열림.
+        if (status == HomeStatus.Locked || status == HomeStatus.Unlocked) {
+            Spacer(Modifier.height(24.dp))
+            SlProgressBar(progress = hero.progress(stat, settings))
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {},
+            ) {
+                Text(
+                    text = hero.currentText(stat),
+                    style = SlText.LabelSm,
+                    color = SlColor.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = stringResource(R.string.home_goal_value, hero.goalText(settings)),
+                    style = SlText.Caption,
+                    color = SlColor.TextSecondary,
+                )
+            }
+        }
+
+        // 집중 타이머가 맨 앞 조건이면 타이머로 가는 길을 문장 바로 아래에 둡니다.
+        if (hero == UnlockCondition.Pomodoro && status == HomeStatus.Locked || status == HomeStatus.Focusing) {
+            Spacer(Modifier.height(20.dp))
+            PrimaryButton(
+                text = stringResource(
+                    if (focusing) R.string.home_focus_resume else R.string.home_focus_open,
+                ),
+                onClick = onPomodoroClick,
+            )
+        }
+    }
+}
+
+/** 무엇이 잠겼는지 — 옅은 색 칩 하나. 잠김은 주황, 열림은 초록, 나머지는 회색. */
+@Composable
+private fun StatusChip(status: HomeStatus, apps: List<InstalledApp>) {
     val (container, content) = when (status) {
-        HomeStatus.Locked -> SlColor.TextPrimary to SlColor.Background
-        HomeStatus.Idle -> SlColor.SurfaceAlt to SlColor.TextSecondary
-        else -> SlColor.Brand to SlColor.OnBrand
+        HomeStatus.Locked -> SlColor.BrandTint to SlColor.BrandInk
+        HomeStatus.Unlocked -> SlColor.SuccessTint to SlColor.Success
+        else -> SlColor.SurfaceAlt to SlColor.TextSecondary
+    }
+    val emoji = when (status) {
+        HomeStatus.Locked -> "🔒"
+        HomeStatus.Unlocked -> "🔓"
+        HomeStatus.Allowed -> "⏳"
+        HomeStatus.Focusing -> "🎧"
+        HomeStatus.Idle -> "💤"
     }
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(SlDimen.RadiusSmall))
             .background(container)
             .heightIn(min = 32.dp)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (status == HomeStatus.Locked) {
-            Icon(
-                imageVector = SlIcons.PasswordLock,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(14.dp),
-            )
-        }
+        Text(text = emoji, style = SlText.Chip)
         Text(
             text = when (status) {
                 HomeStatus.Locked -> when {
@@ -542,122 +462,125 @@ private fun StatusLine(status: HomeStatus, apps: List<InstalledApp>) {
 }
 
 /**
- * 홈의 주인공 — 표지판 숫자 하나와 그 뜻을 푸는 한 줄.
- *
- * 숫자는 도로 표지판에서 온 좁은 숫자체(88sp)로, 단위("보", "번", "오후")는 본문
- * 글꼴로 작게 붙입니다. 이정표의 "2.7 km" 처럼 숫자가 먼저, 단위는 곁에.
- * 숫자가 없는 상태(열림·집중·수면)는 짧은 말을 굵게 씁니다.
+ * 조건 한 줄 — 이모지 칸, 이름과 진행, 오른쪽 결과. 채운 조건은 초록 "채웠어요",
+ * 걸음은 퍼센트, 집중은 "시작하기 ›"(줄 전체가 버튼)입니다.
  */
 @Composable
-private fun BigHero(
-    status: HomeStatus,
-    hero: UnlockCondition,
-    stat: DailyStat,
-    settings: LockSettings,
-    allowUntil: Long?,
-) {
-    var number: String? = null
-    var unit: String? = null
-    // "오후 3:05" 처럼 단위가 숫자 앞에 오는 경우.
-    var unitFirst = false
-    var word: String? = null
-    val line: String
-    var sub: String? = null
-    when (status) {
-        HomeStatus.Locked -> when {
-            // 전부 만족 모드에서 맨 앞 조건은 채웠지만 다른 조건이 남은 경우.
-            hero.isAchieved(stat, settings) -> {
-                word = stringResource(R.string.home_big_almost)
-                line = stringResource(R.string.home_line_rest)
-            }
-            hero == UnlockCondition.Steps -> {
-                val remaining = (settings.stepGoal - stat.steps).coerceAtLeast(0)
-                number = remaining.formatThousands()
-                unit = stringResource(R.string.home_unit_steps)
-                line = stringResource(R.string.home_line_steps)
-                // 보통 걸음(분당 약 100보)으로 몇 분이면 되는지. 너무 길면 나눠 걸으라고.
-                val minutes = ceil(remaining / STEPS_PER_MINUTE).toInt().coerceAtLeast(1)
-                sub = if (minutes <= 90) {
-                    stringResource(R.string.home_sub_steps_minutes, minutes)
-                } else {
-                    stringResource(R.string.home_sub_steps_long)
-                }
-            }
-            // 지금 당장 채울 수 없는 조건이라 숫자로 재촉하지 않습니다.
-            hero == UnlockCondition.Sleep -> {
-                word = stringResource(R.string.home_big_sleep)
-                line = stringResource(R.string.home_line_sleep)
-            }
-            else -> {
-                number = (settings.pomodoroGoal - stat.pomodoroSessions).coerceAtLeast(1).toString()
-                unit = stringResource(R.string.home_unit_times)
-                line = stringResource(R.string.home_line_pomodoro)
-                sub = stringResource(R.string.home_sub_pomodoro, Pomodoro.SESSION_MINUTES)
-            }
-        }
-        HomeStatus.Unlocked -> {
-            word = stringResource(R.string.home_big_unlocked)
-            line = stringResource(R.string.home_line_unlocked)
-        }
-        HomeStatus.Allowed -> {
-            val time = Instant.ofEpochMilli(allowUntil ?: 0L).atZone(ZoneId.systemDefault())
-            number = time.format(DateTimeFormatter.ofPattern("h:mm", Locale.KOREAN))
-            unit = time.format(DateTimeFormatter.ofPattern("a", Locale.KOREAN))
-            unitFirst = true
-            line = stringResource(R.string.home_line_allowed)
-        }
-        HomeStatus.Focusing -> {
-            word = stringResource(R.string.home_big_focusing)
-            line = stringResource(R.string.home_line_focusing)
-        }
-        HomeStatus.Idle -> {
-            line = stringResource(R.string.home_hero_idle)
-        }
-    }
-    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-        if (number != null) {
-            Text(
-                text = buildAnnotatedString {
-                    if (unit != null && unitFirst) {
-                        withStyle(SlText.HomeUnit.toSpanStyle()) { append("$unit ") }
-                    }
-                    append(number)
-                    if (unit != null && !unitFirst) {
-                        withStyle(SlText.HomeUnit.toSpanStyle()) { append(" $unit") }
-                    }
-                },
-                style = SlText.HomeNumeral,
-                color = SlColor.TextPrimary,
-            )
-        } else if (word != null) {
-            Text(text = word, style = SlText.HomeBig, color = SlColor.TextPrimary)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(text = line, style = SlText.HomeLine, color = SlColor.TextPrimary)
-        if (sub != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(text = sub, style = SlText.Body, color = SlColor.TextSecondary)
-        }
-    }
-}
-
-/**
- * 나머지 조건 한 줄. 옅은 면(SurfaceAlt) 띠 — 홈에서 면을 쓰는 유일한 곳이라,
- * 카드처럼 테두리를 두르지 않고 색만 살짝 깔아 "곁가지"로 읽히게 합니다.
- */
-@Composable
-private fun ConditionStrip(
+private fun ConditionRow(
     condition: UnlockCondition,
     stat: DailyStat,
     settings: LockSettings,
     onClick: (() -> Unit)?,
 ) {
     val achieved = condition.isAchieved(stat, settings)
+    ListRow(
+        leading = { EmojiTile(emoji = condition.emoji()) },
+        title = condition.rowTitle(settings),
+        subtitle = condition.rowSubtitle(stat, settings),
+        onClick = onClick,
+    ) {
+        when {
+            achieved -> Text(
+                text = stringResource(R.string.home_row_done),
+                style = SlText.RowTitle,
+                color = SlColor.Success,
+            )
+            onClick != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.home_row_start),
+                    style = SlText.RowTitle,
+                    color = SlColor.BrandInk,
+                )
+                SlChevron(tint = SlColor.BrandInk)
+            }
+            else -> Text(
+                text = stringResource(
+                    R.string.home_row_percent,
+                    (condition.progress(stat, settings) * 100).roundToInt(),
+                ),
+                style = SlText.RowNumeral,
+                color = SlColor.BrandInk,
+            )
+        }
+    }
+}
+
+/** 잠그기 전 미리 보는 조건 — 목표만 적고 진행은 그리지 않습니다. */
+@Composable
+private fun ConditionPreviewRow(condition: UnlockCondition, settings: LockSettings) {
+    ListRow(
+        leading = { EmojiTile(emoji = condition.emoji()) },
+        title = condition.rowTitle(settings),
+        subtitle = stringResource(R.string.home_condition_goal, condition.goalText(settings)),
+        onClick = null,
+    )
+}
+
+/** 오늘 잠근 앱 묶음 — 오래 쓴 앱이 위로. */
+@Composable
+private fun LockedAppsSection(
+    apps: List<InstalledApp>,
+    blockedToday: Map<String, Int>,
+    usageToday: Map<String, Long>,
+    detecting: Boolean,
+    onManageLocks: () -> Unit,
+) {
+    SlSection(
+        title = stringResource(R.string.home_section_locked_apps),
+        trailing = {
+            // 감지는 앱별 상태가 아니라 하나뿐인 감시 서비스의 상태입니다.
+            if (detecting) DetectingStatus()
+            SectionLink(
+                text = stringResource(R.string.home_manage_apps),
+                onClick = onManageLocks,
+            )
+        },
+    ) {
+        // 오래 쓴 앱이 위로, 같으면 많이 막은 앱이 위로. 같은 값끼리는 이름 순을 지킵니다.
+        val sorted = apps.sortedWith(
+            compareByDescending<InstalledApp> { usageToday[it.packageName] ?: 0L }
+                .thenByDescending { blockedToday[it.packageName] ?: 0 },
+        )
+        sorted.forEach { app ->
+            val blocked = blockedToday[app.packageName] ?: 0
+            val minutes = ((usageToday[app.packageName] ?: 0L) / 60_000L).toInt()
+            ListRow(
+                leading = {
+                    // 기기에서 읽은 실제 아이콘. 첫 글자 뱃지로는 "라이트" 같은 변종을 구분할 수 없습니다.
+                    AppIcon(packageName = app.packageName, label = app.label, size = 44.dp)
+                },
+                title = app.label,
+                subtitle = if (blocked > 0) {
+                    stringResource(R.string.home_app_blocked_count, blocked)
+                } else {
+                    stringResource(R.string.home_app_blocked_none_today)
+                },
+                onClick = null,
+            ) {
+                Text(
+                    text = minutesLabel(minutes),
+                    style = SlText.RowNumeral,
+                    color = if (minutes > 0) SlColor.TextPrimary else SlColor.TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 묶음 안의 한 줄. 좌우 여백 24 를 줄이 스스로 가져서, 누르면 리플이 묶음 끝까지 닿습니다.
+ */
+@Composable
+private fun ListRow(
+    leading: @Composable () -> Unit,
+    title: String,
+    subtitle: String?,
+    onClick: (() -> Unit)?,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(SlDimen.RadiusCta))
-            .background(SlColor.SurfaceAlt)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -665,285 +588,72 @@ private fun ConditionStrip(
                     Modifier
                 },
             )
-            .heightIn(min = 52.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .heightIn(min = 68.dp)
+            .padding(horizontal = SlDimen.PanelPadding, vertical = 12.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = condition.icon(),
-            contentDescription = null,
-            tint = if (achieved) SlColor.BrandDeep else SlColor.TextSecondary,
-            modifier = Modifier.size(20.dp),
-        )
-        Text(
-            text = if (achieved) {
-                stringResource(R.string.home_strip_done, condition.doneText(settings))
-            } else {
-                stringResource(condition.titleRes)
-            },
-            style = SlText.RowTitle,
-            color = SlColor.TextPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        if (achieved) {
-            Icon(
-                imageVector = SlIcons.CheckBold,
-                contentDescription = null,
-                tint = SlColor.Brand,
-                modifier = Modifier.size(18.dp),
-            )
-        } else {
-            Text(
-                text = condition.valueText(stat, settings),
-                style = SlText.RowValue,
-                color = SlColor.TextSecondary,
-            )
-            if (onClick != null) SlChevron()
-        }
-    }
-}
-
-/**
- * 잠근 앱 한 줄 — 스크린 타임처럼 **줄 바닥이 쓴 시간만큼 차오릅니다**. 오늘 가장 오래 쓴
- * 앱이 줄 끝까지 차고, 나머지는 그에 비례합니다. 오른쪽 큰 숫자가 쓴 시간, 이름 아래가
- * 막은 횟수입니다.
- */
-@Composable
-private fun BlockedAppRow(app: InstalledApp, usageMs: Long, maxUsageMs: Long, blockedCount: Int) {
-    val usageMinutes = (usageMs / 60_000L).toInt()
-    val fill = SlColor.TextPrimary.copy(alpha = 0.08f)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(68.dp)
-            .clip(RoundedCornerShape(SlDimen.RadiusCard))
-            .background(SlColor.SurfaceAlt)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        if (usageMs > 0) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth((usageMs.toFloat() / maxUsageMs).coerceIn(0.04f, 1f))
-                    .background(fill),
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // 기기에서 읽은 실제 아이콘. 첫 글자 뱃지로는 "라이트" 같은 변종을 구분할 수 없습니다.
-            AppIcon(packageName = app.packageName, label = app.label, size = 40.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = app.label,
-                    style = SlText.RowTitle,
-                    color = SlColor.TextPrimary,
-                    maxLines = 1,
-                )
-                Text(
-                    text = if (blockedCount > 0) {
-                        stringResource(R.string.home_app_blocked_times, blockedCount)
-                    } else {
-                        stringResource(R.string.home_app_blocked_none_today)
-                    },
-                    style = SlText.LabelSm,
-                    color = SlColor.TextSecondary,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            Text(
-                text = numeralText(minutesLabel(usageMinutes), unitSize = 14.sp),
-                style = SlText.RowNumeral,
-                color = if (usageMinutes > 0) SlColor.TextPrimary else SlColor.TextTertiary,
-            )
-        }
-    }
-}
-
-/**
- * 오늘의 숫자 칸 — 옆으로 넘겨 봅니다. 화면 끝까지 이어 그려서 다음 칸이 살짝
- * 보이게 하고(넘길 수 있다는 신호), 칸마다 라벨 위 · 숫자 아래로 같은 자리를 지킵니다.
- */
-@Composable
-private fun TodayStrip(figures: List<Pair<String, String>>) {
-    Row(
-        modifier = Modifier
-            .bleed(SlDimen.ScreenPadding)
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = SlDimen.ScreenPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        figures.forEach { (value, label) ->
-            Column(
-                modifier = Modifier
-                    .width(148.dp)
-                    .height(104.dp)
-                    .clip(RoundedCornerShape(SlDimen.RadiusCard))
-                    .background(SlColor.Surface)
-                    .border(1.dp, SlColor.Border, RoundedCornerShape(SlDimen.RadiusCard))
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-                    .semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(text = label, style = SlText.LabelSm, color = SlColor.TextSecondary)
-                Text(
-                    text = numeralText(value, unitSize = 15.sp),
-                    style = SlText.GlanceValue,
-                    color = SlColor.TextPrimary,
-                    maxLines = 1,
-                )
+        leading()
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = SlText.RowTitle, color = SlColor.TextPrimary, maxLines = 1)
+            if (subtitle != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(text = subtitle, style = SlText.Caption, color = SlColor.TextSecondary)
             }
         }
+        trailing?.invoke()
     }
 }
 
-/**
- * 이번 주 일곱 칸. 채운 날은 흑연, 못 채운 날은 흐린 회색, 오늘은 주황 테두리
- * (오늘을 채웠으면 주황으로 칠함). 누르면 통계로 갑니다.
- */
+/** "조건 바꾸기 ›" 같은 묶음 제목 오른쪽 링크. 44dp 터치 높이를 지킵니다. */
 @Composable
-private fun WeekSquares(
-    days: List<DailyStat>,
-    settings: LockSettings,
-    hero: UnlockCondition,
-    onClick: () -> Unit,
-) {
-    val todayLabel = stringResource(R.string.home_week_today)
+private fun SectionLink(text: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SlDimen.RadiusCard))
+            .clip(RoundedCornerShape(SlDimen.RadiusSmall))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .heightIn(min = SlDimen.TouchTarget)
+            .padding(start = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        days.forEachIndexed { index, day ->
-            val isToday = index == days.lastIndex
-            val done = UnlockEvaluator.isUnlocked(settings, day)
-            val dayName = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.KOREAN)
-            val description = if (done) {
-                stringResource(R.string.home_week_day_done, dayName)
-            } else {
-                stringResource(
-                    R.string.home_week_day_progress,
-                    dayName,
-                    (hero.progress(day, settings) * 100).roundToInt(),
-                )
-            }
-            val shape = RoundedCornerShape(SlDimen.RadiusSmall)
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics(mergeDescendants = true) { contentDescription = description },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(shape)
-                        .background(
-                            when {
-                                isToday && done -> SlColor.Brand
-                                done -> SlColor.TextPrimary
-                                isToday -> SlColor.Surface
-                                else -> SlColor.TrackOff
-                            },
-                        )
-                        .then(
-                            if (isToday && !done) Modifier.border(2.dp, SlColor.Brand, shape) else Modifier,
-                        ),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = if (isToday) {
-                        todayLabel
-                    } else {
-                        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
-                    },
-                    style = if (isToday) SlText.Chip else SlText.LabelSm,
-                    color = if (isToday) SlColor.BrandInk else SlColor.TextSecondary,
-                )
-            }
-        }
-    }
-}
-
-/** 좌우 여백을 무시하고 화면 끝까지 그립니다(옆으로 넘기는 줄). */
-private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
-    val extra = horizontal.roundToPx() * 2
-    val placeable = measurable.measure(
-        constraints.copy(
-            minWidth = (constraints.minWidth + extra).coerceAtLeast(0),
-            maxWidth = constraints.maxWidth + extra,
-        ),
-    )
-    layout(placeable.width - extra, placeable.height) {
-        placeable.place(-horizontal.roundToPx(), 0)
+        Text(text = text, style = SlText.Label, color = SlColor.TextSecondary)
+        SlChevron(modifier = Modifier.padding(start = 2.dp))
     }
 }
 
 /**
- * 잠근 앱이 없을 때의 첫 구역. 진행 트랙 대신 스텝이가 할 일을 알려 주고,
- * 바로 고르러 가는 버튼 하나만 둡니다.
+ * 잠근 앱이 없을 때의 첫 묶음. 스텝이는 쉬고, 할 일 한 문장과 버튼 하나만 둡니다.
  */
 @Composable
 private fun IdleHero(onPickApps: () -> Unit) {
-    Spacer(Modifier.height(32.dp))
-    StatusLine(status = HomeStatus.Idle, apps = emptyList())
-    Spacer(Modifier.height(12.dp))
-    Text(
-        text = stringResource(R.string.home_hero_idle),
-        style = SlText.HomeLine,
-        color = SlColor.TextPrimary,
-    )
-    Spacer(Modifier.height(16.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        StepLockMascot(
-            modifier = Modifier.size(width = 48.dp, height = 59.dp),
-            mood = MascotMood.Resting,
-        )
-        Spacer(Modifier.width(8.dp))
-        StepiSays(
-            text = stringResource(R.string.home_stepi_idle),
-            tail = BubbleTail.Start,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-    }
-    Spacer(Modifier.height(24.dp))
-    PrimaryButton(text = stringResource(R.string.home_pick_apps), onClick = onPickApps)
-}
-
-/**
- * 앱을 잠그면 채워야 할 조건 — 목표만 보여 주고 진행률은 그리지 않습니다.
- * 잠그기 전부터 링이 차오르면 "벌써 진행 중"으로 읽힙니다.
- */
-@Composable
-private fun ConditionPreview(conditions: List<UnlockCondition>, settings: LockSettings) {
-    Column {
-        conditions.forEachIndexed { index, condition ->
-            if (index > 0) SlDivider()
-            ConditionRow(
-                title = stringResource(condition.titleRes),
-                value = stringResource(R.string.home_condition_goal, condition.goalText(settings)),
-                leading = {
-                    IconTile(
-                        icon = condition.icon(),
-                        tint = SlColor.TextSecondary,
-                        background = SlColor.SurfaceAlt,
-                        size = 40.dp,
-                        shape = CircleShape,
-                        iconSize = 20.dp,
-                    )
-                },
+    SlPanel(contentPadding = PaddingValues(SlDimen.PanelPadding)) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            StepLockMascot(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 64.dp, height = 79.dp),
+                mood = MascotMood.Resting,
             )
+            Column {
+                StatusChip(status = HomeStatus.Idle, apps = emptyList())
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.home_hero_idle),
+                    style = SlText.HeroHeadline,
+                    color = SlColor.TextPrimary,
+                    modifier = Modifier.padding(end = 72.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.home_stepi_idle),
+                    style = SlText.Body,
+                    color = SlColor.TextSecondary,
+                )
+            }
         }
+        Spacer(Modifier.height(24.dp))
+        PrimaryButton(text = stringResource(R.string.home_pick_apps), onClick = onPickApps)
     }
 }
 
@@ -975,104 +685,85 @@ private fun DetectingStatus() {
     ) {
         Box(
             modifier = Modifier
-                .size(7.dp)
+                .size(8.dp)
                 .clip(CircleShape)
-                .background(SlColor.Brand),
+                .background(SlColor.Success),
         )
         Text(
             text = stringResource(R.string.home_app_detecting),
             style = SlText.LabelSm,
             color = SlColor.TextSecondary,
         )
+        Spacer(Modifier.width(4.dp))
     }
 }
 
-private fun UnlockCondition.icon(): ImageVector = when (this) {
-    UnlockCondition.Steps -> SlIcons.Steps
-    UnlockCondition.Sleep -> SlIcons.Moon
-    UnlockCondition.Pomodoro -> SlIcons.Timer
+/** [template] 의 %1$s 자리에 [value] 를 넣고 그 부분만 [style] 로 칠합니다. */
+private fun emphasized(template: String, value: String, style: SpanStyle): AnnotatedString {
+    val marker = "%1\$s"
+    val at = template.indexOf(marker)
+    if (at < 0) return AnnotatedString(template)
+    return buildAnnotatedString {
+        append(template.substring(0, at))
+        withStyle(style) { append(value) }
+        append(template.substring(at + marker.length))
+    }
+}
+
+private fun UnlockCondition.emoji(): String = when (this) {
+    UnlockCondition.Steps -> "👟"
+    UnlockCondition.Sleep -> "🌙"
+    UnlockCondition.Pomodoro -> "⏱️"
 }
 
 @Composable
-private fun UnlockCondition.valueText(stat: DailyStat, settings: LockSettings): String = when (this) {
+private fun UnlockCondition.rowTitle(settings: LockSettings): String = when (this) {
+    UnlockCondition.Sleep -> stringResource(
+        R.string.home_row_sleep_title,
+        sleepGoalLabel(settings.sleepGoalHours),
+    )
+    else -> stringResource(titleRes)
+}
+
+@Composable
+private fun UnlockCondition.rowSubtitle(stat: DailyStat, settings: LockSettings): String = when (this) {
     UnlockCondition.Steps -> stringResource(
         R.string.home_steps_value,
         stat.steps.formatThousands(),
         settings.stepGoal.formatThousands(),
     )
-    UnlockCondition.Sleep -> stringResource(
-        R.string.home_sleep_value,
-        durationLabel(stat.sleepMinutes),
-        sleepGoalLabel(settings.sleepGoalHours),
-    )
+    UnlockCondition.Sleep -> if (stat.sleepMinutes > 0) {
+        stringResource(R.string.home_row_sleep_sub, durationLabel(stat.sleepMinutes))
+    } else {
+        stringResource(R.string.home_row_sleep_none)
+    }
     UnlockCondition.Pomodoro -> stringResource(
-        R.string.home_pomodoro_value,
+        R.string.home_row_pomodoro_sub,
         stat.pomodoroSessions,
         settings.pomodoroGoal,
     )
 }
 
-/** "수면 7시간 채웠어요"의 앞부분. */
+/** 막대 아래 왼쪽 "5,240걸음". */
 @Composable
-private fun UnlockCondition.doneText(settings: LockSettings): String = when (this) {
-    UnlockCondition.Steps -> stringResource(
-        R.string.home_strip_steps,
-        settings.stepGoal.formatThousands(),
-    )
-    UnlockCondition.Sleep -> stringResource(
-        R.string.home_strip_sleep,
-        sleepGoalLabel(settings.sleepGoalHours),
-    )
-    UnlockCondition.Pomodoro -> stringResource(R.string.home_strip_pomodoro, settings.pomodoroGoal)
-}
-
-@Composable
-private fun UnlockCondition.currentText(stat: DailyStat, settings: LockSettings): String =
-    when (this) {
-        UnlockCondition.Steps -> stringResource(R.string.home_track_walked, stat.steps.formatThousands())
-        UnlockCondition.Sleep -> durationLabel(stat.sleepMinutes)
-        UnlockCondition.Pomodoro -> stringResource(R.string.unit_sessions, stat.pomodoroSessions)
-    }
-
-/** 길 아래 "5,240 / 8,000보" 의 앞 숫자. */
-private fun UnlockCondition.currentNumber(stat: DailyStat): String = when (this) {
-    UnlockCondition.Steps -> stat.steps.formatThousands()
-    UnlockCondition.Sleep -> "%.1f".format(Locale.KOREA, stat.sleepMinutes / 60f)
-    UnlockCondition.Pomodoro -> stat.pomodoroSessions.toString()
+private fun UnlockCondition.currentText(stat: DailyStat): String = when (this) {
+    UnlockCondition.Steps -> stringResource(R.string.unit_steps, stat.steps.formatThousands())
+    UnlockCondition.Sleep -> durationLabel(stat.sleepMinutes)
+    UnlockCondition.Pomodoro -> stringResource(R.string.home_times, stat.pomodoroSessions)
 }
 
 @Composable
 private fun UnlockCondition.goalText(settings: LockSettings): String = when (this) {
     UnlockCondition.Steps -> stringResource(R.string.unit_steps, settings.stepGoal.formatThousands())
     UnlockCondition.Sleep -> sleepGoalLabel(settings.sleepGoalHours)
-    UnlockCondition.Pomodoro -> stringResource(R.string.unit_sessions, settings.pomodoroGoal)
+    UnlockCondition.Pomodoro -> stringResource(R.string.home_times, settings.pomodoroGoal)
 }
-
-/** 걸음 목표를 4등분한 이정표 — 8,000보면 2k · 4k · 6k. */
-private fun stepTicks(goal: Int): List<String> = (1..3).map { i ->
-    val value = goal * i / 4f / 1000f
-    if (value % 1f == 0f) "${value.toInt()}k" else "%.1fk".format(Locale.US, value)
-}
-
-/** 걸음 폭으로 어림한 거리. "약"은 붙이지 않고 소수 한 자리로만 — 칸이 좁습니다. */
-@Composable
-private fun distanceText(steps: Int): String =
-    stringResource(R.string.home_today_km, "%.1f".format(Locale.KOREA, steps * STRIDE_METERS / 1000f))
-
-/**
- * 걸음 하나의 폭(m). 성인 보통 걸음 0.65~0.78m 의 가운데쯤입니다.
- */
-private const val STRIDE_METERS = 0.7f
 
 /** 보통 빠르기로 걸을 때 1분 걸음 수. "약 25분이면 충분해요"를 어림하는 데만 씁니다. */
 private const val STEPS_PER_MINUTE = 100.0
 
-
-/** 등산로 구역 높이. 큰 숫자 · 두 줄 설명 · 길의 굽이가 모두 들어가는 높이입니다. */
-private val TRAIL_HEIGHT = 460.dp
-
 /**
- * 홈 맨 위 한 줄이 말하는 상태. 감시 서비스의 판단 순서와 같습니다.
+ * 홈 맨 위 칩이 말하는 상태. 감시 서비스의 판단 순서와 같습니다.
  * [Idle] 은 잠근 앱이 없어 아무것도 막지 않는 상태입니다.
  */
 private enum class HomeStatus { Allowed, Focusing, Unlocked, Locked, Idle }

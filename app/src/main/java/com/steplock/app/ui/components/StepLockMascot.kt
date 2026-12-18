@@ -38,7 +38,11 @@ import kotlin.math.sin
  * [Resting] 은 어떤 애니메이션 값도 읽지 않아서 완전히 정지합니다.
  * 멈춘 상태에 미세한 움직임이 남아 있으면 그게 더 눈에 걸립니다.
  */
-enum class MascotMood { Walking, Resting, Focusing }
+/**
+ * 스텝이의 모습. [Walking] 걷기(눈 뜸, 다리 흔듦), [Standing] 서서 바라보기(눈 뜸, 멈춤),
+ * [Resting] 쉬기(감은 눈), [Happy] 웃기(눈웃음), [Focusing] 앉아서 집중(감은 눈, 숨쉬기).
+ */
+enum class MascotMood { Walking, Standing, Resting, Happy, Focusing }
 
 /**
  * 스텝락 캐릭터. 로고와 같은 자물쇠를 100×124 좌표계로 다시 그려
@@ -53,6 +57,8 @@ fun StepLockMascot(
     bodyColor: Color = SlColor.MascotBody,
     shadeColor: Color = SlColor.MascotShade,
     eyeColor: Color = SlColor.MascotEye,
+    // 양 볼의 옅은 분홍 — 표정이 부드러워집니다. 투명으로 주면 그리지 않습니다.
+    blushColor: Color = Blush,
     footprintColor: Color = SlColor.Border,
 ) {
     val walking = mood == MascotMood.Walking
@@ -164,9 +170,37 @@ fun StepLockMascot(
             cornerRadius = CornerRadius(x(19f)),
         )
 
-        if (walking) {
+        if (blushColor.alpha > 0f) {
+            drawOval(
+                color = blushColor,
+                topLeft = Offset(x(31f), y(77f + lift)),
+                size = Size(x(10f), y(6f)),
+                alpha = 0.7f,
+            )
+            drawOval(
+                color = blushColor,
+                topLeft = Offset(x(69f), y(75f + lift)),
+                size = Size(x(10f), y(6f)),
+                alpha = 0.7f,
+            )
+        }
+
+        if (walking || mood == MascotMood.Standing) {
             drawCircle(eyeColor, radius = x(4.6f), center = Offset(x(44f), y(70f + lift)))
             drawCircle(eyeColor, radius = x(4.6f), center = Offset(x(66f), y(68f + lift)))
+        } else if (mood == MascotMood.Happy) {
+            // 눈웃음 — 위로 볼록한 짧은 호.
+            listOf(44f to 72f, 66f to 70f).forEach { (eyeX, eyeY) ->
+                drawArc(
+                    color = eyeColor,
+                    startAngle = 200f,
+                    sweepAngle = 140f,
+                    useCenter = false,
+                    topLeft = Offset(x(eyeX - 5f), y(eyeY - 6f + lift)),
+                    size = Size(x(10f), y(10f)),
+                    style = Stroke(width = x(2.6f), cap = StrokeCap.Round),
+                )
+            }
         } else {
             // 쉬는 표정 — 감은 눈
             listOf(44f to 70f, 66f to 68f).forEach { (eyeX, eyeY) ->
@@ -217,6 +251,9 @@ private fun DrawScope.shackle(
 }
 
 private const val DESIGN_WIDTH = 100f
+
+/** 볼 분홍 oklch(78% 0.09 20). 라이트 · 다크 같은 값입니다. */
+private val Blush = Color(0xFFECA0A0)
 
 @Preview
 @Composable
