@@ -6,8 +6,8 @@
 > Kotlin + Jetpack Compose. 세 조건(걸음 수 · 수면 시간 · 집중 타이머)이 실제 데이터로 판정되고,
 > **차단 앱 감지와 잠금 오버레이**까지 동작합니다.
 
-디자인 시안(OKLCH 토큰 기반 HTML 프로토타입)을 Compose로 이식하면서, 색·간격·타이포·터치 영역을
-토큰으로 정리하고 화면을 재사용 컴포저블 단위로 분리했습니다.
+회색 바탕 위 흰 묶음, "얼마나 더"를 말하는 한 문장과 진행 막대, 그리고 자물쇠 캐릭터 스텝이로 그렸습니다.
+아래 사진은 앱의 Compose 코드를 그대로 그린 화면입니다(실기기 촬영 아님).
 
 <p align="center">
   <img src="docs/screens/03-home.png" width="30%" alt="홈 — 남은 걸음 한 문장과 진행 막대" />
@@ -249,6 +249,18 @@ adb logcat -s StepLockSteps
 # "걸음 센서 등록 실패: ..."                        → 센서는 있으나 등록이 거절됨
 # "걸음 센서 등록 성공: ..." 뒤에 누적값이 안 찍힘   → 센서가 값을 보내지 않음(제조사 절전 등)
 ```
+
+**삼성 헬스 걸음 함께 쓰기.** 폰 센서와 별도로 Health Connect의 오늘 걸음(`StepsRecord` 합계)을
+읽어 **둘 중 큰 쪽**을 씁니다([`HealthStepsRepository.kt`](app/src/main/java/com/steplock/app/data/HealthStepsRepository.kt),
+`combinedSteps`). 더하지 않는 건 삼성 헬스가 대개 같은 폰의 같은 걸음을 세기 때문입니다.
+홈은 센서가 없거나 오늘 0보에 머물러 있으면 "삼성 헬스 걸음도 함께 셀까요?"를 띄우고, 누르면 걸음
+읽기 권한을 묻습니다. 감시 서비스가 2분마다 다시 읽습니다. 허용해도 0이면 **삼성 헬스 → 설정 →
+Health Connect**에서 걸음 보내기가 켜져 있는지 확인하세요 — 스텝락 쪽에서는 켤 수 없습니다.
+
+**배터리 제한.** 배터리 최적화에서 빠져 있지 않으면(갤럭시의 "절전 상태" 앱 등) 감시 서비스가
+멈춰 잠금과 걸음 세기가 멈출 수 있습니다. 잠근 앱이 있는데 제한이 걸려 있으면 홈이 안내하고, 누르면
+앱 정보 화면이 열립니다(배터리 → "제한 없음"). 바로 묻는 대화상자(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)는
+플레이 정책상 쓰임새가 제한돼 쓰지 않았습니다.
 
 수면은 Health Connect의 `SleepSessionRecord` 중 **오늘 끝난 세션**을 분으로 합칩니다
 ([`SleepMinutes.kt`](app/src/main/java/com/steplock/app/data/SleepMinutes.kt)) — 어젯밤 23시에 자서

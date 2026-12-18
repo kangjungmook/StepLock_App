@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -40,6 +41,18 @@ object AppPermissions {
     }
 
     fun hasOverlay(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+    /**
+     * 배터리 최적화에서 빠져 있는지("제한 없음"). 빠져 있지 않으면 갤럭시 등에서 오래 안
+     * 연 앱을 "절전 상태"로 재워 감시 서비스가 멈추고, 그동안 잠금도 걸음 세기도 멈춥니다.
+     *
+     * 확인만 하고 직접 요청하지는 않습니다 — 바로 묻는 대화상자는 별도 권한이 필요하고
+     * 플레이 정책상 쓰임새가 제한됩니다. 대신 앱 정보 화면으로 보내 고르게 합니다.
+     */
+    fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+        val power = context.getSystemService(PowerManager::class.java) ?: return true
+        return power.isIgnoringBatteryOptimizations(context.packageName)
+    }
 
     /**
      * 알림 권한. Android 13 미만에서는 권한 자체가 없어 항상 허용으로 봅니다.

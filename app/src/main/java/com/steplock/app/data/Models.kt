@@ -198,6 +198,8 @@ data class AppPreferences(
      * 이 날짜가 오늘이 아니면 다시 읽어야 합니다.
      */
     val readOn: LocalDate = LocalDate.now(),
+    /** Health Connect에서 마지막으로 읽어 둔 오늘 걸음(삼성 헬스 등). 권한이 없으면 0. */
+    val healthStepsToday: Int = 0,
 )
 
 /**

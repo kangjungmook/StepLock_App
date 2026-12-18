@@ -18,6 +18,8 @@ import com.steplock.app.R
 import com.steplock.app.data.AppUsageReader
 import com.steplock.app.data.DailyStat
 import com.steplock.app.data.DaySteps
+import com.steplock.app.data.HealthStepsRepository
+import com.steplock.app.data.combinedSteps
 import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.ShortFormState
 import com.steplock.app.data.ShortFormTarget
@@ -77,10 +79,12 @@ class AppWatchService : Service() {
         // 재부팅이나 시스템 정리로 타이머 알림만 사라진 경우 되살립니다.
         if (repository.preferences.first().pomodoro.isRunning) startFocusService()
         val sleepRepository = SleepRepository(this, repository)
+        val healthStepsRepository = HealthStepsRepository(this, repository)
         val preferences = repository.preferences.stateIn(scope)
         val steps = StepTracker(this, repository).dailySteps()
             .stateIn(scope, SharingStarted.Eagerly, DaySteps(LocalDate.now(), 0))
         var lastSleepRefreshAt = 0L
+        var lastHealthStepsRefreshAt = 0L
         var lastRecordAt = 0L
         // 이 서비스가 **잠긴 상태를 본 적이 있는지**. 서비스가 막 떠서 처음 본 게
         // 이미 열린 상태면 알리지 않습니다 — 재시작할 때마다 "열렸어요"가 뜨면 안 됩니다.
@@ -110,6 +114,13 @@ class AppWatchService : Service() {
                 sleepRepository.refresh()
             }
 
+            // 삼성 헬스 등이 Health Connect에 남긴 걸음. 센서 값이 0인 기기에서도 걸음이
+            // 늘도록 함께 읽습니다(권한을 준 경우에만 읽힘). 역시 주기적으로만 갱신합니다.
+            if (current.settings.stepsEnabled && now - lastHealthStepsRefreshAt > HEALTH_STEPS_REFRESH_MS) {
+                lastHealthStepsRefreshAt = now
+                healthStepsRepository.refresh()
+            }
+
             val stat = DailyStat(
                 deviceUuid = current.settings.deviceUuid,
                 accountId = current.settings.accountId,
@@ -117,7 +128,10 @@ class AppWatchService : Service() {
                 // 걸음도 같습니다 — 자정 직후 아직 다시 계산되지 않은 값은 어제 것이라
                 // 버립니다. 전에는 이 값이 오늘 기록에 남아(같은 날은 큰 값을 남기므로)
                 // 하루 종일 어제 걸음으로 잠금이 풀려 있었습니다.
-                steps = steps.value.takeIf { it.date == today }?.steps ?: 0,
+                steps = combinedSteps(
+                    sensorSteps = steps.value.takeIf { it.date == today }?.steps ?: 0,
+                    healthSteps = current.healthStepsToday,
+                ),
                 sleepMinutes = current.sleepMinutesToday,
                 pomodoroSessions = current.pomodoro.sessionsToday,
             )
@@ -207,9 +221,12 @@ class AppWatchService : Service() {
                 current.settings.blockedAppIds.isNotEmpty() &&
                 current.settings.stepsEnabled &&
                 stat.steps < current.settings.stepGoal &&
-                hasActivityRecognitionPermission(this) &&
                 // 걸음을 셀 수 없는 기기에서는 0보가 진짜가 아니라 권하지 않습니다.
-                stepSensorState(this) == StepSensorState.Ok
+                // 삼성 헬스 걸음이 들어오고 있으면 센서가 없어도 숫자는 진짜입니다.
+                (
+                    (hasActivityRecognitionPermission(this) && stepSensorState(this) == StepSensorState.Ok) ||
+                        current.healthStepsToday > 0
+                    )
             ) {
                 nudgedOn = stat.date
                 notifyEveningWalk(current.settings.stepGoal - stat.steps)
@@ -390,6 +407,9 @@ class AppWatchService : Service() {
         private val NUDGE_HOURS = 19..21
         private const val POLL_INTERVAL_MS = 1_000L
         private const val SLEEP_REFRESH_MS = 10 * 60_000L
+
+        /** 삼성 헬스는 걸음을 몇 분 간격으로 Health Connect에 넘겨서, 그보다 자주 읽어도 같은 값입니다. */
+        private const val HEALTH_STEPS_REFRESH_MS = 2 * 60_000L
         private const val SHORT_FORM_ACCESS_CHECK_MS = 5_000L
 
         /** 끝난 세션을 타이머 알림 서비스가 먼저 집계하도록 기다리는 시간. */

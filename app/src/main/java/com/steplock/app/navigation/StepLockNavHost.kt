@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -322,10 +324,33 @@ private fun StepLockNavGraph(
             var permissionStep by remember { mutableStateOf(nextPermissionStep(context)) }
             var shortFormAccessOn by remember { mutableStateOf(ShortFormAccess.isEnabled(context)) }
             var stepSensor by remember { mutableStateOf(stepSensorState(context)) }
+            var batteryUnrestricted by remember {
+                mutableStateOf(AppPermissions.isIgnoringBatteryOptimizations(context))
+            }
+            // 삼성 헬스 걸음을 읽을 수 있는지. 확인하기 전(null)에는 아무것도 띄우지 않습니다.
+            var healthStepsGranted by remember { mutableStateOf<Boolean?>(null) }
+            val healthConnectAvailable = remember { viewModel.isHealthConnectAvailable() }
+            val homeScope = rememberCoroutineScope()
+            val healthStepsRequest = rememberLauncherForActivityResult(
+                PermissionController.createRequestPermissionResultContract(),
+            ) { granted ->
+                val ok = viewModel.healthStepsPermission in granted
+                healthStepsGranted = ok
+                if (ok) {
+                    viewModel.refreshHealthSteps()
+                } else {
+                    Toast.makeText(context, R.string.health_steps_permission_denied, Toast.LENGTH_LONG).show()
+                }
+            }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 permissionStep = nextPermissionStep(context)
                 shortFormAccessOn = ShortFormAccess.isEnabled(context)
                 stepSensor = stepSensorState(context)
+                batteryUnrestricted = AppPermissions.isIgnoringBatteryOptimizations(context)
+                homeScope.launch {
+                    healthStepsGranted = viewModel.hasHealthStepsPermission()
+                    if (healthStepsGranted == true) viewModel.refreshHealthSteps()
+                }
                 PermissionReturn.cancel()
                 viewModel.refreshSleep()
                 viewModel.recordToday()
@@ -335,7 +360,22 @@ private fun StepLockNavGraph(
                 state.settings.shortFormOnly.any { it in state.settings.blockedAppIds }
             // 권한은 다 있는데 걸음을 셀 수 없는 기기. 전에는 아무 안내 없이 0보에 머물러서
             // 걸어도 안 느는 고장처럼 보였습니다. 걸음 조건을 켠 사람에게만 알립니다.
-            val stepsUnavailable = state.settings.stepsEnabled && stepSensor != StepSensorState.Ok
+            //
+            // 삼성 헬스 걸음을 읽고 있으면 센서가 없어도 걸음은 늘어서 경고하지 않고, 읽을 수
+            // 있는데 아직 허용하지 않았으면 경고 대신 연결하자는 안내를 띄웁니다.
+            val canUseHealthSteps = state.settings.stepsEnabled && healthConnectAvailable
+            // 센서가 없거나, 있어도 오늘 0보에 머물러 있을 때(갤럭시 "걸어도 0보" 제보) 권합니다.
+            val suggestHealthSteps = canUseHealthSteps && healthStepsGranted == false &&
+                (stepSensor != StepSensorState.Ok || state.today.steps == 0)
+            // 허용은 했는데 삼성 헬스가 아직 아무것도 넘기지 않은 경우 — 삼성 헬스 쪽 연결이
+            // 꺼져 있을 수 있습니다. 이때는 경고를 그대로 두고 설명만 바꿉니다.
+            val healthStepsSilent = healthStepsGranted == true && state.today.steps == 0
+            val stepsUnavailable = state.settings.stepsEnabled &&
+                stepSensor != StepSensorState.Ok &&
+                !suggestHealthSteps &&
+                (healthStepsGranted != true || healthStepsSilent)
+            // 잠근 앱이 있을 때만 — 막을 게 없으면 서비스가 잠들어도 잃는 게 없습니다.
+            val suggestBattery = !batteryUnrestricted && state.settings.blockedAppIds.isNotEmpty()
             HomeScreen(
                 userName = state.settings.displayName,
                 stat = state.today,
@@ -367,6 +407,8 @@ private fun StepLockNavGraph(
                 },
                 warningDescription = when (permissionStep) {
                     PermissionStep.Ready -> when {
+                        stepsUnavailable && healthStepsSilent ->
+                            stringResource(R.string.home_step_sensor_health_silent_desc)
                         stepsUnavailable && stepSensor == StepSensorState.Missing ->
                             stringResource(R.string.home_step_sensor_missing_desc)
                         stepsUnavailable -> stringResource(R.string.home_step_sensor_failed_desc)
@@ -377,6 +419,23 @@ private fun StepLockNavGraph(
                         stringResource(R.string.home_permission_activity)
                     PermissionStep.UsageAccess -> stringResource(R.string.home_permission_usage)
                     PermissionStep.Overlay -> stringResource(R.string.home_permission_overlay)
+                },
+                hintTitle = when {
+                    suggestHealthSteps -> stringResource(R.string.home_hint_health_title)
+                    suggestBattery -> stringResource(R.string.home_hint_battery_title)
+                    else -> null
+                },
+                hintDescription = when {
+                    suggestHealthSteps -> stringResource(R.string.home_hint_health_desc)
+                    suggestBattery -> stringResource(R.string.home_hint_battery_desc)
+                    else -> null
+                },
+                onHintClick = {
+                    if (suggestHealthSteps) {
+                        runCatching { healthStepsRequest.launch(setOf(viewModel.healthStepsPermission)) }
+                    } else {
+                        context.startActivity(AppPermissions.appDetailsSettings(context))
+                    }
                 },
                 onWarningClick = onWarningClick@{
                     // 걸음을 셀 수 없으면 켤 권한이 없습니다. 다른 조건으로 바꾸도록 설정으로.

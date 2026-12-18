@@ -111,6 +111,8 @@ class SettingsRepository(context: Context) {
         val pomodoroSessionsCount = intPreferencesKey("pomodoro_sessions_count")
         val sleepMinutesDate = stringPreferencesKey("sleep_minutes_date")
         val sleepMinutes = intPreferencesKey("sleep_minutes")
+        val healthStepsDate = stringPreferencesKey("health_steps_date")
+        val healthSteps = intPreferencesKey("health_steps")
         val dailyHistory = stringSetPreferencesKey("daily_history")
         val tempAllowUntil = longPreferencesKey("temp_allow_until")
         val tempAllowDate = stringPreferencesKey("temp_allow_date")
@@ -509,6 +511,13 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    suspend fun writeHealthSteps(date: LocalDate, steps: Int) {
+        store.edit { prefs ->
+            prefs[Keys.healthStepsDate] = date.toString()
+            prefs[Keys.healthSteps] = steps
+        }
+    }
+
     suspend fun writeSleepMinutes(date: LocalDate, minutes: Int) {
         store.edit { prefs ->
             prefs[Keys.sleepMinutesDate] = date.toString()
@@ -651,6 +660,11 @@ class SettingsRepository(context: Context) {
             },
             settingsUpdatedAt = this[Keys.settingsUpdatedAt] ?: 0L,
             readOn = today,
+            healthStepsToday = if (this[Keys.healthStepsDate] == today.toString()) {
+                this[Keys.healthSteps] ?: 0
+            } else {
+                0
+            },
             blockedToday = if (this[Keys.blockedHitsDate] == today.toString()) {
                 decodeHits(this[Keys.blockedHits].orEmpty())
             } else {
