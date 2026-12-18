@@ -61,7 +61,17 @@ class SyncRepository(private val settingsRepository: SettingsRepository) {
             client.from(TABLE_SETTINGS).upsert(local.settings.toRow(accountId, localUpdatedAt))
         }
 
-        val localHistory = local.history
+        // 개인정보처리방침: 일별 기록은 최근 30일분만 둡니다. 서버에서도 그보다 오래된
+        // 자기 기록을 지우고, 그 범위 밖 날짜는 올리지도 받아 오지도 않습니다.
+        val cutoff = retentionCutoff(LocalDate.now())
+        client.from(TABLE_DAILY).delete {
+            filter {
+                eq("user_id", accountId)
+                lt("stat_date", cutoff.toString())
+            }
+        }
+
+        val localHistory = local.history.filter { isRetained(it.date, cutoff) }
         if (localHistory.isNotEmpty()) {
             client.from(TABLE_DAILY).upsert(localHistory.map { it.toRow(accountId) })
         }
@@ -69,7 +79,7 @@ class SyncRepository(private val settingsRepository: SettingsRepository) {
         val knownDates = localHistory.map { it.date }.toSet()
         val missing = fetchDailyStats(accountId)
             .mapNotNull { it.toDailyStat(local.settings.deviceUuid) }
-            .filter { it.date !in knownDates }
+            .filter { it.date !in knownDates && isRetained(it.date, cutoff) }
         if (missing.isNotEmpty()) settingsRepository.mergeHistory(missing)
     }
 
@@ -88,6 +98,14 @@ class SyncRepository(private val settingsRepository: SettingsRepository) {
         const val TABLE_DAILY = "daily_stats"
     }
 }
+
+/**
+ * 남겨 둘 가장 오래된 날짜. 오늘을 포함해 [HISTORY_DAYS]일 — 30이면 오늘과 그 앞 29일.
+ * 이보다 앞선 날짜의 기록은 서버에서 지웁니다.
+ */
+internal fun retentionCutoff(today: LocalDate): LocalDate = today.minusDays((HISTORY_DAYS - 1).toLong())
+
+internal fun isRetained(date: LocalDate, cutoff: LocalDate): Boolean = !date.isBefore(cutoff)
 
 private fun LockSettings.toRow(accountId: String, updatedAt: Long) = LockSettingsRow(
     userId = accountId,

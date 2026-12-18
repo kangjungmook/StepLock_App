@@ -77,6 +77,16 @@ Play App Signing을 쓰면 Google이 배포 키를 보관하고, 위 키는 **�
 [`supabase/migrations/20260921120000_delete_own_account.sql`](../supabase/migrations/20260921120000_delete_own_account.sql)
 내용을 붙여 실행하세요.
 
+**일별 기록 30일 보관**도 서버 작업이 필요합니다. 같은 방법으로
+[`supabase/migrations/20261218000000_daily_stats_retention.sql`](../supabase/migrations/20261218000000_daily_stats_retention.sql)
+을 실행하세요. 매일 한 번 30일 지난 기록을 지우는 작업(pg_cron)을 등록하고, 이미 쌓인
+오래된 기록도 바로 지웁니다. 개인정보처리방침에 "최근 30일분만 유지"라고 적었으므로
+**출시 전에 꼭** 실행해 두세요. 실행 후 아래로 작업이 등록됐는지 확인할 수 있습니다.
+
+```sql
+select jobname, schedule, active from cron.job where jobname = 'daily_stats_retention_30d';
+```
+
 ## 3. 데이터 보안 양식 답변 (초안)
 
 코드를 전수 확인한 결과입니다. **Google AdMob 광고 SDK가 들어 있습니다**
