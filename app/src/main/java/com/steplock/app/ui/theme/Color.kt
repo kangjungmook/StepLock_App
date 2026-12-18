@@ -41,86 +41,85 @@ class SlPalette(
     val mascotBody: Color,
     val mascotShade: Color,
     val mascotEye: Color,
+    val success: Color,
+    val successTint: Color,
 )
 
 /**
- * 라이트 — "등산로 표식" 팔레트.
+ * 라이트 — 옅은 회색 바탕 위 흰 묶음, 진한 회색 글자, 강조는 **주황 하나**.
  *
- * 차가운 안개색 바탕(색조 230)에 흑연색 글자, 그리고 강조는 **표식 주황 하나**뿐입니다.
- * 산길 나무에 칠해 둔 주황 표식처럼 "여기로 가면 된다"를 가리키는 색이라, 진행·주요
- * 버튼·지금 탭에만 씁니다. 크림색 바탕과 초록 강조(예전)는 요즘 생성된 앱들이 가장
- * 흔히 고르는 조합이라 버렸습니다.
- *
- * "잠김"은 두 번째 강조색을 들이지 않고 **흑연색**으로 말합니다 — 닫힌 것은 어둡고,
- * 열린 것은 주황. amber* 토큰 이름은 그대로 두고 값만 흑연 계열로 바꿨습니다.
- *
- * 주황 버튼 위 글자는 흰색이 아니라 흑연색입니다(흰 글자는 대비 3.6:1로 부족).
+ * 내용은 흰 묶음(모서리 24)으로 나누고, 묶음 사이는 바탕 회색이 띄웁니다. 주황은 지금 할
+ * 일 · 주요 버튼 · 진행에만 씁니다. 주황 버튼 위 글자는 흰색이며 4.6:1 입니다.
+ * "채웠어요"만 초록([success])으로 말합니다.
  */
 val LightPalette = SlPalette(
-    background = Color(0xFFF1F3F4), // oklch(96.3% 0.003 230) 안개
-    surface = Color(0xFFFBFCFC), // oklch(99% 0.002 230)
-    surfaceAlt = Color(0xFFE6EAEC), // oklch(93.5% 0.006 230)
-    border = Color(0xFFD8DDE0), // oklch(89.5% 0.008 230)
-    borderStrong = Color(0xFFB9C0C5), // oklch(80.5% 0.011 230)
-    trackOff = Color(0xFFCDD3D7), // oklch(86% 0.009 230)
-    textPrimary = Color(0xFF1A2026), // oklch(23% 0.015 245) 흑연 — 바탕 위 15:1
-    textSecondary = Color(0xFF55606A), // oklch(48% 0.02 245) — 6.1:1
-    textTertiary = Color(0xFF6B7680), // oklch(56% 0.02 240) — 4.5:1
-    brand = Color(0xFFEC5A24), // oklch(65% 0.19 38) 표식 주황
-    brandInk = Color(0xFFB23E10), // oklch(52% 0.16 38) — 글자용, 바탕 위 5.6:1
-    brandDeep = Color(0xFF8F300A), // oklch(45% 0.14 38)
-    onBrand = Color(0xFF1A2026), // 주황 위 흑연 글자 4.6:1
-    brandTint = Color(0xFFFADDCF), // oklch(91% 0.045 45)
-    brandTintAlt = Color(0xFFFCE6DC), // oklch(93.5% 0.035 45)
-    amber = Color(0xFF2B3238), // 잠김 = 흑연
-    amberSurface = Color(0xFFE3E7EA),
-    amberBorder = Color(0xFFCDD3D8),
-    amberText = Color(0xFF1A2026),
-    amberSubText = Color(0xFF4E5862),
-    onAmber = Color(0xFFF6F8F9),
-    error = Color(0xFFB8234F), // oklch(50% 0.18 5) — 주황과 색조가 떨어진 진홍
-    onError = Color(0xFFFFF7F9),
-    shadow = Color(0xFF3A4550),
-    mascotBody = Color(0xFFEC5A24), // = Brand
-    mascotShade = Color(0xFFB23E10), // = BrandInk
-    mascotEye = Color(0xFF1A2026), // 흑연 눈
+    background = Color(0xFFF1F4F7), // oklch(96.6% 0.005 255) 옅은 회색 바탕
+    surface = Color(0xFFFFFFFF), // oklch(100% 0 0) 흰 묶음
+    surfaceAlt = Color(0xFFEDF0F4), // oklch(95.5% 0.006 255) 묶음 안 칸
+    border = Color(0xFFE7EAED), // oklch(93.5% 0.006 255)
+    borderStrong = Color(0xFFC6CBD1), // oklch(84% 0.01 255)
+    trackOff = Color(0xFFE5E8ED), // oklch(93% 0.007 255) 진행 막대 빈 곳
+    textPrimary = Color(0xFF1A2029), // oklch(24% 0.02 260) 흰 위 16:1
+    textSecondary = Color(0xFF5C646F), // oklch(50% 0.02 255) 흰 위 6.0:1
+    textTertiary = Color(0xFF626A73), // oklch(52% 0.018 255) 바탕 위 5.0:1
+    brand = Color(0xFFCE4714), // oklch(58% 0.18 38) 주황 — 흰 글자 4.6:1
+    brandInk = Color(0xFFB54016), // oklch(53% 0.16 38) 주황 글자 — 바탕 위 5.1:1
+    brandDeep = Color(0xFF922F0A), // oklch(45% 0.14 38)
+    onBrand = Color(0xFFFFFDFB), // oklch(99.5% 0.004 45)
+    brandTint = Color(0xFFFFE0D2), // oklch(93% 0.04 45)
+    brandTintAlt = Color(0xFFFFEAE0), // oklch(95.5% 0.03 45)
+    amber = Color(0xFF282E38), // oklch(30% 0.02 260) 잠김 = 진한 회색
+    amberSurface = Color(0xFFEDF0F4), // oklch(95.5% 0.006 255)
+    amberBorder = Color(0xFFE7EAED), // oklch(93.5% 0.006 255)
+    amberText = Color(0xFF1A2029), // oklch(24% 0.02 260)
+    amberSubText = Color(0xFF5C646F), // oklch(50% 0.02 255)
+    onAmber = Color(0xFFFCFEFF), // oklch(99.5% 0.003 255)
+    error = Color(0xFFCC272E), // oklch(55% 0.2 25) 흰 위 5.4:1
+    onError = Color(0xFFFFFCFC), // oklch(99.5% 0.004 25)
+    shadow = Color(0xFF272E38), // oklch(30% 0.02 255)
+    mascotBody = Color(0xFFE65719), // oklch(64% 0.19 40)
+    mascotShade = Color(0xFFB13C11), // oklch(52% 0.16 38)
+    mascotEye = Color(0xFF1A2029), // oklch(24% 0.02 260)
+    success = Color(0xFF187C49), // oklch(52% 0.12 155) 채움 초록 — 바탕 위 4.7:1
+    successTint = Color(0xFFE1F7E7), // oklch(95.5% 0.03 155)
 )
 
 /**
- * 다크 — 푸른 흑연(색조 235) 위에 한 단계 밝힌 주황.
+ * 다크 — 눈이 편한 짙은 회색(밝기 20%)과 한 단계 밝은 묶음(24.5%).
  *
- * 라이트를 뒤집지 않았습니다. 면은 밝기 18 → 21.5 → 25% 로 밝을수록 앞에 있는 층이고,
- * 글자는 순백이 아닌 91% 입니다. 주황은 어두운 바탕에서 형광처럼 뜨지 않도록 밝기만
- * 올리고 채도는 조금 내렸습니다. 주황 버튼 위 글자는 바탕과 같은 흑연(7.4:1).
+ * 라이트를 뒤집지 않았습니다. 글자는 순백이 아닌 93%, 주황 글자는 밝기를 올리고 채도를
+ * 내려 형광처럼 뜨지 않게 했습니다. 버튼의 주황은 흰 글자 대비 때문에 라이트와 같습니다.
  */
 val DarkPalette = SlPalette(
-    background = Color(0xFF12171B), // oklch(19% 0.012 235)
-    surface = Color(0xFF1A2025), // oklch(22.5% 0.013 235)
-    surfaceAlt = Color(0xFF222A30), // oklch(26% 0.014 235)
-    border = Color(0xFF2C353C), // oklch(30.5% 0.015 235)
-    borderStrong = Color(0xFF46515A), // oklch(41% 0.018 235)
-    trackOff = Color(0xFF39434B),
-    textPrimary = Color(0xFFE3E8EB), // oklch(92% 0.007 230) — 14:1
-    textSecondary = Color(0xFFAEB8BF), // 8:1
-    textTertiary = Color(0xFF8C979F), // 5.6:1
-    brand = Color(0xFFF7743F), // oklch(71% 0.17 42)
-    brandInk = Color(0xFFFF9B72), // oklch(78% 0.13 45)
-    brandDeep = Color(0xFFFFB79A), // oklch(84% 0.1 48)
-    onBrand = Color(0xFF12171B),
-    brandTint = Color(0xFF3A2219),
-    brandTintAlt = Color(0xFF331F18),
-    amber = Color(0xFFC9D2D8), // 잠김 = 밝은 흑연
-    amberSurface = Color(0xFF232B31),
-    amberBorder = Color(0xFF36414A),
-    amberText = Color(0xFFE3E8EB),
-    amberSubText = Color(0xFFAEB8BF),
-    onAmber = Color(0xFF12171B),
-    error = Color(0xFFFF6B8B),
-    onError = Color(0xFF22080F),
-    shadow = Color(0xFF05080A),
-    mascotBody = Color(0xFFF7743F),
-    mascotShade = Color(0xFFC14A1C),
-    mascotEye = Color(0xFF12171B),
+    background = Color(0xFF13161B), // oklch(20% 0.01 255) 짙은 회색 — 검정 아님
+    surface = Color(0xFF1D2126), // oklch(24.5% 0.012 255) 묶음
+    surfaceAlt = Color(0xFF262A30), // oklch(28.5% 0.012 255)
+    border = Color(0xFF2C3136), // oklch(31% 0.012 255)
+    borderStrong = Color(0xFF484E55), // oklch(42% 0.014 255)
+    trackOff = Color(0xFF34383E), // oklch(34% 0.012 255)
+    textPrimary = Color(0xFFE5E8EC), // oklch(93% 0.006 255) 13:1
+    textSecondary = Color(0xFFACB2B9), // oklch(76% 0.012 255) 7.6:1
+    textTertiary = Color(0xFF8D939A), // oklch(66% 0.012 255) 5.2:1
+    brand = Color(0xFFCE4714), // oklch(58% 0.18 38) 버튼 — 흰 글자 4.6:1
+    brandInk = Color(0xFFF59569), // oklch(76% 0.13 45) 주황 글자 7.2:1
+    brandDeep = Color(0xFFFCB997), // oklch(84% 0.09 48)
+    onBrand = Color(0xFFFFFDFB), // oklch(99.5% 0.004 45)
+    brandTint = Color(0xFF43251A), // oklch(30% 0.05 40)
+    brandTintAlt = Color(0xFF371F17), // oklch(27% 0.04 40)
+    amber = Color(0xFFDBDEE2), // oklch(90% 0.006 255)
+    amberSurface = Color(0xFF262A30), // oklch(28.5% 0.012 255)
+    amberBorder = Color(0xFF2C3136), // oklch(31% 0.012 255)
+    amberText = Color(0xFFE5E8EC), // oklch(93% 0.006 255)
+    amberSubText = Color(0xFFACB2B9), // oklch(76% 0.012 255)
+    onAmber = Color(0xFF13161B), // oklch(20% 0.01 255)
+    error = Color(0xFFF17074), // oklch(70% 0.16 20)
+    onError = Color(0xFF221010), // oklch(20% 0.03 20)
+    shadow = Color(0xFF020306), // oklch(10% 0.01 255)
+    mascotBody = Color(0xFFEC6E38), // oklch(68% 0.17 42)
+    mascotShade = Color(0xFFB84A27), // oklch(55% 0.15 38)
+    mascotEye = Color(0xFF13161B), // oklch(20% 0.01 255)
+    success = Color(0xFF6DC88F), // oklch(76% 0.12 155) 7.9:1
+    successTint = Color(0xFF152C1E), // oklch(27% 0.04 155)
 )
 
 val LocalSlPalette = staticCompositionLocalOf { LightPalette }
@@ -187,6 +186,10 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotShade
     val MascotEye: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotEye
+    val Success: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.success
+    val SuccessTint: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.successTint
 
     /** 앱 뱃지는 식별을 위해 각 서비스 색을 유지합니다. */
     object Social {

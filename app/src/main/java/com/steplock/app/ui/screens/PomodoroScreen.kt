@@ -1,7 +1,9 @@
 package com.steplock.app.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,34 +16,32 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.steplock.app.R
 import com.steplock.app.data.Pomodoro
 import com.steplock.app.ui.FocusPhase
 import com.steplock.app.ui.PomodoroUiState
-import com.steplock.app.ui.components.BubbleTail
 import com.steplock.app.ui.components.IconTapTarget
 import com.steplock.app.ui.components.MascotMood
-import com.steplock.app.ui.components.MinuteGrid
 import com.steplock.app.ui.components.PrimaryButton
 import com.steplock.app.ui.components.SlIcons
 import com.steplock.app.ui.components.StepLockMascot
-import com.steplock.app.ui.components.StepiSays
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -49,11 +49,11 @@ import com.steplock.app.ui.theme.StepLockTheme
 import com.steplock.app.ui.util.formatCountdown
 
 /**
- * 집중 타이머 — 링 대신 **큰 남은 시간 + 25칸 + 오늘의 번호판**.
+ * 집중 타이머 — 흰 화면 가운데 링 하나.
  *
- * 위에서 아래로 "지금 몇 분 남았나 → 이번 세션은 어디쯤인가 → 오늘은 몇 번째인가"를
- * 한 번씩만 말합니다. 남은 시간은 홈의 큰 숫자와 같은 글꼴로 왼쪽 정렬해서,
- * 카드 없이 여백만으로 덩어리를 나눕니다.
+ * 위에 지금 상태를 한 문장(“집중하는 중이에요”)과 스텝이의 말로, 가운데 링 안에
+ * 앉아서 집중하는 스텝이와 남은 시간, 아래에 오늘의 세션 점을 둡니다.
+ * 링은 이번 세션이 지난 만큼 주황으로 찹니다.
  */
 @Composable
 fun PomodoroScreen(
@@ -68,25 +68,19 @@ fun PomodoroScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlColor.Background)
+            .background(SlColor.Surface)
             .safeDrawingPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(start = 8.dp, end = 8.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconTapTarget(
                 icon = SlIcons.ArrowLeft,
                 contentDescription = stringResource(R.string.action_back),
                 onClick = onBack,
-            )
-            Text(
-                text = stringResource(R.string.condition_pomodoro),
-                style = SlText.ScreenTitle,
-                color = SlColor.TextPrimary,
             )
         }
 
@@ -95,96 +89,72 @@ fun PomodoroScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SlDimen.ScreenPadding),
+                .padding(horizontal = SlDimen.PanelPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(16.dp))
-
-            // 1. 남은 시간 — 화면에서 가장 큰 것.
-            Text(
-                text = formatCountdown(state.remainingMs),
-                style = SlText.HomeNumeral.copy(fontSize = 120.sp, lineHeight = 120.sp),
-                color = if (state.running) SlColor.TextPrimary else SlColor.TextTertiary,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Spacer(Modifier.height(8.dp))
+            // 1. 지금 상태 한 문장과 스텝이의 말.
             Text(
                 text = stringResource(
-                    if (state.running) R.string.pomodoro_left else R.string.pomodoro_waiting,
+                    when (state.phase) {
+                        FocusPhase.Running -> R.string.pomodoro_h_running
+                        FocusPhase.Ready -> R.string.pomodoro_h_ready
+                        FocusPhase.GoalMet -> R.string.pomodoro_h_goal_met
+                        FocusPhase.NoApps -> R.string.pomodoro_h_no_apps
+                        FocusPhase.ConditionOff -> R.string.pomodoro_h_off
+                    },
                 ),
-                style = SlText.HomeLine,
+                style = SlText.LockTitle,
                 color = SlColor.TextPrimary,
-            )
-
-            // 2. 이번 세션 — 25칸, 한 칸이 1분.
-            Spacer(Modifier.height(32.dp))
-            MinuteGrid(
-                remainingMs = state.remainingMs,
-                description = stringResource(
-                    R.string.pomodoro_grid_desc,
-                    formatCountdown(state.remainingMs),
-                ),
+                textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.pomodoro_grid_caption),
-                style = SlText.Caption,
-                color = SlColor.TextTertiary,
+                text = when (state.phase) {
+                    FocusPhase.Running -> stringResource(R.string.pomodoro_stepi_running)
+                    FocusPhase.Ready -> stringResource(R.string.pomodoro_stepi_ready)
+                    FocusPhase.GoalMet -> stringResource(R.string.pomodoro_stepi_goal_met)
+                    FocusPhase.NoApps -> stringResource(
+                        R.string.pomodoro_stepi_no_apps,
+                        Pomodoro.SESSION_MINUTES,
+                    )
+                    FocusPhase.ConditionOff -> stringResource(R.string.pomodoro_stepi_off)
+                },
+                style = SlText.Body,
+                color = SlColor.TextSecondary,
+                textAlign = TextAlign.Center,
             )
 
-            // 3. 오늘 — 번호판.
+            // 2. 링 — 안에 스텝이와 남은 시간.
             Spacer(Modifier.height(40.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = stringResource(R.string.pomodoro_today_title),
-                    style = SlText.SectionTitle,
-                    color = SlColor.TextPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = stringResource(R.string.home_pomodoro_value, state.sessionsToday, state.goal),
-                    style = SlText.CaptionMedium,
-                    color = SlColor.TextSecondary,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            SessionPlates(
-                done = state.sessionsToday,
-                goal = state.goal,
+            FocusRing(
+                progress = if (state.running) state.progress else 0f,
+                remainingMs = state.remainingMs,
                 running = state.running,
+                goalMet = state.phase == FocusPhase.GoalMet,
             )
 
-            // 4. 스텝이의 한마디 — 지금 상태에서 할 수 있는 것.
+            // 3. 오늘의 세션 점.
             Spacer(Modifier.height(32.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StepLockMascot(
-                    modifier = Modifier.size(width = 40.dp, height = 49.dp),
-                    mood = if (state.running) MascotMood.Focusing else MascotMood.Resting,
-                )
-                Spacer(Modifier.width(8.dp))
-                StepiSays(
-                    text = when (state.phase) {
-                        FocusPhase.Running -> stringResource(R.string.pomodoro_stepi_running)
-                        FocusPhase.Ready -> stringResource(R.string.pomodoro_stepi_ready)
-                        FocusPhase.GoalMet -> stringResource(R.string.pomodoro_stepi_goal_met)
-                        FocusPhase.NoApps -> stringResource(
-                            R.string.pomodoro_stepi_no_apps,
-                            Pomodoro.SESSION_MINUTES,
-                        )
-                        FocusPhase.ConditionOff -> stringResource(R.string.pomodoro_stepi_off)
-                    },
-                    tail = BubbleTail.Start,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            SessionDots(done = state.sessionsToday, goal = state.goal, running = state.running)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = if (state.running) {
+                    stringResource(R.string.pomodoro_session_nth, state.sessionsToday + 1)
+                } else {
+                    stringResource(R.string.pomodoro_session_count, state.sessionsToday, state.goal)
+                },
+                style = SlText.Label,
+                color = SlColor.TextSecondary,
+            )
             Spacer(Modifier.height(24.dp))
         }
 
         Column(
             modifier = Modifier.padding(
-                start = SlDimen.ScreenPadding,
-                end = SlDimen.ScreenPadding,
-                bottom = 24.dp,
+                start = SlDimen.PanelPadding,
+                end = SlDimen.PanelPadding,
+                bottom = 16.dp,
             ),
         ) {
             // 세션이 도는 동안에는 버튼이 없습니다 — 멈춤도 처음부터도 없습니다.
@@ -214,19 +184,73 @@ fun PomodoroScreen(
     }
 }
 
+/** 248dp 링. 굵기 16, 끝은 둥글게. 값이 바뀌면 부드럽게 따라갑니다. */
+@Composable
+private fun FocusRing(progress: Float, remainingMs: Long, running: Boolean, goalMet: Boolean) {
+    val sweep by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 600),
+        label = "focusRing",
+    )
+    val track = SlColor.TrackOff
+    val fill = SlColor.Brand
+    val description = stringResource(R.string.pomodoro_grid_desc, formatCountdown(remainingMs))
+    Box(
+        modifier = Modifier
+            .size(248.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = 16.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            if (sweep > 0f) {
+                drawArc(
+                    fill, -90f, 360f * sweep, false, topLeft, arcSize,
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            StepLockMascot(
+                modifier = Modifier.size(width = 52.dp, height = 64.dp),
+                mood = when {
+                    running -> MascotMood.Focusing
+                    goalMet -> MascotMood.Happy
+                    else -> MascotMood.Resting
+                },
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = formatCountdown(remainingMs),
+                style = SlText.RingValue,
+                color = if (running) SlColor.TextPrimary else SlColor.TextTertiary,
+                maxLines = 1,
+            )
+            Text(
+                text = stringResource(if (running) R.string.pomodoro_left else R.string.pomodoro_waiting),
+                style = SlText.Label,
+                color = SlColor.TextSecondary,
+            )
+        }
+    }
+}
+
 /**
- * 오늘의 세션 번호판. 끝난 판은 흑연색으로 채우고, 지금 도는 판은 주황 테두리,
- * 남은 판은 흐린 테두리입니다. 목표를 넘겨 더 한 날은 판이 늘어납니다.
+ * 오늘의 세션 점. 끝난 세션은 주황, 지금 도는 세션은 옅은 주황, 남은 세션은 회색.
+ * 목표를 넘겨 더 한 날은 점이 늘어납니다.
  */
 @Composable
-private fun SessionPlates(done: Int, goal: Int, running: Boolean) {
-    val count = maxOf(goal, done + if (running) 1 else 0).coerceIn(1, MAX_PLATES)
+private fun SessionDots(done: Int, goal: Int, running: Boolean) {
+    val count = maxOf(goal, done + if (running) 1 else 0).coerceIn(1, MAX_DOTS)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (i in 0 until count) {
             val number = i + 1
             val isDone = i < done
             val isNow = running && i == done
-            val shape = RoundedCornerShape(SlDimen.RadiusSmall)
             val description = when {
                 isDone -> stringResource(R.string.pomodoro_plate_done, number)
                 isNow -> stringResource(R.string.pomodoro_plate_now, number)
@@ -234,34 +258,22 @@ private fun SessionPlates(done: Int, goal: Int, running: Boolean) {
             }
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .clip(shape)
-                    .then(
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(
                         when {
-                            isDone -> Modifier.background(SlColor.TextPrimary)
-                            isNow -> Modifier.border(2.dp, SlColor.Brand, shape)
-                            else -> Modifier.border(1.dp, SlColor.Border, shape)
+                            isDone -> SlColor.Brand
+                            isNow -> SlColor.BrandTint
+                            else -> SlColor.TrackOff
                         },
                     )
                     .semantics { contentDescription = description },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = number.toString(),
-                    style = SlText.RowNumeral,
-                    color = when {
-                        isDone -> SlColor.Background
-                        isNow -> SlColor.BrandInk
-                        else -> SlColor.TextTertiary
-                    },
-                )
-            }
+            )
         }
     }
 }
 
-private const val MAX_PLATES = 8
+private const val MAX_DOTS = 8
 
 /** 버튼 아래(또는 버튼 자리)의 한 줄 안내. */
 @Composable

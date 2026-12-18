@@ -24,7 +24,11 @@ import com.steplock.app.data.InstalledAppsRepository
 import com.steplock.app.data.ShortFormTarget
 import com.steplock.app.service.PomodoroService
 import com.steplock.app.ui.screens.LockOverlayScreen
+import com.steplock.app.data.SettingsRepository
+import com.steplock.app.data.ThemeMode
 import com.steplock.app.ui.theme.SlColor
+import com.steplock.app.ui.theme.StepLockTheme
+import com.steplock.app.ui.theme.isDark
 import kotlinx.coroutines.launch
 
 /**
@@ -54,7 +58,11 @@ class LockActivity : ComponentActivity() {
         // 열었을 뿐인데 처음 보는 화면이 덮여 무슨 일인지 알 수 없습니다.
         Ads.refreshWithoutForm(this)
 
+        // 잠금 화면도 앱과 같은 라이트/다크 설정을 따릅니다.
+        val themeModes = SettingsRepository(this).themeMode
         setContent {
+            val themeMode by themeModes.collectAsStateWithLifecycle(initialValue = ThemeMode.System)
+            StepLockTheme(darkTheme = themeMode.isDark()) {
             val context = LocalContext.current
             val stepLockViewModel: StepLockViewModel =
                 viewModel(factory = StepLockViewModel.factory(context))
@@ -75,7 +83,7 @@ class LockActivity : ComponentActivity() {
             }
 
             if (loaded == null) {
-                Box(Modifier.fillMaxSize().background(SlColor.Dark.Background))
+                Box(Modifier.fillMaxSize().background(SlColor.Surface))
             } else {
                 LockOverlayScreen(
                     appName = appLabel,
@@ -108,6 +116,7 @@ class LockActivity : ComponentActivity() {
                     usedTodayMinutes = loaded.usageToday[blockedPackage]?.let { (it / 60_000L).toInt() },
                     onOpenFocus = { openFocusTimer() },
                 )
+            }
             }
         }
     }
