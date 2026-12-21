@@ -44,7 +44,7 @@ fun SlEmptyState(
                 },
             )
             .padding(vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepLockMascot(

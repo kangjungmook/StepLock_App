@@ -40,7 +40,7 @@ fun SlSegmented(
         modifier = modifier
             .clip(RoundedCornerShape(SlDimen.RadiusField))
             .background(SlColor.SurfaceAlt)
-            .padding(3.dp),
+            .padding(4.dp),
     ) {
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
@@ -54,8 +54,8 @@ fun SlSegmented(
                         role = Role.Tab,
                         onClick = { onSelect(index) },
                     )
-                    // 세로 10dp + 글자 높이로 터치 영역이 44dp 를 넘습니다.
-                    .padding(vertical = 10.dp),
+                    // 세로 12dp + 글자 높이로 터치 영역이 44dp 를 넘습니다.
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

@@ -115,7 +115,7 @@ fun StatsScreen(
                 color = SlColor.TextPrimary,
                 modifier = Modifier
                     .heightIn(min = 56.dp)
-                    .padding(start = 8.dp, top = 14.dp),
+                    .padding(start = 8.dp, top = 16.dp),
             )
 
             if (!hasRecords) {
@@ -209,7 +209,7 @@ private fun MonthSection(
                         modifier = Modifier
                             .clip(RoundedCornerShape(SlDimen.RadiusSmall))
                             .background(SlColor.BrandTint)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                     )
                 }
             }
@@ -353,7 +353,7 @@ private fun DayDetail(day: DailyStat, isToday: Boolean) {
                         .semantics(mergeDescendants = true) {},
                 ) {
                     Text(text = value, style = SlText.FigureValue, color = SlColor.TextPrimary, maxLines = 1)
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(text = label, style = SlText.Caption, color = SlColor.TextSecondary)
                 }
             }

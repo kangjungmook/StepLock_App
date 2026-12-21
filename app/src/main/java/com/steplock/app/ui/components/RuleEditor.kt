@@ -168,8 +168,8 @@ fun RuleEditor(
                             .border(1.dp, SlColor.BorderStrong, shape)
                             .clickable(role = Role.Button) { editing = condition }
                             .heightIn(min = SlDimen.TouchTarget)
-                            .padding(horizontal = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(

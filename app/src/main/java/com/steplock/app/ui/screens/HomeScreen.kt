@@ -444,7 +444,7 @@ private fun StatusChip(status: HomeStatus, apps: List<InstalledApp>) {
             .background(container)
             .heightIn(min = 32.dp)
             .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = emoji, style = SlText.Chip)
@@ -607,7 +607,7 @@ private fun ListRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = SlText.RowTitle, color = SlColor.TextPrimary, maxLines = 1)
             if (subtitle != null) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(text = subtitle, style = SlText.Caption, color = SlColor.TextSecondary)
             }
         }
@@ -627,7 +627,7 @@ private fun SectionLink(text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = text, style = SlText.Label, color = SlColor.TextSecondary)
-        SlChevron(modifier = Modifier.padding(start = 2.dp))
+        SlChevron(modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -704,7 +704,7 @@ private fun HomeHint(title: String, description: String, onClick: () -> Unit) {
 @Composable
 private fun DetectingStatus() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

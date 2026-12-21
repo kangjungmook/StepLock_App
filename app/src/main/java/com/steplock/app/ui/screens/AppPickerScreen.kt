@@ -307,7 +307,7 @@ private fun AppPickerRow(
                 onValueChange = { onToggle() },
             )
             .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(packageName = app.packageName, label = app.label, size = 40.dp)
@@ -326,7 +326,7 @@ private fun AppPickerRow(
                     stillBlocked -> SlColor.AmberText
                     else -> SlColor.TextTertiary
                 },
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         CheckboxMark(checked = checked)

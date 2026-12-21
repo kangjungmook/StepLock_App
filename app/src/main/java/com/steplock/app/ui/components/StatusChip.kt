@@ -43,7 +43,7 @@ fun StatusChip(
             .background(container)
             .border(1.dp, border, CircleShape)
             .padding(horizontal = 13.dp, vertical = 9.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

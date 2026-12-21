@@ -51,7 +51,7 @@ fun ConditionSettingRow(
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 16.dp)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconTile(

@@ -58,7 +58,7 @@ fun StepiBubble(
                 .clip(shape)
                 .background(containerColor)
                 .border(1.dp, borderColor, shape)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
         ) { content() }
     }
 

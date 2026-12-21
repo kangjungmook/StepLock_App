@@ -206,8 +206,8 @@ private fun ConditionChip(icon: ImageVector, label: String) {
             .heightIn(min = 32.dp)
             .clip(CircleShape)
             .border(1.dp, SlColor.Border, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
