@@ -23,7 +23,6 @@
     <string name="login_password_toggle">비밀번호 표시 전환</string>
     <string name="login_forgot">비밀번호를 잊으셨나요?</string>
     <string name="login_submit">로그인</string>
-    <string name="login_social_divider">또는 소셜 계정으로 로그인</string>
     <string name="login_social_google">구글로 로그인</string>
     <string name="login_social_kakao">카카오로 로그인</string>
     <string name="login_social_apple">애플로 로그인</string>
@@ -43,13 +42,6 @@
 
     <!-- 온보딩 -->
     <string name="onboarding_tagline">하루의 습관을 채워야\n내가 고른 앱의 잠금이 풀립니다.</string>
-    <string name="onboarding_steps_title">걸음 수를 채우면 해제</string>
-    <string name="onboarding_steps_desc">목표 걸음에 도달하면 잠긴 앱이 하루 동안 열립니다.</string>
-    <string name="onboarding_sleep_title">충분히 자면 해제</string>
-    <string name="onboarding_sleep_desc">전날 수면 시간이 목표를 넘으면 자동으로 풀립니다.</string>
-    <string name="onboarding_pomodoro_title">집중 타이머를 완료하면 해제</string>
-    <string name="onboarding_pomodoro_desc">25분 뽀모도로를 목표 세션만큼 끝내면 열립니다.</string>
-    <string name="onboarding_caption">세 가지 중 하나만 채워도 해제돼요</string>
 
     <!-- 권한 단계별 CTA — 남은 권한 하나만 요구합니다 -->
     <string name="permission_cta_activity">걸음 수 접근 허용하기</string>
@@ -62,24 +54,18 @@
       함께 물을 수 있어 한 줄로 묶었고, 나머지 둘은 안드로이드가 각각 다른 설정
       화면에서만 허용을 받게 해서 묶을 수 없습니다.
     -->
-    <string name="onboarding_permissions_label">필요한 허용</string>
     <string name="onboarding_permissions_left">%1$d개 남았어요</string>
     <string name="onboarding_permissions_done">모두 허용됐어요</string>
-    <string name="onboarding_permissions_note">아래 두 가지는 안드로이드가 설정 화면에서만 켤 수 있게 해 두었어요. 눌러서 스위치 하나만 켜면 스텝락으로 저절로 돌아와요.</string>
     <string name="permission_runtime_title">걸음 수와 알림</string>
     <string name="permission_runtime_desc">걸음을 세고, 감시 중이라는 걸 알림으로 알려 줍니다</string>
     <string name="permission_usage_title">사용 정보 접근</string>
     <string name="permission_usage_desc">지금 앞에 있는 앱이 잠글 대상인지 확인합니다</string>
     <string name="permission_overlay_title">다른 앱 위에 표시</string>
     <string name="permission_overlay_desc">잠긴 앱 위에 잠금 화면을 띄웁니다</string>
-    <string name="permission_action_allow">허용</string>
-    <string name="permission_action_open">켜러 가기</string>
     <string name="permission_granted">허용됨</string>
-    <string name="permission_cta_remaining">남은 허용 계속하기</string>
 
     <!-- 집중 타이머 -->
     <string name="pomodoro_start_next">다음 %1$d분 바로 시작하기</string>
-    <string name="pomodoro_ring_caption">남은 시간</string>
     <string name="pomodoro_sessions">완료 %1$d / 목표 %2$d 세션</string>
     <string name="pomodoro_stepi_no_apps">잠근 앱이 없어서 쉬고 있어요. 앱을 잠그면 %1$d분 집중을 바로 시작할게요</string>
     <string name="pomodoro_stepi_running">집중하는 동안 잠근 앱은 제가 지킬게요. 끝날 때까지 멈추지 않아요</string>
@@ -126,31 +112,20 @@
     <string name="onboarding_privacy">지금 열린 앱의 이름만 확인하고, 화면 내용은 모으거나 저장하지 않아요.\n\'쇼츠만 막기\'를 켜면 YouTube·Instagram의 화면 구성 요소 이름만 읽어요.</string>
 
     <!-- 홈 -->
-    <string name="home_date_pattern">M월 d일 EEEE</string>
     <!-- 홈 맨 위 상태 카드 — 오늘 잠금이 풀렸는지 -->
     <string name="home_pill_locked">지금 잠겨 있어요</string>
     <string name="home_pill_unlocked">오늘은 열려 있어요</string>
     <string name="home_pill_allowed">잠시 열어 뒀어요</string>
     <string name="home_pill_focusing">집중하는 중이에요</string>
     <string name="home_times">%1$d번</string>
-    <string name="home_today_km">%1$skm</string>
-    <string name="home_today_distance">걸은 거리</string>
-    <string name="home_section_week">최근 7일</string>
     <string name="home_week_today">오늘</string>
-    <string name="home_week_day_done">%1$s, 목표 달성</string>
-    <string name="home_week_day_progress">%1$s, 목표의 %2$d%%</string>
     <string name="home_focus_open">집중 타이머 열기</string>
     <string name="home_focus_resume">진행 중인 집중 보기</string>
-    <!-- 트랙이 첫 조건을 보여 주므로 카드에는 나머지만 들어갑니다 -->
-    <string name="home_track_goal">목표 %1$s</string>
     <!-- 조건이나 앱을 하나도 고르지 않은 경우 -->
     <string name="home_no_conditions_title">지킬 조건이 없어서 쉬고 있어요</string>
     <string name="home_no_conditions_desc">설정에서 조건을 하나 켜 주면 바로 일할게요</string>
-    <string name="home_section_blocked_apps">오늘 막은 앱</string>
     <string name="home_manage_apps">관리</string>
     <string name="home_steps_value">%1$s / %2$s걸음</string>
-    <string name="home_sleep_value">%1$s / %2$s</string>
-    <string name="home_pomodoro_value">%1$d / %2$d 세션</string>
     <string name="home_app_detecting">감지 중</string>
     <!-- 연속 달성 -->
     <string name="home_streak">%1$d일 연속</string>
@@ -175,41 +150,10 @@
 
     <!-- 통계 -->
     <string name="stats_title">기록</string>
-    <string name="stats_section_steps">걸음 수</string>
-    <string name="stats_section_conditions">조건별 기록</string>
-    <string name="stats_steps_summary">점선은 목표 %1$s걸음</string>
-    <string name="stats_today_steps">오늘 %1$s걸음</string>
 
-    <!-- 기간 전환. 보는 범위만 바꾸는 것이라 화면 이동이 아닙니다 -->
-    <string name="stats_period_week">7일</string>
-    <string name="stats_period_month">30일</string>
-    <string name="stats_period_label">기간 선택</string>
-
-    <!-- 걸음 수 요약 3칸 -->
-    <string name="stats_figure_average">일평균</string>
-    <string name="stats_figure_best">최고</string>
-    <string name="stats_figure_goal_rate">목표 달성</string>
-    <string name="stats_percent">%1$d%%</string>
-
-    <!--
-      조건별 한 줄. 평균으로 "요즘 어느 정도인지"를, 달성률로 "목표가 맞는지"를
-      보여 줍니다. 달성 일수만 있으면 기간이 바뀔 때 비교가 안 됩니다.
-    -->
-    <string name="stats_record_days">%1$d일 중 %2$d일</string>
-    <string name="stats_avg_steps">일평균 %1$s걸음</string>
-    <string name="stats_avg_sleep">일평균 %1$s</string>
-    <string name="stats_avg_sessions">일평균 %1$s세션</string>
-    <!-- 꺼 둔 조건도 기록은 보여 줍니다. 다만 잠금에 쓰이지 않는다고 밝혀야
-         100%인데 왜 안 열리냐는 오해가 생기지 않습니다 -->
-    <string name="stats_condition_off">%1$s · 꺼짐</string>
     <!-- 아직 아무 기록도 없는 새 설치 상태 -->
     <string name="stats_empty_title">아직 같이 걸은 날이 없어요</string>
     <string name="stats_empty_desc">하루를 보내고 오면 걸음과 달성 기록을 여기 모아 둘게요</string>
-    <string name="stats_streak_hero">%1$d일 연속 달성 중</string>
-    <string name="stats_streak_zero">오늘 채우면 연속 기록이 시작돼요</string>
-    <string name="stats_streak_best">최장 기록 %1$d일</string>
-    <string name="stats_streak_is_best">지금이 최장 기록이에요</string>
-    <string name="stats_weekday_pattern">E</string>
 
     <!-- 조건 이름 -->
     <string name="condition_steps">걸음 수</string>
@@ -218,19 +162,8 @@
 
     <!-- 설정 -->
     <string name="settings_title">잠금 규칙</string>
-    <string name="settings_condition_toggle">%1$s 조건 사용</string>
-    <string name="settings_steps_goal">하루 목표</string>
-    <string name="settings_sleep_goal">최소 수면</string>
-    <string name="settings_pomodoro_goal">완료 세션</string>
     <string name="settings_goal_decrease">%1$s 줄이기</string>
     <string name="settings_goal_increase">%1$s 늘리기</string>
-    <string name="settings_strict_title">조건을 모두 만족해야 해제</string>
-    <string name="settings_strict_desc">끄면 켜둔 조건 중 하나만 채워도 해제됩니다.</string>
-    <string name="settings_section_conditions">해제 조건</string>
-    <string name="settings_section_apps">차단할 앱</string>
-    <string name="settings_apps_pick">잠글 앱 고르기</string>
-    <string name="settings_apps_count">%1$d개 골랐어요</string>
-    <string name="settings_apps_none">아직 고르지 않았어요</string>
 
     <!--
       잠글 앱을 기기에 깔린 앱에서 직접 고릅니다. 전에는 네 개를 코드에 박아 뒀고
@@ -287,7 +220,6 @@
     <string name="sleep_permission_denied">수면 데이터 읽기를 허용하면 조건을 켤 수 있어요</string>
 
     <!-- 잠금 오버레이 -->
-    <string name="lock_title">%1$s 잠겨 있어요</string>
     <!-- 링 가운데 캡션 — 지금 보여 주는 조건이 무엇인지 알려 줍니다 -->
     <string name="lock_ring_caption">걸음 목표</string>
     <string name="lock_ring_caption_sleep">수면 목표</string>
@@ -298,10 +230,6 @@
     <string name="lock_remaining_pomodoro">%1$d세션만 더 끝내면 열려요</string>
     <!-- 전부 만족 모드에서 크게 보여 준 조건은 이미 채운 경우 -->
     <string name="lock_remaining_done">남은 조건을 채우면 열려요</string>
-    <!-- 남은 조건 칩 -->
-    <string name="lock_chip_sleep_done">수면 완료</string>
-    <string name="lock_chip_sleep_goal">수면 %1$s</string>
-    <string name="lock_chip_sessions">%1$d/%2$d 세션</string>
     <!-- 여러 조건을 켠 경우 해제 규칙을 한 줄로 설명합니다 -->
     <string name="lock_rule_any">조건 하나만 채워도 열려요</string>
     <string name="lock_rule_all">조건을 모두 채워야 열려요</string>
@@ -309,13 +237,7 @@
     <string name="lock_open_focus">집중 타이머 보기</string>
     <string name="lock_focusing">지금은 집중할 시간이에요. 세션이 끝나면 열어 드릴게요</string>
     <!-- 임시 허용은 하루 한도가 있어서 남은 횟수를 함께 보여 줍니다 -->
-    <string name="lock_temporary_allow">%1$d분만 임시로 허용하기 (오늘 %2$d번 남음)</string>
     <string name="lock_temporary_allow_exhausted">오늘 쓸 수 있는 임시 허용을 다 썼어요</string>
-    <!--
-      기본 한도를 다 쓴 뒤에만 보이는 줄입니다. 무엇을 하면 무엇을 받는지 먼저 적고,
-      남은 횟수를 괄호로 붙입니다 — "광고 보기" 만 적으면 뭘 얻는지 알 수 없습니다.
-    -->
-    <string name="lock_temporary_allow_ad">광고 보고 %1$d분 더 받기 (오늘 %2$d번 가능)</string>
 
     <!-- 광고 관련 설정·고지 -->
     <string name="settings_section_ads">광고</string>
@@ -343,7 +265,6 @@
     <string name="app_picker_focus_start_desc">집중 타이머 조건이 켜져 있어요. 한 번 시작하면 끝날 때까지 멈출 수 없어요</string>
     <string name="app_picker_focus_locked">집중 중이라 뺄 수 없어요</string>
     <string name="settings_pomodoro_rule">잠근 앱이 있을 때 집중 타이머를 켜면 %1$d분 집중이 바로 시작되고, 끝날 때까지 멈출 수 없어요.</string>
-    <string name="signup_title">스텝락 계정 만들기</string>
     <string name="signup_note">설정과 기록을 다른 기기에서도 이어서 쓸 수 있어요</string>
     <string name="signup_password_placeholder">%1$d자 이상</string>
     <string name="signup_password_rule">비밀번호는 %1$d자 이상이에요</string>
@@ -357,86 +278,36 @@
     <string name="signup_social_divider">소셜 계정은 따로 가입 없이 바로 시작돼요</string>
     <string name="signup_login_prompt">이미 계정이 있나요?</string>
     <string name="signup_login_action">로그인</string>
-    <string name="signup_sent_stepi">메일 하나만 확인하면 끝이에요!</string>
     <string name="signup_sent_title">메일함을\n확인해 주세요</string>
-    <string name="signup_sent_desc">%1$s 주소로 인증 메일을 보냈어요.\n메일의 링크를 누르면 스텝락으로 돌아와 바로 로그인돼요.</string>
     <string name="signup_sent_back">로그인 화면으로 돌아가기</string>
     <string name="settings_account_delete_focusing">집중이 끝나면 계정을 지울 수 있어요</string>
-    <string name="home_header_with_name">%1$s · %2$s님</string>
     <string name="home_status_locked_one">%1$s 잠김</string>
     <string name="home_status_locked_many">%1$s 외 %2$d개 잠김</string>
     <string name="home_big_almost">거의 다 왔어요</string>
-    <string name="home_line_rest">남은 조건만 채우면 잠금이 풀려요</string>
-    <string name="home_line_steps">더 걸으면 잠금이 풀려요</string>
     <string name="home_sub_steps_minutes">동네 한 바퀴, 약 %1$d분이면 충분해요</string>
     <string name="home_sub_steps_long">오늘 안에 나눠서 걸어도 괜찮아요</string>
     <string name="home_big_sleep">오늘 밤</string>
-    <string name="home_line_sleep">충분히 자면 잠금이 풀려요</string>
-    <string name="home_line_pomodoro">더 집중하면 잠금이 풀려요</string>
     <string name="home_sub_pomodoro">잠근 앱을 열면 %1$d분 집중이 저절로 시작돼요</string>
-    <string name="home_big_unlocked">열렸어요</string>
-    <string name="home_line_unlocked">오늘 목표를 채웠어요. 자유롭게 써도 돼요</string>
-    <string name="home_line_allowed">이때까지 잠시 열어 뒀어요</string>
-    <string name="home_big_focusing">집중 중</string>
-    <string name="home_line_focusing">끝날 때까지 잠근 앱은 쉬어요</string>
-    <string name="home_track_walked">%1$s걸음</string>
-    <string name="home_strip_done">%1$s 채웠어요</string>
-    <string name="home_strip_steps">%1$s걸음</string>
-    <string name="home_strip_sleep">수면 %1$s</string>
-    <string name="home_strip_pomodoro">집중 %1$d회</string>
-    <string name="home_section_glance">오늘 한눈에</string>
-    <string name="home_glance_blocked">오늘 막은 횟수</string>
-    <string name="home_glance_allow_left">남은 %1$d분 허용</string>
-    <string name="home_glance_focus_value">%1$d / %2$d회</string>
-    <string name="home_glance_focus">집중 세션</string>
-    <string name="home_glance_week_value">%1$d / %2$d일</string>
-    <string name="home_glance_week">최근 7일 달성</string>
-    <string name="home_section_week_steps">최근 7일 걸음</string>
-    <string name="home_week_achieved">%1$d일 달성</string>
-    <string name="home_week_bars_desc">최근 %2$d일 중 %1$d일 걸음 목표를 채웠어요. 누르면 통계로 가요</string>
-    <string name="home_week_goal_line">목표 %1$s</string>
     <string name="duration_minutes">%1$d분</string>
-    <string name="home_glance_usage">잠근 앱 사용 시간</string>
-    <string name="home_glance_locked">잠겨 있던 시간</string>
-    <string name="home_app_blocked_times">%1$d번 막음</string>
-    <string name="home_app_blocked_zero">안 열어 봄</string>
     <string name="home_usage_note">사용 시간은 안드로이드 사용 기록 기준이에요. 유튜브는 쇼츠와 일반 영상을 합친 시간이에요.</string>
     <string name="lock_used_today">오늘 이 앱을 %1$s 썼어요</string>
-    <string name="stats_section_usage">잠근 앱</string>
-    <string name="stats_usage_today">오늘 잠근 앱을 %1$s 썼어요</string>
-    <string name="stats_figure_usage_avg">하루 평균 사용</string>
-    <string name="stats_figure_usage_max">가장 많이 쓴 날</string>
-    <string name="stats_figure_locked_avg">하루 평균 잠김</string>
     <string name="stats_usage_note">안드로이드 사용 기록 기준이에요. 이 기록을 시작하기 전 날은 0으로 보여요.</string>
     <string name="permission_overlay_steps">① 설정이 열리면 \'다른 앱 위에 표시 허용\' 스위치를 켜요\n② 켜면 스텝락으로 저절로 돌아와요</string>
     <string name="permission_usage_steps">① 설정이 열리면 \'사용 정보 접근 허용\'을 켜요 (앱 목록이 먼저 보이면 \'스텝락\'을 눌러요)\n② 켜면 스텝락으로 저절로 돌아와요</string>
-    <string name="home_unit_steps">걸음</string>
-    <string name="home_progress_label">지금까지</string>
-    <string name="home_unit_times">번</string>
-    <string name="home_section_today_title">오늘</string>
-    <string name="home_tile_usage">잠근 앱 사용</string>
-    <string name="home_section_week_title">이번 주</string>
-    <string name="home_section_usage_title">잠근 앱을 쓴 시간</string>
     <string name="home_app_blocked_none_today">오늘 안 열어 봄</string>
     <string name="stats_calendar_title">최근 %1$d일</string>
-    <string name="stats_legend_done">채움</string>
-    <string name="stats_legend_not">못 채움</string>
     <string name="stats_average_title">하루 평균</string>
     <string name="stats_row_usage">잠근 앱 사용</string>
     <string name="stats_row_locked">잠겨 있던 시간</string>
-    <string name="stats_streak_days">일 연속 채웠어요</string>
-    <string name="stats_streak_zero_short">일째, 오늘 채우면 시작돼요</string>
     <string name="stats_day_done">채움</string>
     <string name="stats_day_empty">기록 없음</string>
     <string name="stats_day_not">못 채움</string>
     <string name="stats_day_today">%1$s, 오늘</string>
-    <string name="rule_title">잠금 규칙</string>
     <string name="rule_hint">밑줄 친 곳을 누르면 바꿀 수 있어요.</string>
     <string name="rule_mode_any">하나만 채워도</string>
     <string name="rule_mode_all">모두 채워야</string>
     <string name="rule_prefix">"하루에 "</string>
     <string name="rule_steps_token">%1$s걸음</string>
-    <string name="rule_sleep_token">%1$s</string>
     <string name="rule_pomodoro_token">집중 %1$d번</string>
     <string name="rule_apps_token">앱 %1$d개</string>
     <string name="rule_ending">를 열어 줄게요.</string>
@@ -447,7 +318,6 @@
     <string name="rule_sheet_pomodoro">집중 세션 목표</string>
     <string name="rule_sheet_on">이 조건 쓰기</string>
     <string name="rule_sheet_note">높이면 바로, 낮추거나 끄면 대기 기간 뒤에 적용돼요.</string>
-    <string name="rule_sheet_done">%1$s로 정하기</string>
     <string name="rule_sheet_close">닫기</string>
     <string name="rule_steps_or">" 걷거나"</string>
     <string name="rule_steps_and">" 걷고"</string>
@@ -459,16 +329,9 @@
     <string name="rule_pomodoro_and">"을 하고"</string>
     <string name="rule_pomodoro_last">"을 하면"</string>
     <!-- 잠금 화면 · 집중 타이머 구조 개편 -->
-    <string name="lock_sub">잠겨 있어요</string>
-    <string name="lock_sub_used">잠겨 있어요 · 오늘 %1$s 썼어요</string>
-    <string name="lock_line_steps">더 걸으면 열려요</string>
-    <string name="lock_line_sleep">충분히 자면 열려요</string>
-    <string name="lock_line_pomodoro">더 집중하면 열려요</string>
     <string name="pomodoro_grid_desc">남은 시간 %1$s. 25칸 중 지난 분만큼 칠해져 있어요</string>
-    <string name="pomodoro_grid_caption">한 칸이 1분이에요</string>
     <string name="pomodoro_left">남았어요</string>
     <string name="pomodoro_waiting">다음 집중 대기 중</string>
-    <string name="pomodoro_today_title">오늘의 집중</string>
     <string name="pomodoro_plate_done">%1$d번째 집중 끝남</string>
     <string name="pomodoro_plate_now">%1$d번째 집중 중</string>
     <string name="pomodoro_plate_todo">%1$d번째 집중 남음</string>
