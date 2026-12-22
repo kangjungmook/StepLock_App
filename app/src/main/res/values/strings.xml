@@ -181,7 +181,7 @@
     -->
     <string name="settings_section_relax">마음이 바뀔 때</string>
     <string name="settings_relax_title">조건을 느슨하게 바꾸면</string>
-    <string name="settings_relax_desc">목표를 낮추거나 조건을 끄면 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
+    <string name="settings_relax_desc">목표를 낮추는 것처럼 앱이 더 쉽게 열리는 변경은 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
     <string name="settings_relax_immediate">바로</string>
     <string name="settings_relax_next_day">내일부터</string>
     <string name="settings_relax_three_days">3일 뒤</string>
@@ -293,7 +293,7 @@
     <string name="rule_sheet_sleep">최소 수면 시간</string>
     <string name="rule_sheet_pomodoro">집중 세션 목표</string>
     <string name="rule_sheet_on">이 조건 쓰기</string>
-    <string name="rule_sheet_note">높이면 바로, 낮추거나 끄면 대기 기간 뒤에 적용돼요.</string>
+    <string name="rule_sheet_note">앱이 더 쉽게 열리는 변경은 대기 기간 뒤에 적용돼요.</string>
     <string name="rule_sheet_close">잠금 규칙으로 돌아가기</string>
     <string name="rule_steps_or">" 걷거나"</string>
     <string name="rule_steps_and">" 걷고"</string>
