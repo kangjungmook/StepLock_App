@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +31,6 @@ import com.steplock.app.R
 import com.steplock.app.ui.PolicyLinks
 import com.steplock.app.ui.components.GhostButton
 import com.steplock.app.ui.components.PrimaryButton
-import com.steplock.app.ui.components.SlPanel
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -50,7 +48,7 @@ fun HealthPrivacyScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlColor.Background)
+            .background(SlColor.Surface)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -67,16 +65,13 @@ fun HealthPrivacyScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 text = stringResource(R.string.health_privacy_title),
                 style = SlText.HeroHeadline,
                 color = SlColor.TextPrimary,
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .semantics { heading() },
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(R.string.health_privacy_intro),
                 style = SlText.Body,
                 color = SlColor.TextSecondary,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
+                )
             Spacer(Modifier.height(4.dp))
             PrivacyGroup(
                 R.string.health_privacy_read_title,
@@ -121,10 +116,7 @@ fun HealthPrivacyScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun PrivacyGroup(@StringRes title: Int, @StringRes vararg lines: Int) {
-    SlPanel(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(SlDimen.PanelPadding),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Text(
             text = stringResource(title),
             style = SlText.SectionTitle,
@@ -140,7 +132,7 @@ private fun PrivacyGroup(@StringRes title: Int, @StringRes vararg lines: Int) {
                         modifier = Modifier
                             .padding(top = 8.dp)
                             .size(6.dp)
-                            .background(SlColor.TextTertiary, CircleShape),
+                            .background(SlColor.Accent, CircleShape),
                     )
                     Spacer(Modifier.size(12.dp))
                     Text(

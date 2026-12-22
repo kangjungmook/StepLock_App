@@ -30,8 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -44,7 +46,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -64,19 +65,15 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * 흰 묶음 — 회색 바탕 위에 놓이는 모서리 24 의 흰 면. 묶음끼리는 바탕 회색 12dp 로
- * 띄우고, 묶음 안에서는 줄을 선이 아니라 여백으로 나눕니다. 묶음 안에 묶음을 넣지 않습니다.
+ * 색을 칠한 안내 칸 — "내일부터 적용돼요"처럼 본문과 구분해야 하는 한 덩어리에만 씁니다.
+ * 보통 내용은 칸에 넣지 않고 화면 면 위에 바로 놓습니다.
  */
 @Composable
 fun SlPanel(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(SlDimen.RadiusPanel),
-    containerColor: Color = SlColor.Surface,
-    borderColor: Color = Color.Transparent,
-    contentPadding: PaddingValues = PaddingValues(
-        horizontal = SlDimen.PanelPadding,
-        vertical = 8.dp,
-    ),
+    shape: Shape = RoundedCornerShape(SlDimen.RadiusCard),
+    containerColor: Color = SlColor.SurfaceAlt,
+    contentPadding: PaddingValues = PaddingValues(20.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -84,84 +81,12 @@ fun SlPanel(
             .fillMaxWidth()
             .clip(shape)
             .background(containerColor)
-            .then(if (borderColor.alpha > 0f) Modifier.border(1.dp, borderColor, shape) else Modifier)
             .padding(contentPadding),
         content = content,
     )
 }
 
-/**
- * 제목이 있는 흰 묶음("오늘 채울 조건"). 제목은 묶음 안 맨 위에 두고, 줄들은 [content] 로
- * 받습니다. 줄은 자기 좌우 여백(24)을 스스로 갖습니다 — 눌림 리플이 묶음 끝까지 닿게.
- */
-@Composable
-fun SlSection(
-    title: String?,
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    SlPanel(modifier = modifier, contentPadding = PaddingValues(vertical = 8.dp)) {
-        if (title != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = SlDimen.PanelPadding, end = 12.dp, top = 12.dp, bottom = 4.dp)
-                    .defaultMinSize(minHeight = 32.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    style = SlText.SectionTitle,
-                    color = SlColor.TextPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                trailing?.invoke()
-            }
-        }
-        content()
-    }
-}
-
-/**
- * 이모지 아이콘 칸 — 둥근 회색 칸 안의 이모지 하나. 그림 대신 쓰는 작은 표지입니다.
- * 이모지 모양은 기기(제조사) 글꼴을 따릅니다.
- */
-@Composable
-fun EmojiTile(
-    emoji: String,
-    modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    background: Color = SlColor.SurfaceAlt,
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(SlDimen.RadiusBadge))
-            .background(background),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = emoji, style = TextStyle(fontSize = (size.value * 0.5f).sp))
-    }
-}
-
-/** 옅은 주황 버튼 — 주요 버튼 다음 순위(“세션 끝나면 알려 주기”). */
-@Composable
-fun SoftButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) = PrimaryButton(
-    text = text,
-    onClick = onClick,
-    modifier = modifier,
-    containerColor = SlColor.BrandTintAlt,
-    contentColor = SlColor.BrandInk,
-    enabled = enabled,
-)
-
-/** 회색 버튼 — 물러서는 선택(“5분만 쓰기”, “닫기”). */
+/** 면 없는 버튼 — 물러서는 선택(“5분만 쓰기”, “닫기”). */
 @Composable
 fun GhostButton(
     text: String,
@@ -172,7 +97,8 @@ fun GhostButton(
     text = text,
     onClick = onClick,
     modifier = modifier,
-    containerColor = SlColor.SurfaceAlt,
+    height = 48.dp,
+    containerColor = Color.Transparent,
     contentColor = SlColor.TextSecondary,
     enabled = enabled,
 )
@@ -184,10 +110,16 @@ fun GhostButton(
 fun SlProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    height: Dp = 12.dp,
-    color: Color = SlColor.Brand,
+    height: Dp = 8.dp,
+    /** 화면의 주인공 막대만 살구 → 주황으로 이어 칠합니다. */
+    gradient: Boolean = false,
     track: Color = SlColor.TrackOff,
 ) {
+    val fill = if (gradient) {
+        Brush.horizontalGradient(listOf(SlColor.GradStart, SlColor.GradEnd))
+    } else {
+        SolidColor(SlColor.Accent)
+    }
     val p by androidx.compose.animation.core.animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = tween(durationMillis = 600),
@@ -206,7 +138,7 @@ fun SlProgressBar(
                     .fillMaxWidth(p)
                     .height(height)
                     .clip(CircleShape)
-                    .background(color),
+                    .background(fill),
             )
         }
     }
@@ -262,8 +194,8 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     height: Dp = SlDimen.CtaHeight,
     shape: Shape = RoundedCornerShape(SlDimen.RadiusCta),
-    containerColor: Color = SlColor.Brand,
-    contentColor: Color = SlColor.OnBrand,
+    containerColor: Color = SlColor.Action,
+    contentColor: Color = SlColor.OnAction,
     enabled: Boolean = true,
 ) {
     Button(
@@ -327,32 +259,6 @@ fun TextLink(
     }
 }
 
-@Composable
-fun IconTile(
-    icon: ImageVector,
-    tint: Color,
-    background: Color,
-    size: Dp,
-    shape: Shape,
-    iconSize: Dp,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(background),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(iconSize),
-        )
-    }
-}
-
 /** 아이콘만 있는 버튼 — 터치 영역 44dp, 원형 리플. */
 @Composable
 fun IconTapTarget(
@@ -395,7 +301,7 @@ fun AppBadge(initial: String, color: Color, size: Dp, modifier: Modifier = Modif
         Text(
             text = initial,
             style = if (large) SlText.BadgeInitial else SlText.BadgeInitialSmall,
-            color = SlColor.OnAmber,
+            color = SlColor.TextPrimary,
         )
     }
 }
@@ -443,11 +349,14 @@ fun SlSwitch(
                         spotColor = SlColor.Shadow,
                     )
                     .clip(CircleShape)
-                    .background(SlColor.Surface),
+                    .background(SwitchKnob),
             )
         }
     }
 }
+
+/** 스위치 손잡이 — 라이트 · 다크 모두 밝은 크림색. oklch(98% 0.005 55) */
+private val SwitchKnob = Color(0xFFFBF8F5)
 
 /** 체크 상태만 그리는 체크박스 — 클릭은 감싸는 행이 받습니다. */
 @Composable
@@ -485,7 +394,7 @@ fun CheckboxMark(
 fun Wordmark(text: String, modifier: Modifier = Modifier, style: TextStyle = SlText.Wordmark) {
     Text(
         text = buildAnnotatedString {
-            withStyle(SpanStyle(color = SlColor.Brand)) { append(text.take(1)) }
+            withStyle(SpanStyle(color = SlColor.BrandInk)) { append(text.take(1)) }
             append(text.drop(1))
         },
         style = style,

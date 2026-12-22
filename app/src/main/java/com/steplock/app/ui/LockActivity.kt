@@ -21,11 +21,11 @@ import com.steplock.app.MainActivity
 import com.steplock.app.ads.Ads
 import com.steplock.app.ads.rememberRewardedAd
 import com.steplock.app.data.InstalledAppsRepository
+import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.ShortFormTarget
+import com.steplock.app.data.ThemeMode
 import com.steplock.app.service.PomodoroService
 import com.steplock.app.ui.screens.LockOverlayScreen
-import com.steplock.app.data.SettingsRepository
-import com.steplock.app.data.ThemeMode
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.StepLockTheme
 import com.steplock.app.ui.theme.isDark

@@ -59,7 +59,12 @@ fun formatCountdown(remainingMs: Long): String {
  * "-st"(Pinterest → 핀터레스트)처럼 모음이 붙어 읽히는 끝은 "는"으로 둡니다.
  * 완벽할 수는 없고, 틀리더라도 "는" 쪽으로 틀리게 해 둡니다.
  */
-fun withTopicParticle(word: String): String {
+fun withTopicParticle(word: String): String = withParticle(word, afterConsonant = "은", afterVowel = "는")
+
+/** 받침 유무에 따라 이/가를 붙입니다. "유튜브가", "틱톡이". 규칙은 [withTopicParticle] 과 같습니다. */
+fun withSubjectParticle(word: String): String = withParticle(word, afterConsonant = "이", afterVowel = "가")
+
+private fun withParticle(word: String, afterConsonant: String, afterVowel: String): String {
     val trimmed = word.trimEnd()
     val last = trimmed.lastOrNull() ?: return word
     val hasFinalConsonant = when {
@@ -74,7 +79,7 @@ fun withTopicParticle(word: String): String {
         }
         else -> false
     }
-    return trimmed + if (hasFinalConsonant) "은" else "는"
+    return trimmed + if (hasFinalConsonant) afterConsonant else afterVowel
 }
 
 /** 한국어로 읽을 때 받침이 되는 영문 끝소리. */

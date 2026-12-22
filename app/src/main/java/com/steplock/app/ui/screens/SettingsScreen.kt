@@ -2,23 +2,19 @@ package com.steplock.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -32,19 +28,19 @@ import com.steplock.app.ads.findActivity
 import com.steplock.app.data.LockSettings
 import com.steplock.app.data.Pomodoro
 import com.steplock.app.data.RelaxDelay
-import com.steplock.app.data.ThemeMode
 import com.steplock.app.data.SampleData
+import com.steplock.app.data.ThemeMode
 import com.steplock.app.ui.components.BottomNavBar
 import com.steplock.app.ui.components.NavTab
 import com.steplock.app.ui.components.RuleEditor
 import com.steplock.app.ui.components.SectionLabel
+import com.steplock.app.ui.components.SlBand
 import com.steplock.app.ui.components.SlChevron
 import com.steplock.app.ui.components.SlConfirmDialog
 import com.steplock.app.ui.components.SlDetailRow
 import com.steplock.app.ui.components.SlDivider
 import com.steplock.app.ui.components.SlPanel
 import com.steplock.app.ui.components.SlSegmented
-import com.steplock.app.ui.components.SlSwitch
 import com.steplock.app.ui.components.TextLink
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
@@ -94,44 +90,23 @@ fun SettingsScreen(
     /** 집중 세션이 도는 중. 계정 삭제를 잠시 막습니다. */
     focusing: Boolean = false,
 ) {
-    // 탭은 내용 위에 떠 있습니다 — 내용이 그 뒤로 흘러가도록 겹쳐 둡니다.
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SlColor.Background),
-    ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        // 탭 화면이라 뒤로 가기 화살표를 두지 않습니다 — 홈·통계와 같은 자리에
-        // 제목만 둡니다. 화살표가 있으면 "하위 화면"으로 읽혀 탭이 사라진 것처럼 보입니다.
-        Text(
-            text = stringResource(R.string.settings_title),
-            // 통계 탭 제목과 같은 크기·위치 — 탭을 바꿔도 제목이 튀지 않습니다.
-            style = SlText.Greeting,
-            color = SlColor.TextPrimary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(
-                    start = SlDimen.ScreenPadding,
-                    end = SlDimen.ScreenPadding,
-                    top = 12.dp,
-                    bottom = 12.dp,
-                ),
-        )
-
+    Column(modifier = modifier.fillMaxSize().background(SlColor.Surface)) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = SlDimen.ScreenPadding,
-                    end = SlDimen.ScreenPadding,
-                    top = 4.dp,
-                    bottom = SlDimen.FloatingNavReserve,
-                )
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState()),
         ) {
+            // 탭 화면이라 뒤로 가기 화살표를 두지 않습니다 — 기록 탭과 같은 자리에 제목만.
+            Text(
+                text = stringResource(R.string.settings_title),
+                style = SlText.Greeting,
+                color = SlColor.TextPrimary,
+                modifier = Modifier
+                    .padding(horizontal = SlDimen.ScreenPadding)
+                    .padding(top = 16.dp, bottom = 16.dp),
+            )
+
             // 맨 위에 둡니다. 목표를 낮췄는데 홈에서 아무 변화가 없으면 고장으로
             // 보이므로, 설정 화면을 열자마자 언제 적용되는지 알려 줘야 합니다.
             if (settingsApplyOn != null) {
@@ -139,40 +114,32 @@ fun SettingsScreen(
             }
 
             // 규칙은 한 문장으로 — 밑줄 친 값을 누르면 시트에서 그 값만 고칩니다.
-            RuleEditor(
-                settings = settings,
-                blockedCount = blockedCount,
-                onPickApps = onPickApps,
-                onStepsEnabledChange = onStepsEnabledChange,
-                onSleepEnabledChange = onSleepEnabledChange,
-                onPomodoroEnabledChange = onPomodoroEnabledChange,
-                onRequireAllChange = onRequireAllChange,
-                onStepGoalChange = onStepGoalChange,
-                onSleepGoalChange = onSleepGoalChange,
-                onPomodoroGoalChange = onPomodoroGoalChange,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Column {
+            Column(Modifier.padding(horizontal = SlDimen.ScreenPadding).padding(bottom = 32.dp)) {
+                RuleEditor(
+                    settings = settings,
+                    blockedCount = blockedCount,
+                    onPickApps = onPickApps,
+                    onStepsEnabledChange = onStepsEnabledChange,
+                    onSleepEnabledChange = onSleepEnabledChange,
+                    onPomodoroEnabledChange = onPomodoroEnabledChange,
+                    onRequireAllChange = onRequireAllChange,
+                    onStepGoalChange = onStepGoalChange,
+                    onSleepGoalChange = onSleepGoalChange,
+                    onPomodoroGoalChange = onPomodoroGoalChange,
+                )
                 // 잠근 앱이 있는 채로 집중 조건을 켜면 멈출 수 없는 세션이 곧바로
                 // 시작됩니다. 스위치를 누르기 전에 알아야 하는 일이라 바로 아래에 둡니다.
                 Text(
                     text = stringResource(R.string.settings_pomodoro_rule, Pomodoro.SESSION_MINUTES),
                     style = SlText.Caption,
                     color = SlColor.TextTertiary,
-                    modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                    modifier = Modifier.padding(top = 16.dp),
                 )
             }
 
-            RelaxDelaySection(
-                selected = settings.relaxDelay,
-                onSelect = onRelaxDelayChange,
-            )
+            RelaxDelaySection(selected = settings.relaxDelay, onSelect = onRelaxDelayChange)
 
-            Column {
-                SectionLabel(
-                    text = stringResource(R.string.settings_section_account),
-                    modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
-                )
+            Section(title = stringResource(R.string.settings_section_account)) {
                 AccountRow(
                     accountEmail = accountEmail,
                     accountName = accountName,
@@ -187,7 +154,7 @@ fun SettingsScreen(
                         text = stringResource(R.string.settings_account_delete_focusing),
                         style = SlText.Caption,
                         color = SlColor.TextTertiary,
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 } else if (accountEmail != null) {
                     TextLink(
@@ -196,28 +163,23 @@ fun SettingsScreen(
                         style = SlText.LinkSm,
                         color = SlColor.TextSecondary,
                         underline = false,
-                        modifier = Modifier.padding(start = 8.dp),
+                        // 글자가 다른 줄과 같은 선에서 시작하도록 누르는 영역의 안쪽 여백만큼 당깁니다.
+                        modifier = Modifier.offset(x = (-4).dp),
                     )
                 }
             }
 
             ThemeModeSection(selected = themeMode, onSelect = onThemeModeChange)
 
-            Column {
-                SectionLabel(
-                    text = stringResource(R.string.settings_section_help),
-                    modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+            Section(title = stringResource(R.string.settings_section_help)) {
+                SlDetailRow(
+                    title = stringResource(R.string.settings_tutorial_replay),
+                    description = stringResource(R.string.settings_tutorial_replay_desc),
+                    modifier = Modifier
+                        .clickable(role = Role.Button, onClick = onReplayTutorial)
+                        .padding(vertical = 8.dp),
+                    trailing = { SlChevron() },
                 )
-                SlPanel {
-                    SlDetailRow(
-                        title = stringResource(R.string.settings_tutorial_replay),
-                        description = stringResource(R.string.settings_tutorial_replay_desc),
-                        modifier = Modifier
-                            .clickable(role = Role.Button, onClick = onReplayTutorial)
-                            .padding(vertical = 16.dp),
-                        trailing = { SlChevron() },
-                    )
-                }
             }
 
             AdsSection()
@@ -225,20 +187,16 @@ fun SettingsScreen(
             // "저장" 버튼을 두지 않습니다. 바꾸는 순간 저장되는데 버튼이 있으면,
             // 누르지 않고 나가면 취소된다고 읽혀서 괜히 한 번 더 누르게 되고,
             // 반대로 "저장했으니 바로 적용"이라고 오해하게 만듭니다(완화는 대기).
+            SlBand()
             Text(
                 text = stringResource(R.string.settings_autosave_note),
                 style = SlText.Caption,
                 color = SlColor.TextTertiary,
+                modifier = Modifier.padding(24.dp),
             )
         }
 
-    }
-
-        BottomNavBar(
-            selected = NavTab.Settings,
-            onSelect = onTabSelected,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        BottomNavBar(selected = NavTab.Settings, onSelect = onTabSelected)
     }
 
     if (deleteAccountConfirming) {
@@ -259,12 +217,22 @@ fun SettingsScreen(
     }
 }
 
-/**
- * 예약된 완화 안내.
- *
- * 앰버 팔레트를 씁니다 — 오류(빨강)가 아니고, 다 됐다는 신호(초록)도 아니라
- * "기다리는 중"이라는 세 번째 상태입니다. 잠금 화면의 남은 조건 안내와 같은 색입니다.
- */
+/** 굵은 띠로 시작하는 한 구역. 칸에 넣지 않고 띠와 여백으로만 나눕니다. */
+@Composable
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    SlBand()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SlDimen.ScreenPadding, vertical = 24.dp),
+    ) {
+        SectionLabel(text = title)
+        Spacer(Modifier.height(16.dp))
+        content()
+    }
+}
+
+/** 예약된 완화 안내 — 오류도 완료도 아닌 "기다리는 중"이라 옅은 칸에 담담하게 적습니다. */
 @Composable
 private fun PendingRelaxNotice(applyOn: LocalDate) {
     val today = LocalDate.now()
@@ -275,19 +243,18 @@ private fun PendingRelaxNotice(applyOn: LocalDate) {
     }
 
     SlPanel(
-        containerColor = SlColor.AmberSurface,
-        borderColor = SlColor.AmberBorder,
-        contentPadding = PaddingValues(SlDimen.PanelPadding),
+        modifier = Modifier.padding(horizontal = SlDimen.ScreenPadding).padding(bottom = 24.dp),
+        containerColor = SlColor.SurfaceAlt,
     ) {
         Text(
             text = stringResource(R.string.settings_pending_title, whenText),
             style = SlText.RowTitle,
-            color = SlColor.AmberText,
+            color = SlColor.TextPrimary,
         )
         Text(
             text = stringResource(R.string.settings_pending_desc),
             style = SlText.RowValue,
-            color = SlColor.AmberSubText,
+            color = SlColor.TextSecondary,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -309,40 +276,34 @@ private fun RelaxDelaySection(selected: RelaxDelay, onSelect: (RelaxDelay) -> Un
         RelaxDelay.SevenDays to stringResource(R.string.settings_relax_seven_days),
     )
 
-    Column {
-        SectionLabel(
-            text = stringResource(R.string.settings_section_relax),
-            modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+    Section(title = stringResource(R.string.settings_section_relax)) {
+        Text(
+            text = stringResource(R.string.settings_relax_title),
+            style = SlText.RowTitle,
+            color = SlColor.TextPrimary,
         )
-        SlPanel(contentPadding = PaddingValues(SlDimen.PanelPadding)) {
+        Text(
+            text = stringResource(R.string.settings_relax_desc),
+            style = SlText.RowValue,
+            color = SlColor.TextSecondary,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+        SlSegmented(
+            options = options.map { it.second },
+            selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0),
+            onSelect = { onSelect(options[it].first) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // 지금이 "바로"면 아직 스스로를 묶지 않은 상태라, 자기 참조 규칙을
+        // 미리 꺼낼 필요가 없습니다.
+        if (selected != RelaxDelay.Immediate) {
+            Spacer(Modifier.height(12.dp))
             Text(
-                text = stringResource(R.string.settings_relax_title),
-                style = SlText.RowTitle,
-                color = SlColor.TextPrimary,
+                text = stringResource(R.string.settings_relax_self_note),
+                style = SlText.Caption,
+                color = SlColor.TextTertiary,
             )
-            Text(
-                text = stringResource(R.string.settings_relax_desc),
-                style = SlText.RowValue,
-                color = SlColor.TextSecondary,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Spacer(Modifier.height(16.dp))
-            SlSegmented(
-                options = options.map { it.second },
-                selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0),
-                onSelect = { onSelect(options[it].first) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            // 지금이 "바로"면 아직 스스로를 묶지 않은 상태라, 자기 참조 규칙을
-            // 미리 꺼낼 필요가 없습니다.
-            if (selected != RelaxDelay.Immediate) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.settings_relax_self_note),
-                    style = SlText.Caption,
-                    color = SlColor.TextTertiary,
-                )
-            }
         }
     }
 }
@@ -360,31 +321,25 @@ private fun ThemeModeSection(selected: ThemeMode, onSelect: (ThemeMode) -> Unit)
         ThemeMode.Light to stringResource(R.string.settings_theme_light),
         ThemeMode.Dark to stringResource(R.string.settings_theme_dark),
     )
-    Column {
-        SectionLabel(
-            text = stringResource(R.string.settings_section_display),
-            modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+    Section(title = stringResource(R.string.settings_section_display)) {
+        Text(
+            text = stringResource(R.string.settings_theme_title),
+            style = SlText.RowTitle,
+            color = SlColor.TextPrimary,
         )
-        SlPanel(contentPadding = PaddingValues(SlDimen.PanelPadding)) {
-            Text(
-                text = stringResource(R.string.settings_theme_title),
-                style = SlText.RowTitle,
-                color = SlColor.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.settings_theme_desc),
-                style = SlText.RowValue,
-                color = SlColor.TextSecondary,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Spacer(Modifier.height(16.dp))
-            SlSegmented(
-                options = options.map { it.second },
-                selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0),
-                onSelect = { onSelect(options[it].first) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        Text(
+            text = stringResource(R.string.settings_theme_desc),
+            style = SlText.RowValue,
+            color = SlColor.TextSecondary,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+        SlSegmented(
+            options = options.map { it.second },
+            selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0),
+            onSelect = { onSelect(options[it].first) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -402,34 +357,28 @@ private fun AdsSection() {
     val showTestNotice = BuildConfig.ADMOB_TEST_IDS
     if (!showConsentRow && !showTestNotice) return
 
-    Column {
-        SectionLabel(
-            text = stringResource(R.string.settings_section_ads),
-            modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
-        )
-        SlPanel {
-            if (showConsentRow) {
-                SlDetailRow(
-                    title = stringResource(R.string.settings_ads_consent),
-                    description = stringResource(R.string.settings_ads_consent_desc),
-                    modifier = Modifier
-                        .clickable(role = Role.Button) {
-                            // Activity 가 없으면(이론상) 아무것도 하지 않습니다 —
-                            // 동의 폼은 Activity 위에만 뜹니다.
-                            context.findActivity()?.let { Ads.showPrivacyOptions(it) }
-                        }
-                        .padding(vertical = 16.dp),
-                    trailing = { SlChevron() },
-                )
-            }
-            if (showConsentRow && showTestNotice) SlDivider()
-            if (showTestNotice) {
-                SlDetailRow(
-                    title = stringResource(R.string.settings_ads_test_title),
-                    description = stringResource(R.string.settings_ads_test_desc),
-                    modifier = Modifier.padding(vertical = 16.dp),
-                )
-            }
+    Section(title = stringResource(R.string.settings_section_ads)) {
+        if (showConsentRow) {
+            SlDetailRow(
+                title = stringResource(R.string.settings_ads_consent),
+                description = stringResource(R.string.settings_ads_consent_desc),
+                modifier = Modifier
+                    .clickable(role = Role.Button) {
+                        // Activity 가 없으면(이론상) 아무것도 하지 않습니다 —
+                        // 동의 폼은 Activity 위에만 뜹니다.
+                        context.findActivity()?.let { Ads.showPrivacyOptions(it) }
+                    }
+                    .padding(vertical = 8.dp),
+                trailing = { SlChevron() },
+            )
+        }
+        if (showConsentRow && showTestNotice) SlDivider()
+        if (showTestNotice) {
+            SlDetailRow(
+                title = stringResource(R.string.settings_ads_test_title),
+                description = stringResource(R.string.settings_ads_test_desc),
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
         }
     }
 }
@@ -441,42 +390,31 @@ private fun AccountRow(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    // 다른 섹션과 같은 표면을 씁니다. 계정 줄만 회색 판이면 눌러야 할 것처럼
-    // 도드라지는데, 이 화면의 주인공은 잠금 조건입니다.
-    SlPanel(
-        contentPadding = PaddingValues(
-            start = SlDimen.PanelPadding,
-            top = 8.dp,
-            end = 8.dp,
-            bottom = 8.dp,
-        ),
+    SlDetailRow(
+        // 로그인했으면 이름을 제목으로, 이메일을 그 아래에 — 누구 계정인지와 어느
+        // 계정인지를 함께 보여 줍니다. 이름이 이메일 앞부분과 같으면 이메일만.
+        title = when {
+            accountEmail == null -> stringResource(R.string.settings_account_guest)
+            accountName != null && accountName != accountEmail.substringBefore('@') -> accountName
+            else -> accountEmail
+        },
+        description = when {
+            accountEmail == null -> stringResource(R.string.settings_account_guest_desc)
+            accountName != null && accountName != accountEmail.substringBefore('@') -> accountEmail
+            else -> stringResource(R.string.settings_account_synced)
+        },
     ) {
-        SlDetailRow(
-            // 로그인했으면 이름을 제목으로, 이메일을 그 아래에 — 누구 계정인지와 어느
-            // 계정인지를 함께 보여 줍니다. 이름이 이메일 앞부분과 같으면 이메일만.
-            title = when {
-                accountEmail == null -> stringResource(R.string.settings_account_guest)
-                accountName != null && accountName != accountEmail.substringBefore('@') -> accountName
-                else -> accountEmail
+        TextLink(
+            text = if (accountEmail != null) {
+                stringResource(R.string.settings_account_sign_out)
+            } else {
+                stringResource(R.string.settings_account_sign_in)
             },
-            description = when {
-                accountEmail == null -> stringResource(R.string.settings_account_guest_desc)
-                accountName != null && accountName != accountEmail.substringBefore('@') -> accountEmail
-                else -> stringResource(R.string.settings_account_synced)
-            },
-        ) {
-            TextLink(
-                text = if (accountEmail != null) {
-                    stringResource(R.string.settings_account_sign_out)
-                } else {
-                    stringResource(R.string.settings_account_sign_in)
-                },
-                onClick = if (accountEmail != null) onSignOut else onSignIn,
-                style = SlText.LinkSm,
-                color = SlColor.BrandInk,
-                underline = false,
-            )
-        }
+            onClick = if (accountEmail != null) onSignOut else onSignIn,
+            style = SlText.LinkSm,
+            color = SlColor.BrandInk,
+            underline = false,
+        )
     }
 }
 

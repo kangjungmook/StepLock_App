@@ -34,11 +34,10 @@ enum class NavTab(val icon: ImageVector, @StringRes val labelRes: Int) {
 }
 
 /**
- * 화면 아래에 붙은 흰 탭 막대 — 위쪽 가는 선 하나로 내용과 나뉩니다.
+ * 화면 아래에 붙은 탭 막대 — 위쪽 가는 선 하나로 내용과 나뉩니다.
  *
  * 아이콘 위, 이름 아래. 지금 탭은 진한 글자, 나머지는 옅은 회색입니다 — 색을 더하지 않고
  * 진하기만으로 구분해 주황은 화면 안의 "할 일"에만 남겨 둡니다.
- * 쓰는 화면은 이 막대를 내용 위에 겹쳐 두고 스크롤 끝에 [SlDimen.FloatingNavReserve] 만큼 여백을 둡니다.
  */
 @Composable
 fun BottomNavBar(
@@ -94,7 +93,7 @@ fun BottomNavBar(
 }
 
 /** 탭 막대 높이. 탭 하나는 56dp — 44dp 터치 기준을 넉넉히 넘깁니다. */
-private val NAV_HEIGHT = 64.dp
+private val NAV_HEIGHT = 72.dp
 
 @Preview(widthDp = 412)
 @Composable

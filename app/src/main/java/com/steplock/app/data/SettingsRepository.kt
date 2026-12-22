@@ -18,11 +18,22 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 private val Context.stepLockStore: DataStore<Preferences> by preferencesDataStore(name = "steplock")
 
+
+/**
+ * 걸음을 마지막으로 확인한 때와 늘어난 때. 화면과 감시 서비스가 같은 프로세스라 메모리로
+ * 나눕니다. 앱이 다시 켜지면 비어 있는데, 그게 맞습니다 — 꺼져 있던 동안은 모르는 시간입니다.
+ */
+private object StepWatch {
+    @Volatile var lastSeen: LocalDateTime? = null
+    @Volatile var lastChange: LocalDateTime? = null
+}
 
 /** 기기에 보관하는 일별 기록의 길이. 통계 화면이 고를 수 있는 최대 기간이기도 합니다. */
 const val HISTORY_DAYS = 30
@@ -114,6 +125,8 @@ class SettingsRepository(context: Context) {
         val healthStepsDate = stringPreferencesKey("health_steps_date")
         val healthSteps = intPreferencesKey("health_steps")
         val dailyHistory = stringSetPreferencesKey("daily_history")
+        /** 최근 7일의 시간대별 걸음. 기기에만 두고 서버로 보내지 않습니다. */
+        val hourlySteps = stringSetPreferencesKey("hourly_steps")
         val tempAllowUntil = longPreferencesKey("temp_allow_until")
         val tempAllowDate = stringPreferencesKey("temp_allow_date")
         val tempAllowCount = intPreferencesKey("temp_allow_count")
@@ -466,6 +479,7 @@ class SettingsRepository(context: Context) {
      * 통계가 주·월 단위를 넘어가면 Room으로 옮기는 게 맞습니다.
      */
     suspend fun recordDay(stat: DailyStat) {
+        val now = LocalDateTime.now()
         store.edit { prefs ->
             val existing = prefs[Keys.dailyHistory].orEmpty()
             val sameDay = existing.firstOrNull { it.startsWith("${stat.date}|") }
@@ -476,6 +490,7 @@ class SettingsRepository(context: Context) {
             fun recordedAt(index: Int) = recorded?.getOrNull(index)?.toIntOrNull() ?: 0
             // 사용 시간·잠긴 시간도 하루 안에서는 줄지 않습니다. 화면과 서비스가 조금씩
             // 다른 때에 읽어 쓰므로 큰 쪽을 남겨, 늦게 읽은 쪽이 앞선 값을 덮지 않게 합니다.
+            noteHourlySteps(prefs, stat, delta = stat.steps - recordedAt(1), now = now)
             val encoded = encodeDay(
                 stat.copy(
                     steps = maxOf(stat.steps, recordedAt(1)),
@@ -488,6 +503,20 @@ class SettingsRepository(context: Context) {
                 .sortedByDescending { it.substringBefore('|') }
                 .take(HISTORY_DAYS)
                 .toSet()
+        }
+    }
+
+    /** 지난번 기록보다 늘어난 걸음을 지금 시간대에 더합니다. 규칙은 [belongsToThisHour]. */
+    private fun noteHourlySteps(prefs: MutablePreferences, stat: DailyStat, delta: Int, now: LocalDateTime) {
+        // 자정 직전에 만든 값이 자정 뒤에 들어오면 어느 날 몇 시인지 알 수 없습니다.
+        if (stat.date != now.toLocalDate()) return
+        val seenAgo = StepWatch.lastSeen?.let { ChronoUnit.MINUTES.between(it, now) }
+        val changedAgo = StepWatch.lastChange?.let { ChronoUnit.MINUTES.between(it, now) }
+        StepWatch.lastSeen = now
+        if (delta <= 0) return
+        StepWatch.lastChange = now
+        if (belongsToThisHour(delta, seenAgo, changedAgo)) {
+            prefs[Keys.hourlySteps] = addToHour(prefs[Keys.hourlySteps].orEmpty(), stat.date, now.hour, delta)
         }
     }
 
@@ -687,6 +716,7 @@ class SettingsRepository(context: Context) {
             history = this[Keys.dailyHistory].orEmpty()
                 .mapNotNull { decodeDay(it, settings.deviceUuid, accountId) }
                 .sortedBy { it.date },
+            hourlySteps = this[Keys.hourlySteps].orEmpty().mapNotNull(::decodeHours).toMap(),
             temporaryAllow = run {
                 val sameDay = this[Keys.tempAllowDate] == today.toString()
                 TemporaryAllowState(

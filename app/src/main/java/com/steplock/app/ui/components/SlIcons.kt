@@ -55,8 +55,6 @@ object SlIcons {
 
     private const val CHECK = "m5 12.8 4.4 4.4L19 7.6"
 
-    val CheckThin = strokeVector("CheckThin", 2f, listOf(CHECK))
-    val CheckMedium = strokeVector("CheckMedium", 2.4f, listOf(CHECK))
     val CheckBold = strokeVector("CheckBold", 3f, listOf(CHECK))
     val CheckExtraBold = strokeVector("CheckExtraBold", 3.4f, listOf(CHECK))
 
@@ -95,15 +93,6 @@ object SlIcons {
         ),
     )
 
-    val TimerCompact = strokeVector(
-        name = "TimerCompact",
-        strokeWidth = 2f,
-        paths = listOf(
-            circle(cx = 12f, cy = 13.5f, r = 7.5f),
-            "M12 9.8v3.7l2.4 1.6",
-        ),
-    )
-
     val ChevronRight = strokeVector("ChevronRight", 2f, listOf("m9 5 7 7-7 7"))
 
     val ArrowLeft = strokeVector("ArrowLeft", 2f, listOf("M19 12H5", "m11 6-6 6 6 6"))
@@ -111,6 +100,13 @@ object SlIcons {
     val Minus = strokeVector("Minus", 2.2f, listOf("M5 12h14"))
 
     val Plus = strokeVector("Plus", 2.2f, listOf("M5 12h14", "M12 5v14"))
+
+    /** 연속 달성. 불꽃 하나. */
+    val Flame = strokeVector(
+        "Flame",
+        1.9f,
+        listOf("M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 1-3 0-6 2-9z"),
+    )
 
     /** 잠글 앱 고르기 화면의 검색 칸. 돋보기 — 원 하나와 손잡이. */
     val Search = strokeVector(

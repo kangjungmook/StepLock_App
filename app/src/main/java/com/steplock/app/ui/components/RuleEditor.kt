@@ -1,5 +1,6 @@
 package com.steplock.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -195,7 +196,7 @@ fun RuleEditor(
             onDismissRequest = { editing = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = SlColor.Surface,
-            shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+            shape = RoundedCornerShape(topStart = SlDimen.RadiusSheet, topEnd = SlDimen.RadiusSheet),
         ) {
             ConditionSheet(
                 condition = current,
@@ -339,7 +340,7 @@ private fun SheetStepButton(
         modifier = Modifier
             .size(56.dp)
             .clip(shape)
-            .border(1.dp, SlColor.Border, shape)
+            .background(SlColor.SurfaceAlt)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
