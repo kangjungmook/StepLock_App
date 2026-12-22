@@ -3,9 +3,11 @@ package com.steplock.app.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.steplock.app.R
@@ -52,7 +54,21 @@ private fun slStyle(
         alignment = LineHeightStyle.Alignment.Center,
         trim = LineHeightStyle.Trim.None,
     ),
+    lineBreak = PHRASE_BREAK,
+    // 낱말 단위 줄바꿈은 글의 언어를 알아야 합니다. 폰 언어가 영어여도 앱 글은 한국어입니다.
+    localeList = LocaleList("ko-KR"),
 )
+
+/**
+ * "멈추지 않 / 아요"처럼 낱말 한가운데에서 줄이 바뀌지 않게 합니다. 안드로이드 13부터
+ * 듣고, 그 아래에서는 시스템이 하던 대로 나눕니다.
+ */
+private val PHRASE_BREAK: LineBreak
+    get() = LineBreak(
+        strategy = LineBreak.Strategy.HighQuality,
+        strictness = LineBreak.Strictness.Strict,
+        wordBreak = LineBreak.WordBreak.Phrase,
+    )
 
 private fun numeralStyle(weight: FontWeight, size: Float, lineHeight: Float) =
     slStyle(weight, size, lineHeight).copy(
@@ -68,26 +84,24 @@ private fun numeralStyle(weight: FontWeight, size: Float, lineHeight: Float) =
  */
 object SlText {
     val Wordmark = slStyle(FontWeight.ExtraBold, 22f, 28f, -0.4f)
-    val AppTitle = slStyle(FontWeight.Bold, 28f, 38f, -0.6f)
+    val AppTitle = slStyle(FontWeight.ExtraBold, 28f, 38f, -0.8f)
     val Greeting = slStyle(FontWeight.Bold, 24f, 32f, -0.5f)
 
     /** 홈 맨 위 문장("2,760걸음만 더 걸으면 잠금이 풀려요"). */
-    val HeroHeadline = slStyle(FontWeight.Bold, 26f, 36f, -0.6f)
+    val HeroHeadline = slStyle(FontWeight.ExtraBold, 28f, 38f, -0.8f)
 
     /** 화면 안의 큰 문장 제목("이번 달 14일 채웠어요"). */
-    val HomeBig = slStyle(FontWeight.Bold, 28f, 38f, -0.6f)
+    val HomeBig = slStyle(FontWeight.ExtraBold, 28f, 38f, -0.8f)
 
     /** 큰 숫자(타이머 "14:13" 등). */
     val HomeNumeral = numeralStyle(FontWeight.ExtraBold, 48f, 56f)
 
-    val HomeUnit = slStyle(FontWeight.Bold, 20f, 28f)
+    /** 홈의 오늘 걸음("5,240"). */
+    val HeroNumeral = numeralStyle(FontWeight.ExtraBold, 40f, 48f).copy(letterSpacing = (-1.2f).sp)
 
-    /** 큰 문장 아래 한 줄. */
-    val HomeLine = slStyle(FontWeight.SemiBold, 20f, 28f, -0.3f)
-
-    val GlanceValue = numeralStyle(FontWeight.Bold, 24f, 32f)
-    val TrailTick = numeralStyle(FontWeight.SemiBold, 13f, 16f)
-    val TrailProgress = numeralStyle(FontWeight.Bold, 17f, 24f)
+    /** 기록 화면 글자 탭. */
+    val Tab = slStyle(FontWeight.SemiBold, 17f, 24f, -0.2f)
+    val TabActive = slStyle(FontWeight.Bold, 17f, 24f, -0.2f)
 
     /** 목록 오른쪽 숫자("32분"). */
     val RowNumeral = numeralStyle(FontWeight.SemiBold, 17f, 24f)
@@ -97,9 +111,8 @@ object SlText {
 
     val RuleSentence = slStyle(FontWeight.Bold, 22f, 38f, -0.4f)
     val FigureValue = slStyle(FontWeight.Bold, 20f, 28f, -0.3f)
-    val LockTitle = slStyle(FontWeight.Bold, 26f, 36f, -0.6f)
+    val LockTitle = slStyle(FontWeight.ExtraBold, 28f, 38f, -0.8f)
     val RingValue = numeralStyle(FontWeight.ExtraBold, 48f, 56f)
-    val LoginHeading = slStyle(FontWeight.Bold, 20f, 28f, -0.3f)
     val DialogTitle = slStyle(FontWeight.Bold, 20f, 28f, -0.3f)
     val StatusTitle = slStyle(FontWeight.Bold, 18f, 26f)
 
@@ -111,27 +124,23 @@ object SlText {
     val BadgeInitialSmall = slStyle(FontWeight.Bold, 15f, 20f)
     val Chip = slStyle(FontWeight.SemiBold, 13f, 18f)
     val Remaining = slStyle(FontWeight.SemiBold, 15f, 20f)
-    val RingPercent = slStyle(FontWeight.Bold, 12f, 16f)
-    val SectionLabel = slStyle(FontWeight.SemiBold, 13f, 18f)
-    val NavLabelActive = slStyle(FontWeight.SemiBold, 11f, 14f)
+    val NavLabelActive = slStyle(FontWeight.Bold, 12f, 16f)
 
     val Tagline = slStyle(FontWeight.Normal, 16f, 24f)
     val Body = slStyle(FontWeight.Normal, 15f, 22f)
     val BodySm = slStyle(FontWeight.Normal, 14f, 20f)
     val RowValue = slStyle(FontWeight.Normal, 14f, 20f)
-    val LoginNote = slStyle(FontWeight.Normal, 14f, 22f)
     val Input = slStyle(FontWeight.Normal, 16f, 24f)
     val Caption = slStyle(FontWeight.Normal, 13f, 18f)
     val Signup = slStyle(FontWeight.Normal, 14f, 20f)
 
     val ListItem = slStyle(FontWeight.Medium, 16f, 22f)
-    val StepperLabel = slStyle(FontWeight.Medium, 15f, 20f)
     val CaptionMedium = slStyle(FontWeight.Medium, 14f, 20f)
     val Label = slStyle(FontWeight.Medium, 14f, 20f)
     val LabelSm = slStyle(FontWeight.Medium, 13f, 18f)
     val Link = slStyle(FontWeight.Medium, 14f, 20f)
     val LinkSm = slStyle(FontWeight.Medium, 13f, 20f)
-    val NavLabel = slStyle(FontWeight.Medium, 11f, 14f)
+    val NavLabel = slStyle(FontWeight.Medium, 12f, 16f)
 }
 
 val SlTypography = Typography(

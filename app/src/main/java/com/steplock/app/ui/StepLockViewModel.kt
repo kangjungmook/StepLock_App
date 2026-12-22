@@ -13,6 +13,7 @@ import com.steplock.app.data.AuthRepository
 import com.steplock.app.data.AuthState
 import com.steplock.app.data.DailyStat
 import com.steplock.app.data.HISTORY_DAYS
+import com.steplock.app.data.HealthStepsRepository
 import com.steplock.app.data.InstalledApp
 import com.steplock.app.data.InstalledAppsRepository
 import com.steplock.app.data.LockSettings
@@ -20,19 +21,17 @@ import com.steplock.app.data.Pomodoro
 import com.steplock.app.data.RelaxDelay
 import com.steplock.app.data.SettingsRepository
 import com.steplock.app.data.SleepRepository
-import com.steplock.app.data.HealthStepsRepository
-import com.steplock.app.data.combinedSteps
-import com.steplock.app.data.StreakCalculator
 import com.steplock.app.data.StepTracker
+import com.steplock.app.data.StreakCalculator
 import com.steplock.app.data.SyncRepository
 import com.steplock.app.data.ThemeMode
+import com.steplock.app.data.combinedSteps
 import com.steplock.app.data.currentDates
 import com.steplock.app.service.PomodoroService
 import com.steplock.app.ui.components.SocialProvider
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -40,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -84,6 +84,8 @@ data class StepLockUiState(
     val blockedToday: Map<String, Int> = emptyMap(),
     /** 오늘 잠근 앱별 사용 시간(ms) — 안드로이드 사용 기록 기준. */
     val usageToday: Map<String, Long> = emptyMap(),
+    /** 최근 7일의 시간대별 걸음(0시~23시). 이 기기에서 센 날만 있습니다. */
+    val hourlySteps: Map<LocalDate, List<Int>> = emptyMap(),
 )
 
 enum class LoginError {
@@ -228,6 +230,7 @@ class StepLockViewModel(
                 temporaryAllowUntil = prefs.temporaryAllow.allowedUntil,
                 blockedToday = prefs.blockedToday,
                 usageToday = prefs.usageToday,
+                hourlySteps = prefs.hourlySteps,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

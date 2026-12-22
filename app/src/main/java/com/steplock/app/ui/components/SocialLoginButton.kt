@@ -107,7 +107,7 @@ fun SocialWideButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(SlDimen.CtaHeight)
             .clip(shape)
             .background(container)
             .then(

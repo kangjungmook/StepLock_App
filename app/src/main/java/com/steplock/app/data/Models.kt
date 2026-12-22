@@ -200,6 +200,8 @@ data class AppPreferences(
     val readOn: LocalDate = LocalDate.now(),
     /** Health Connect에서 마지막으로 읽어 둔 오늘 걸음(삼성 헬스 등). 권한이 없으면 0. */
     val healthStepsToday: Int = 0,
+    /** 최근 7일의 시간대별 걸음(0시~23시). 기기에만 보관합니다. */
+    val hourlySteps: Map<LocalDate, List<Int>> = emptyMap(),
 )
 
 /**

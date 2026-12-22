@@ -389,10 +389,8 @@ private fun StepLockNavGraph(
                 streak = state.streak,
                 focusing = state.focusing,
                 temporaryAllowUntil = state.temporaryAllowUntil,
-                weekly = state.weekly,
                 blockedToday = state.blockedToday,
                 usageToday = state.usageToday,
-                temporaryAllowRemaining = state.temporaryAllowRemaining,
                 // 걸음 권한이 없으면 걸음만 못 세고, 나머지 둘은 잠금 자체가 멈춥니다.
                 // 셋 다 있는데 "쇼츠만" 막기의 접근성 권한만 꺼졌으면 그걸 알립니다 —
                 // 그동안은 앱 전체가 잠겨서, 모르면 앱이 고장 난 줄 압니다.
@@ -470,6 +468,7 @@ private fun StepLockNavGraph(
                 settings = state.settings,
                 streak = state.streak,
                 longestStreak = state.longestStreak,
+                hourlySteps = state.hourlySteps,
                 selectedTab = NavTab.Stats,
                 onTabSelected = navController::navigateTab,
             )

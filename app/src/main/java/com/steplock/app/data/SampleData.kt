@@ -91,6 +91,13 @@ object SampleData {
      */
     val monthly: List<DailyStat> = (earlierValues + lastSevenValues).toDays()
 
+    /** 시간대별 걸음 — 합이 그날 걸음과 같습니다. */
+    val hourlySteps: Map<LocalDate, List<Int>> = mapOf(
+        LocalDate.now() to listOf(
+            0, 0, 0, 0, 0, 0, 0, 420, 1310, 170, 80, 130, 860, 310, 100, 80, 240, 560, 980, 0, 0, 0, 0, 0,
+        ),
+    )
+
     /** 오늘로 끝나는 목록으로 바꿉니다 — 마지막 항목이 오늘입니다. */
     private fun List<Triple<Int, Int, Int>>.toDays(): List<DailyStat> =
         mapIndexed { index, (steps, sleepMinutes, sessions) ->
