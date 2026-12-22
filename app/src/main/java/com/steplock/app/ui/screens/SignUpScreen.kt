@@ -4,9 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -14,10 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,24 +38,26 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.steplock.app.R
 import com.steplock.app.ui.components.CheckboxMark
 import com.steplock.app.ui.components.IconTapTarget
 import com.steplock.app.ui.components.MascotMood
 import com.steplock.app.ui.components.PrimaryButton
+import com.steplock.app.ui.components.Sky
 import com.steplock.app.ui.components.SlIcons
+import com.steplock.app.ui.components.SlPageDots
+import com.steplock.app.ui.components.SlSheet
 import com.steplock.app.ui.components.SocialLoginButton
 import com.steplock.app.ui.components.SocialProvider
 import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.TextLink
 import com.steplock.app.ui.components.UnderlineTextField
+import com.steplock.app.ui.components.skyBrush
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -70,7 +74,7 @@ private const val MIN_PASSWORD = 6
  *
  * 입력 칸 셋 + 동의 + 소셜 버튼이 한 화면에 쌓여 있으면 어디부터 채울지, 무엇이
  * 틀렸는지가 한눈에 안 들어옵니다. 이제 "어떤 이메일로 → 비밀번호 → 동의" 순서로
- * 한 번에 하나만 묻고, 그 단계가 맞아야 "다음"이 눌립니다. 위의 표식 세 칸이
+ * 한 번에 하나만 묻고, 그 단계가 맞아야 "다음"이 눌립니다. 위의 점 셋이
  * 몇 단계 남았는지 보여 주고, 뒤로 가기는 이전 단계로 갑니다.
  *
  * 인증 메일을 보냈으면([confirmSentTo]) 입력 대신 "메일함을 확인해 주세요"를
@@ -87,24 +91,24 @@ fun SignUpScreen(
     /** 인증 메일을 보낸 주소. null 이 아니면 입력 폼 대신 안내를 보여 줍니다. */
     confirmSentTo: String? = null,
 ) {
+    if (confirmSentTo != null) {
+        ConfirmSent(email = confirmSentTo, onBackToLogin = onBackToLogin, modifier = modifier)
+        return
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlColor.Background)
+            .background(SlColor.Surface)
             .safeDrawingPadding()
             .imePadding(),
     ) {
-        if (confirmSentTo != null) {
-            ConfirmSent(email = confirmSentTo, onBackToLogin = onBackToLogin)
-        } else {
-            SignUpSteps(
-                onSignUp = onSignUp,
-                onSocialLogin = onSocialLogin,
-                onBackToLogin = onBackToLogin,
-                submitting = submitting,
-                errorText = errorText,
-            )
-        }
+        SignUpSteps(
+            onSignUp = onSignUp,
+            onSocialLogin = onSocialLogin,
+            onBackToLogin = onBackToLogin,
+            submitting = submitting,
+            errorText = errorText,
+        )
     }
 }
 
@@ -154,7 +158,11 @@ private fun ColumnScope.SignUpSteps(
             onClick = goBack,
         )
         Spacer(Modifier.weight(1f))
-        StepMarks(current = step)
+        SlPageDots(
+            count = STEP_COUNT,
+            current = step,
+            description = stringResource(R.string.signup_step, step + 1, STEP_COUNT),
+        )
     }
 
     Column(
@@ -173,7 +181,7 @@ private fun ColumnScope.SignUpSteps(
                     else -> R.string.signup_q_agree
                 },
             ),
-            style = SlText.HomeBig.copy(fontSize = 32.sp, lineHeight = 40.sp),
+            style = SlText.HomeBig,
             color = SlColor.TextPrimary,
         )
         if (step == STEP_EMAIL) {
@@ -257,7 +265,7 @@ private fun ColumnScope.SignUpSteps(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = email.trim(),
-                        style = SlText.RowTitle.copy(fontSize = 17.sp, lineHeight = 24.sp),
+                        style = SlText.StepperValue,
                         color = SlColor.TextPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -332,37 +340,6 @@ private fun ColumnScope.SignUpSteps(
     }
 }
 
-/** 몇 번째 단계인지 — 등산로 표식과 같은 칸 세 개와 "1 / 3". */
-@Composable
-private fun StepMarks(current: Int) {
-    val description = stringResource(R.string.signup_step, current + 1, STEP_COUNT)
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(STEP_COUNT) { index ->
-            Box(
-                modifier = Modifier
-                    .size(width = 20.dp, height = 8.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(
-                        when {
-                            index == current -> SlColor.Brand
-                            index < current -> SlColor.TextPrimary
-                            else -> SlColor.TrackOff
-                        },
-                    ),
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = "${current + 1} / $STEP_COUNT",
-            style = SlText.TrailTick.copy(fontSize = 15.sp, color = SlColor.TextSecondary),
-        )
-    }
-}
-
 /** 동의 한 줄 — 줄 전체가 체크 영역이고, 오른쪽 "보기"만 따로 눌립니다. */
 @Composable
 private fun AgreeRow(agreed: Boolean, onAgreedChange: (Boolean) -> Unit, onView: () -> Unit) {
@@ -419,47 +396,40 @@ private fun FieldHint(text: String, isError: Boolean) {
     )
 }
 
-/** 인증 메일을 보낸 뒤 — 큰 제목, 보낸 주소, 돌아가는 버튼 하나. */
+/** 인증 메일을 보낸 뒤 — 하늘 앞의 스텝이, 보낸 주소, 돌아가는 버튼 하나. */
 @Composable
-private fun ConfirmSent(email: String, onBackToLogin: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = SlDimen.ScreenPadding, vertical = 24.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
+private fun ConfirmSent(email: String, onBackToLogin: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxSize().background(skyBrush(Sky.Day))) {
+        BoxWithConstraints(
+            modifier = Modifier.weight(1f).fillMaxWidth().statusBarsPadding(),
+            contentAlignment = Alignment.Center,
         ) {
-            Spacer(Modifier.height(40.dp))
-            StepLockMascot(
-                modifier = Modifier.size(width = 64.dp, height = 79.dp),
-                mood = MascotMood.Resting,
-            )
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.signup_sent_title),
-                style = SlText.HomeBig.copy(fontSize = 32.sp, lineHeight = 40.sp),
-                color = SlColor.TextPrimary,
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = email,
-                style = SlText.RowTitle.copy(fontSize = 17.sp, lineHeight = 24.sp),
-                color = SlColor.TextPrimary,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.signup_sent_desc_short),
-                style = SlText.Tagline,
-                color = SlColor.TextSecondary,
-            )
+            StepLockMascot(height = (maxHeight - 32.dp).coerceIn(64.dp, 320.dp), mood = MascotMood.Resting)
         }
-        PrimaryButton(
-            text = stringResource(R.string.signup_sent_back),
-            onClick = onBackToLogin,
-        )
+        SlSheet(contentPadding = PaddingValues(0.dp)) {
+            Column(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = SlDimen.ScreenPadding)
+                    .padding(top = 32.dp, bottom = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.signup_sent_title),
+                    style = SlText.HomeBig,
+                    color = SlColor.TextPrimary,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(text = email, style = SlText.StepperValue, color = SlColor.BrandInk)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.signup_sent_desc_short),
+                    style = SlText.Tagline,
+                    color = SlColor.TextSecondary,
+                )
+                Spacer(Modifier.height(32.dp))
+                PrimaryButton(text = stringResource(R.string.signup_sent_back), onClick = onBackToLogin)
+            }
+        }
     }
 }
 

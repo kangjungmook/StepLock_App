@@ -2,10 +2,12 @@ package com.steplock.app.ui.util
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.steplock.app.R
 import com.steplock.app.data.DailyStat
 import com.steplock.app.data.LockSettings
+import com.steplock.app.ui.components.SlIcons
 
 /**
  * 잠금 해제 조건 세 가지.
@@ -13,13 +15,10 @@ import com.steplock.app.data.LockSettings
  * 홈과 잠금 화면이 같은 순서·같은 진행률·같은 문구를 써야 해서 여기로 모았습니다.
  * 두 화면이 따로 계산하면 "홈에서는 66%인데 잠금 화면에서는 다른 말을 하는" 상황이 생깁니다.
  */
-enum class UnlockCondition(
-    @StringRes val titleRes: Int,
-    @StringRes val goalCaptionRes: Int,
-) {
-    Steps(R.string.condition_steps, R.string.lock_ring_caption),
-    Sleep(R.string.condition_sleep, R.string.lock_ring_caption_sleep),
-    Pomodoro(R.string.condition_pomodoro, R.string.lock_ring_caption_pomodoro),
+enum class UnlockCondition(@StringRes val titleRes: Int) {
+    Steps(R.string.condition_steps),
+    Sleep(R.string.condition_sleep),
+    Pomodoro(R.string.condition_pomodoro),
 }
 
 /** 켜 둔 조건만. 끈 조건을 보여 주면 열 수 없는 자물쇠처럼 읽힙니다. */
@@ -42,24 +41,36 @@ fun UnlockCondition.progress(stat: DailyStat, settings: LockSettings): Float = w
 fun UnlockCondition.isAchieved(stat: DailyStat, settings: LockSettings): Boolean =
     progress(stat, settings) >= 1f
 
-/** 무엇을 더 하면 열리는지 한 줄. 이미 채운 조건이면 남은 조건을 가리킵니다. */
+/** 지금까지 채운 만큼 — "5,240걸음", "6시간 40분", "2번 했어요". */
 @Composable
-fun UnlockCondition.remainingText(stat: DailyStat, settings: LockSettings): String = when {
-    isAchieved(stat, settings) -> stringResource(R.string.lock_remaining_done)
-
-    this == UnlockCondition.Steps -> stringResource(
-        R.string.lock_remaining,
-        (settings.stepGoal - stat.steps).coerceAtLeast(0).formatThousands(),
-    )
-
-    // 지금 당장 채울 수 없는 조건이라 남은 시간을 숫자로 재촉하지 않습니다.
-    this == UnlockCondition.Sleep -> stringResource(R.string.lock_remaining_sleep)
-
-    else -> stringResource(
-        R.string.lock_remaining_pomodoro,
-        (settings.pomodoroGoal - stat.pomodoroSessions).coerceAtLeast(1),
-    )
+fun UnlockCondition.currentText(stat: DailyStat): String = when (this) {
+    UnlockCondition.Steps -> stringResource(R.string.unit_steps, stat.steps.formatThousands())
+    UnlockCondition.Sleep -> if (stat.sleepMinutes > 0) {
+        durationLabel(stat.sleepMinutes)
+    } else {
+        stringResource(R.string.condition_sleep_none)
+    }
+    UnlockCondition.Pomodoro -> if (stat.pomodoroSessions > 0) {
+        stringResource(R.string.condition_pomodoro_done, stat.pomodoroSessions)
+    } else {
+        stringResource(R.string.condition_pomodoro_none)
+    }
 }
+
+/** 목표 — "8,000걸음", "7시간", "3번". */
+@Composable
+fun UnlockCondition.goalText(settings: LockSettings): String = when (this) {
+    UnlockCondition.Steps -> stringResource(R.string.unit_steps, settings.stepGoal.formatThousands())
+    UnlockCondition.Sleep -> sleepGoalLabel(settings.sleepGoalHours)
+    UnlockCondition.Pomodoro -> stringResource(R.string.home_times, settings.pomodoroGoal)
+}
+
+val UnlockCondition.icon: ImageVector
+    get() = when (this) {
+        UnlockCondition.Steps -> SlIcons.Steps
+        UnlockCondition.Sleep -> SlIcons.Moon
+        UnlockCondition.Pomodoro -> SlIcons.Timer
+    }
 
 /** 목표가 0이면 이미 채운 것으로 봅니다 — 0으로 나눠 NaN이 링에 흘러가지 않게. */
 private fun ratio(value: Int, goal: Int): Float =

@@ -22,7 +22,6 @@
     <!-- 잠금 화면에는 스플래시를 두지 않습니다 — 차단한 앱을 열었을 뿐인데
          우리 앱 로고가 먼저 뜨면 무슨 일인지 알 수 없습니다. -->
     <style name="Theme.StepLock.Lock" parent="Theme.StepLock">
-        <item name="android:windowBackground">@color/steplock_dark_background</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/steplock_lock_background</item>
     </style>
 </resources>

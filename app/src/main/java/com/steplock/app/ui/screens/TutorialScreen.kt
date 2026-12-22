@@ -1,25 +1,26 @@
 package com.steplock.app.ui.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,17 +32,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.steplock.app.R
 import com.steplock.app.data.TemporaryAllow
 import com.steplock.app.ui.components.MascotMood
 import com.steplock.app.ui.components.PrimaryButton
+import com.steplock.app.ui.components.Sky
 import com.steplock.app.ui.components.SlIcons
+import com.steplock.app.ui.components.SlPageDots
+import com.steplock.app.ui.components.SlSheet
+import com.steplock.app.ui.components.StepLockMascot
 import com.steplock.app.ui.components.TextLink
-import com.steplock.app.ui.components.TrailMap
+import com.steplock.app.ui.components.skyBrush
 import com.steplock.app.ui.theme.SlColor
 import com.steplock.app.ui.theme.SlDimen
 import com.steplock.app.ui.theme.SlText
@@ -58,23 +61,22 @@ private data class TutorialPage(
 )
 
 private val pages = listOf(
-    TutorialPage(R.string.tutorial_hello_title, R.string.tutorial_hello_body, MascotMood.Walking),
+    TutorialPage(R.string.tutorial_hello_title, R.string.tutorial_hello_body, MascotMood.Standing),
     TutorialPage(
         R.string.tutorial_unlock_title,
         R.string.tutorial_unlock_body,
         MascotMood.Walking,
         showConditions = true,
     ),
-    TutorialPage(R.string.tutorial_allow_title, R.string.tutorial_allow_body, MascotMood.Resting),
-    TutorialPage(R.string.tutorial_ready_title, R.string.tutorial_ready_body, MascotMood.Focusing),
+    TutorialPage(R.string.tutorial_allow_title, R.string.tutorial_allow_body, MascotMood.Happy),
+    TutorialPage(R.string.tutorial_ready_title, R.string.tutorial_ready_body, MascotMood.Resting),
 )
 
 /**
- * 첫 실행 튜토리얼 — **넘길 때마다 스텝이가 등산로를 한 구간씩 오릅니다.**
+ * 첫 실행 튜토리얼 — 위에 스텝이, 아래 흰 면에 한 장의 글.
  *
- * 위는 홈과 같은 등산로, 아래는 한 장의 글. 네 장을 다 넘기면 스텝이가 정상의
- * 자물쇠에 닿고 자물쇠가 주황으로 바뀝니다 — "채우면 열린다"를 글보다 먼저
- * 그림으로 한 번 겪게 합니다. 말풍선 + 가운데 캐릭터 구조를 버렸습니다.
+ * 넘길 때마다 스텝이가 그 장에 맞는 모습으로 바뀝니다. "채우면 열린다"와 "급할 땐
+ * 잠깐 열 수 있다"를 글보다 먼저 그림(걷는 스텝이 · 고리가 열린 스텝이)으로 보여 줍니다.
  *
  * 권한 화면보다 **먼저** 둡니다. 무엇을 하는 앱인지 모르는 채로 "사용 정보 접근"
  * 같은 권한을 요구받으면 거절하기 쉽고, 거절하면 앱이 아무것도 못 합니다.
@@ -92,77 +94,74 @@ fun TutorialScreen(
     val isLast = pagerState.currentPage == pages.lastIndex
     val page = pages[pagerState.currentPage]
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SlColor.Background)
-            .safeDrawingPadding(),
-    ) {
+    Column(modifier = modifier.fillMaxSize().background(skyBrush(Sky.Day))) {
         // 몇 번째 장인지(왼쪽)와 건너뛰기(오른쪽). 건너뛰기는 마지막 장에서 사라집니다.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = SlDimen.TouchTarget)
-                .padding(start = SlDimen.ScreenPadding, end = 12.dp, top = 4.dp),
+                .statusBarsPadding()
+                .heightIn(min = 56.dp)
+                .padding(start = SlDimen.ScreenPadding, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PageMarks(
+            SlPageDots(
                 count = pages.size,
                 current = pagerState.currentPage,
-                modifier = Modifier.weight(1f),
+                description = stringResource(R.string.tutorial_position, pagerState.currentPage + 1, pages.size),
             )
+            Spacer(Modifier.weight(1f))
             if (!isLast) {
                 TextLink(
                     text = stringResource(R.string.tutorial_skip),
                     onClick = onFinish,
-                    style = SlText.LinkSm,
+                    style = SlText.Link,
                     color = SlColor.TextSecondary,
                     underline = false,
                 )
             }
         }
 
-        // 길 — 장마다 한 구간. 그림이라 읽는 도구에는 숨깁니다.
-        TrailMap(
-            progress = (pagerState.currentPage + 1f) / pages.size,
-            mood = page.mood,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = SlDimen.ScreenPadding)
-                .clearAndSetSemantics {},
-        )
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-        ) { index ->
-            TutorialPageText(page = pages[index])
+        // 스텝이 — 장이 바뀌면 옅어지며 다음 모습으로. 그림이라 읽는 도구에는 숨깁니다.
+        BoxWithConstraints(
+            modifier = Modifier.weight(1f).fillMaxWidth().clearAndSetSemantics {},
+            contentAlignment = Alignment.Center,
+        ) {
+            val size = (maxHeight - 32.dp).coerceIn(96.dp, 344.dp)
+            Crossfade(targetState = page.mood, animationSpec = tween(240), label = "tutorialMood") { mood ->
+                StepLockMascot(height = size, mood = mood)
+            }
         }
 
-        PrimaryButton(
-            text = stringResource(
-                when {
-                    !isLast -> R.string.tutorial_next
-                    replay -> R.string.tutorial_done
-                    else -> R.string.tutorial_start
+        SlSheet(contentPadding = PaddingValues(top = 32.dp)) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) { index ->
+                TutorialPageText(page = pages[index])
+            }
+
+            PrimaryButton(
+                text = stringResource(
+                    when {
+                        !isLast -> R.string.tutorial_next
+                        replay -> R.string.tutorial_done
+                        else -> R.string.tutorial_start
+                    },
+                ),
+                onClick = {
+                    if (isLast) {
+                        onFinish()
+                    } else {
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    }
                 },
-            ),
-            onClick = {
-                if (isLast) {
-                    onFinish()
-                } else {
-                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                }
-            },
-            modifier = Modifier.padding(
-                start = SlDimen.ScreenPadding,
-                end = SlDimen.ScreenPadding,
-                top = 24.dp,
-                bottom = 24.dp,
-            ),
-        )
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = SlDimen.ScreenPadding)
+                    .padding(top = 24.dp, bottom = 24.dp),
+            )
+        }
     }
 }
 
@@ -177,7 +176,7 @@ private fun TutorialPageText(page: TutorialPage) {
     ) {
         Text(
             text = stringResource(page.titleRes),
-            style = SlText.HomeBig.copy(fontSize = 30.sp, lineHeight = 38.sp),
+            style = SlText.HomeBig,
             color = SlColor.TextPrimary,
         )
         Spacer(Modifier.height(12.dp))
@@ -197,7 +196,7 @@ private fun TutorialPageText(page: TutorialPage) {
     }
 }
 
-private val TEXT_HEIGHT = 216.dp
+private val TEXT_HEIGHT = 184.dp
 
 @Composable
 private fun ConditionChip(icon: ImageVector, label: String) {
@@ -205,7 +204,7 @@ private fun ConditionChip(icon: ImageVector, label: String) {
         modifier = Modifier
             .heightIn(min = 32.dp)
             .clip(CircleShape)
-            .border(1.dp, SlColor.Border, CircleShape)
+            .background(SlColor.BrandTintAlt)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -213,44 +212,10 @@ private fun ConditionChip(icon: ImageVector, label: String) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = SlColor.TextPrimary,
-            modifier = Modifier.size(14.dp),
+            tint = SlColor.BrandInk,
+            modifier = Modifier.size(16.dp),
         )
         Text(text = label, style = SlText.Chip, color = SlColor.TextPrimary)
-    }
-}
-
-/**
- * 지금 몇 번째 장인지 — 등산로 표식과 같은 납작한 칸. 지난 장 · 지금 장은 칠하고
- * 남은 장은 흐리게, 옆에 "1 / 4".
- */
-@Composable
-private fun PageMarks(count: Int, current: Int, modifier: Modifier = Modifier) {
-    val position = stringResource(R.string.tutorial_position, current + 1, count)
-    Row(
-        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = position },
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(count) { index ->
-            Box(
-                modifier = Modifier
-                    .size(width = 20.dp, height = 8.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(
-                        when {
-                            index == current -> SlColor.Brand
-                            index < current -> SlColor.TextPrimary
-                            else -> SlColor.TrackOff
-                        },
-                    ),
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = "${current + 1} / $count",
-            style = SlText.TrailTick.copy(fontSize = 15.sp, color = SlColor.TextSecondary),
-        )
     }
 }
 

@@ -11,8 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 /**
  * 시스템 다크 모드를 따릅니다. 화면 코드는 [SlColor] 토큰만 쓰고, 여기서 내려 준
  * 팔레트에 따라 값이 바뀝니다.
- *
- * 잠금 화면은 이 설정과 상관없이 [SlColor.Dark] 를 씁니다.
+ * 잠금 화면도 같은 설정을 따릅니다.
  */
 @Composable
 fun StepLockTheme(
@@ -33,14 +32,14 @@ fun StepLockTheme(
 private fun SlPalette.toColorScheme(dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        primary = brand,
-        onPrimary = onBrand,
+        primary = action,
+        onPrimary = onAction,
         primaryContainer = brandTint,
         onPrimaryContainer = brandDeep,
-        secondary = amber,
-        onSecondary = onAmber,
-        secondaryContainer = amberSurface,
-        onSecondaryContainer = amberText,
+        secondary = brand,
+        onSecondary = onBrand,
+        secondaryContainer = brandTintAlt,
+        onSecondaryContainer = textPrimary,
         background = background,
         onBackground = textPrimary,
         surface = surface,

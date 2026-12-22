@@ -14,119 +14,142 @@ import androidx.compose.ui.graphics.Color
  */
 @Immutable
 class SlPalette(
+    /** 화면 바탕. */
     val background: Color,
+    /** 아래에서 올라온 흰 면. */
     val surface: Color,
+    /** 면 안의 칸. */
     val surfaceAlt: Color,
     val border: Color,
     val borderStrong: Color,
+    /** 막대 빈 곳. */
     val trackOff: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textTertiary: Color,
+    /** 글자가 올라가는 주황(스위치·달력). */
     val brand: Color,
+    /** 글자 없는 주황(막대·링·아이콘). */
+    val accent: Color,
+    /** 주황 글자. */
     val brandInk: Color,
     val brandDeep: Color,
     val onBrand: Color,
     val brandTint: Color,
     val brandTintAlt: Color,
-    val amber: Color,
-    val amberSurface: Color,
-    val amberBorder: Color,
-    val amberText: Color,
-    val amberSubText: Color,
-    val onAmber: Color,
+    /** 주요 버튼. */
+    val action: Color,
+    val onAction: Color,
+    /** 링·막대 시작. */
+    val gradStart: Color,
+    /** 링·막대 끝. */
+    val gradEnd: Color,
+    /** 하늘 위 링의 빈 곳. */
+    val ringTrack: Color,
+    /** 홈 하늘. */
+    val skyTop: Color,
+    val skyMid: Color,
+    /** 목표를 채운 하늘. */
+    val doneTop: Color,
+    val doneMid: Color,
+    /** 잠금 화면 하늘. */
+    val lockTop: Color,
+    val lockBottom: Color,
     val error: Color,
     val onError: Color,
+    /** 스텝이 그림자·스위치 손잡이. */
     val shadow: Color,
-    val mascotBody: Color,
-    val mascotShade: Color,
-    val mascotEye: Color,
     val success: Color,
     val successTint: Color,
 )
 
 /**
- * 라이트 — 옅은 회색 바탕 위 흰 묶음, 진한 회색 글자, 강조는 **주황 하나**.
+ * 라이트 — 따뜻한 살구빛 하늘과 거의 흰 면, 갈색이 살짝 도는 진한 글자.
  *
- * 내용은 흰 묶음(모서리 24)으로 나누고, 묶음 사이는 바탕 회색이 띄웁니다. 주황은 지금 할
- * 일 · 주요 버튼 · 진행에만 씁니다. 주황 버튼 위 글자는 흰색이며 4.6:1 입니다.
- * "채웠어요"만 초록([success])으로 말합니다.
+ * 하늘([skyTop] → [skyMid] → [background])이 화면 위쪽을 채우고 스텝이가 그 앞에 섭니다.
+ * 내용은 아래에서 올라온 면([surface]) 하나에 놓습니다. 주요 버튼은 진한 글자색
+ * ([action]), 주황은 남은 양 · 진행 · 켜짐에만 씁니다. 순수 검정 · 순수 흰색은 없습니다.
  */
 val LightPalette = SlPalette(
-    background = Color(0xFFF1F4F7), // oklch(96.6% 0.005 255) 옅은 회색 바탕
-    surface = Color(0xFFFFFFFF), // oklch(100% 0 0) 흰 묶음
-    surfaceAlt = Color(0xFFEDF0F4), // oklch(95.5% 0.006 255) 묶음 안 칸
-    border = Color(0xFFE7EAED), // oklch(93.5% 0.006 255)
-    borderStrong = Color(0xFFC6CBD1), // oklch(84% 0.01 255)
-    trackOff = Color(0xFFE5E8ED), // oklch(93% 0.007 255) 진행 막대 빈 곳
-    textPrimary = Color(0xFF1A2029), // oklch(24% 0.02 260) 흰 위 16:1
-    textSecondary = Color(0xFF5C646F), // oklch(50% 0.02 255) 흰 위 6.0:1
-    textTertiary = Color(0xFF626A73), // oklch(52% 0.018 255) 바탕 위 5.0:1
-    brand = Color(0xFFCE4714), // oklch(58% 0.18 38) 주황 — 흰 글자 4.6:1
-    brandInk = Color(0xFFB54016), // oklch(53% 0.16 38) 주황 글자 — 바탕 위 5.1:1
-    brandDeep = Color(0xFF922F0A), // oklch(45% 0.14 38)
+    background = Color(0xFFFBF5F1), // oklch(97.3% 0.008 55)
+    surface = Color(0xFFFFFDFC), // oklch(99.6% 0.002 55)
+    surfaceAlt = Color(0xFFF7EEE9), // oklch(95.5% 0.012 55)
+    border = Color(0xFFEDE6E2), // oklch(93% 0.01 55)
+    borderStrong = Color(0xFFCFC1B9), // oklch(82% 0.02 50)
+    trackOff = Color(0xFFF1E7E1), // oklch(93.5% 0.014 55)
+    textPrimary = Color(0xFF291F1B), // oklch(25% 0.018 45)
+    textSecondary = Color(0xFF655852), // oklch(47% 0.02 45)
+    textTertiary = Color(0xFF6F615B), // oklch(50.5% 0.02 45)
+    brand = Color(0xFFCE4714), // oklch(58% 0.18 38)
+    accent = Color(0xFFE65719), // oklch(64% 0.19 40)
+    brandInk = Color(0xFFAA3606), // oklch(50% 0.16 38)
+    brandDeep = Color(0xFF8F2C05), // oklch(44% 0.14 38)
     onBrand = Color(0xFFFFFDFB), // oklch(99.5% 0.004 45)
-    brandTint = Color(0xFFFFE0D2), // oklch(93% 0.04 45)
-    brandTintAlt = Color(0xFFFFEAE0), // oklch(95.5% 0.03 45)
-    amber = Color(0xFF282E38), // oklch(30% 0.02 260) 잠김 = 진한 회색
-    amberSurface = Color(0xFFEDF0F4), // oklch(95.5% 0.006 255)
-    amberBorder = Color(0xFFE7EAED), // oklch(93.5% 0.006 255)
-    amberText = Color(0xFF1A2029), // oklch(24% 0.02 260)
-    amberSubText = Color(0xFF5C646F), // oklch(50% 0.02 255)
-    onAmber = Color(0xFFFCFEFF), // oklch(99.5% 0.003 255)
-    error = Color(0xFFCC272E), // oklch(55% 0.2 25) 흰 위 5.4:1
+    brandTint = Color(0xFFFFDDC6), // oklch(92% 0.05 55)
+    brandTintAlt = Color(0xFFFFECDD), // oklch(95.5% 0.03 60)
+    action = Color(0xFF291F1B), // oklch(25% 0.018 45)
+    onAction = Color(0xFFFBF8F5), // oklch(98% 0.005 55)
+    gradStart = Color(0xFFFAB45F), // oklch(82% 0.13 70)
+    gradEnd = Color(0xFFE3531A), // oklch(63% 0.19 39)
+    ringTrack = Color(0xFFFFFBF6), // oklch(99% 0.008 60)
+    skyTop = Color(0xFFFFD0AF), // oklch(89% 0.07 56)
+    skyMid = Color(0xFFFFECDC), // oklch(95.5% 0.03 62)
+    doneTop = Color(0xFFFCB775), // oklch(83% 0.115 64)
+    doneMid = Color(0xFFFFE1C2), // oklch(93% 0.055 66)
+    lockTop = Color(0xFFFDD5B7), // oklch(90% 0.06 60)
+    lockBottom = Color(0xFFFCBA89), // oklch(84% 0.1 58)
+    error = Color(0xFFC2272D), // oklch(53% 0.19 25)
     onError = Color(0xFFFFFCFC), // oklch(99.5% 0.004 25)
-    shadow = Color(0xFF272E38), // oklch(30% 0.02 255)
-    mascotBody = Color(0xFFE65719), // oklch(64% 0.19 40)
-    mascotShade = Color(0xFFB13C11), // oklch(52% 0.16 38)
-    mascotEye = Color(0xFF1A2029), // oklch(24% 0.02 260)
-    success = Color(0xFF187C49), // oklch(52% 0.12 155) 채움 초록 — 바탕 위 4.7:1
-    successTint = Color(0xFFE1F7E7), // oklch(95.5% 0.03 155)
+    shadow = Color(0xFF7B290C), // oklch(40% 0.12 38)
+    success = Color(0xFF156F41), // oklch(48% 0.11 155)
+    successTint = Color(0xFFDDF6E4), // oklch(95% 0.035 155)
 )
 
 /**
- * 다크 — 눈이 편한 짙은 회색(밝기 20%)과 한 단계 밝은 묶음(24.5%).
+ * 다크 — 갈색이 살짝 도는 짙은 회색. 라이트를 뒤집지 않고 역할마다 다시 골랐습니다.
  *
- * 라이트를 뒤집지 않았습니다. 글자는 순백이 아닌 93%, 주황 글자는 밝기를 올리고 채도를
- * 내려 형광처럼 뜨지 않게 했습니다. 버튼의 주황은 흰 글자 대비 때문에 라이트와 같습니다.
+ * 하늘은 해 진 뒤의 낮은 노을(밝기 34% → 26%)이라 눈부시지 않고, 주요 버튼은 순백 대신
+ * 한 단계 눌러 둔 크림색입니다. 주황은 채도를 내려 형광처럼 뜨지 않게 했습니다.
  */
 val DarkPalette = SlPalette(
-    background = Color(0xFF13161B), // oklch(20% 0.01 255) 짙은 회색 — 검정 아님
-    surface = Color(0xFF1D2126), // oklch(24.5% 0.012 255) 묶음
-    surfaceAlt = Color(0xFF262A30), // oklch(28.5% 0.012 255)
-    border = Color(0xFF2C3136), // oklch(31% 0.012 255)
-    borderStrong = Color(0xFF484E55), // oklch(42% 0.014 255)
-    trackOff = Color(0xFF34383E), // oklch(34% 0.012 255)
-    textPrimary = Color(0xFFE5E8EC), // oklch(93% 0.006 255) 13:1
-    textSecondary = Color(0xFFACB2B9), // oklch(76% 0.012 255) 7.6:1
-    textTertiary = Color(0xFF8D939A), // oklch(66% 0.012 255) 5.2:1
-    brand = Color(0xFFCE4714), // oklch(58% 0.18 38) 버튼 — 흰 글자 4.6:1
-    brandInk = Color(0xFFF59569), // oklch(76% 0.13 45) 주황 글자 7.2:1
-    brandDeep = Color(0xFFFCB997), // oklch(84% 0.09 48)
-    onBrand = Color(0xFFFFFDFB), // oklch(99.5% 0.004 45)
-    brandTint = Color(0xFF43251A), // oklch(30% 0.05 40)
-    brandTintAlt = Color(0xFF371F17), // oklch(27% 0.04 40)
-    amber = Color(0xFFDBDEE2), // oklch(90% 0.006 255)
-    amberSurface = Color(0xFF262A30), // oklch(28.5% 0.012 255)
-    amberBorder = Color(0xFF2C3136), // oklch(31% 0.012 255)
-    amberText = Color(0xFFE5E8EC), // oklch(93% 0.006 255)
-    amberSubText = Color(0xFFACB2B9), // oklch(76% 0.012 255)
-    onAmber = Color(0xFF13161B), // oklch(20% 0.01 255)
-    error = Color(0xFFF17074), // oklch(70% 0.16 20)
+    background = Color(0xFF1A1614), // oklch(20.5% 0.008 50)
+    surface = Color(0xFF251F1C), // oklch(24.5% 0.01 50)
+    surfaceAlt = Color(0xFF302A26), // oklch(29% 0.012 50)
+    border = Color(0xFF362F2B), // oklch(31% 0.012 50)
+    borderStrong = Color(0xFF5A504B), // oklch(44% 0.016 50)
+    trackOff = Color(0xFF3E3632), // oklch(34% 0.014 50)
+    textPrimary = Color(0xFFECE7E3), // oklch(93% 0.008 60)
+    textSecondary = Color(0xFFBCB2AC), // oklch(77% 0.014 55)
+    textTertiary = Color(0xFFA39993), // oklch(69% 0.014 55)
+    brand = Color(0xFFE56731), // oklch(66% 0.17 42)
+    accent = Color(0xFFE56731), // oklch(66% 0.17 42)
+    brandInk = Color(0xFFF79F6C), // oklch(78% 0.125 50)
+    brandDeep = Color(0xFFFCBF95), // oklch(85% 0.09 55)
+    onBrand = Color(0xFF190F0A), // oklch(18% 0.02 45)
+    brandTint = Color(0xFF4B2D1F), // oklch(33% 0.05 45)
+    brandTintAlt = Color(0xFF38271E), // oklch(29% 0.03 48)
+    action = Color(0xFFE5D8CE), // oklch(89% 0.02 60)
+    onAction = Color(0xFF241A16), // oklch(23% 0.018 45)
+    gradStart = Color(0xFFF1AF64), // oklch(80% 0.12 68)
+    gradEnd = Color(0xFFE56731), // oklch(66% 0.17 42)
+    ringTrack = Color(0xFF382E28), // oklch(31% 0.018 50)
+    skyTop = Color(0xFF4E2F22), // oklch(34% 0.05 45)
+    skyMid = Color(0xFF2E211A), // oklch(26% 0.024 48)
+    doneTop = Color(0xFF643D20), // oklch(40% 0.07 55)
+    doneMid = Color(0xFF372419), // oklch(28% 0.035 52)
+    lockTop = Color(0xFF33221A), // oklch(27% 0.03 48)
+    lockBottom = Color(0xFF5E3722), // oklch(38% 0.065 48)
+    error = Color(0xFFEF7E7C), // oklch(72% 0.14 22)
     onError = Color(0xFF221010), // oklch(20% 0.03 20)
-    shadow = Color(0xFF020306), // oklch(10% 0.01 255)
-    mascotBody = Color(0xFFEC6E38), // oklch(68% 0.17 42)
-    mascotShade = Color(0xFFB84A27), // oklch(55% 0.15 38)
-    mascotEye = Color(0xFF13161B), // oklch(20% 0.01 255)
-    success = Color(0xFF6DC88F), // oklch(76% 0.12 155) 7.9:1
-    successTint = Color(0xFF152C1E), // oklch(27% 0.04 155)
+    shadow = Color(0xFF090504), // oklch(12% 0.01 45)
+    success = Color(0xFF78C995), // oklch(77% 0.11 155)
+    successTint = Color(0xFF182F20), // oklch(28% 0.04 155)
 )
 
 val LocalSlPalette = staticCompositionLocalOf { LightPalette }
 
 /**
- * 색 토큰. 이름은 그대로 두고 값만 테마를 따라 바뀝니다 — 화면 코드는
- * `SlColor.Background` 처럼 예전과 똑같이 씁니다.
+ * 색 토큰. 화면 코드는 `SlColor.Background` 처럼 이름으로만 쓰고, 값은 테마를 따라 바뀝니다.
  *
  * 컴포저블 안에서만 읽을 수 있습니다. `Canvas { }` 처럼 그리기 블록 안에서
  * 쓰려면 블록 밖에서 먼저 꺼내 두세요.
@@ -152,6 +175,8 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.textTertiary
     val Brand: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.brand
+    val Accent: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.accent
     val BrandInk: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.brandInk
     val BrandDeep: Color
@@ -162,30 +187,34 @@ object SlColor {
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.brandTint
     val BrandTintAlt: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.brandTintAlt
-    val Amber: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.amber
-    val AmberSurface: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.amberSurface
-    val AmberBorder: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.amberBorder
-    val AmberText: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.amberText
-    val AmberSubText: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.amberSubText
-    val OnAmber: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.onAmber
+    val Action: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.action
+    val OnAction: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.onAction
+    val GradStart: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.gradStart
+    val GradEnd: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.gradEnd
+    val RingTrack: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.ringTrack
+    val SkyTop: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.skyTop
+    val SkyMid: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.skyMid
+    val DoneTop: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.doneTop
+    val DoneMid: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.doneMid
+    val LockTop: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.lockTop
+    val LockBottom: Color
+        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.lockBottom
     val Error: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.error
     val OnError: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.onError
     val Shadow: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.shadow
-    val MascotBody: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotBody
-    val MascotShade: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotShade
-    val MascotEye: Color
-        @Composable @ReadOnlyComposable get() = LocalSlPalette.current.mascotEye
     val Success: Color
         @Composable @ReadOnlyComposable get() = LocalSlPalette.current.success
     val SuccessTint: Color
@@ -200,42 +229,4 @@ object SlColor {
         val Kakao = Color(0xFFF6D653) // oklch(88% 0.15 95)
         val KakaoInk = Color(0xFF362512) // oklch(28% 0.04 70)
     }
-
-    /**
-     * 잠금 화면 전용 색. 앱의 다크 모드([DarkPalette])와 별개로 **언제나** 이 색입니다 —
-     * 잠금 화면은 "여기서 멈춤"을 알리는 자리라, 라이트 모드에서도 어둡게 떠야 앱과
-     * 구분됩니다. 순수 검정은 쓰지 않습니다.
-     */
-    object Dark {
-        val Background = Color(0xFF12171B) // oklch(19% 0.012 235) — 앱 다크와 같은 흑연
-        val Surface = Color(0xFF1A2025)
-        val SurfaceAlt = Color(0xFF222A30)
-        val Border = Color(0xFF2C353C)
-
-        val TextPrimary = Color(0xFFE9EDEF)
-        val TextBright = Color(0xFFE3E8EB)
-        val TextChip = Color(0xFFD6DFEC) // oklch(90% 0.02 260)
-        val TextIcon = Color(0xFFB6BECB) // oklch(80% 0.02 260)
-        val TextMuted = Color(0xFF9DA5B1) // oklch(72% 0.02 260)
-        val TextLink = Color(0xFF9199A5) // oklch(68% 0.02 260)
-
-        // 잠금 화면의 강조도 앱과 같은 표식 주황 하나입니다.
-        val AmberTint = Color(0xFF3A2219)
-        val AmberIcon = Color(0xFFF7743F)
-        val AmberText = Color(0xFFFF9B72) // 바탕 위 8.9:1
-        // 가장 큰 면적을 차지하는 링 — 주황을 한 단계 눌러 눈이 덜 피로합니다.
-        val AmberRing = Color(0xFFE8693A)
-
-        // "채움(달성)"은 두 번째 색 대신 밝은 흑연으로 — 주황은 "아직 가야 할 길"에만.
-        val GreenTint = Color(0xFF2A333A)
-        val GreenBorder = Color(0xFF46515A)
-        val GreenIcon = Color(0xFFE3E8EB)
-        val GreenText = Color(0xFFE3E8EB)
-        val GreenDeep = Color(0xFFC14A1C)
-
-        /** 잠금 화면의 스텝이 — 앱과 같은 주황 몸. */
-        val MascotBody = Color(0xFFF7743F)
-        val MascotShade = Color(0xFFC14A1C)
-    }
 }
-

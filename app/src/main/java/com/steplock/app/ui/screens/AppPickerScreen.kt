@@ -35,10 +35,10 @@ import com.steplock.app.ui.components.AppIcon
 import com.steplock.app.ui.components.CheckboxMark
 import com.steplock.app.ui.components.IconTapTarget
 import com.steplock.app.ui.components.SectionLabel
+import com.steplock.app.ui.components.SlConfirmDialog
 import com.steplock.app.ui.components.SlDivider
 import com.steplock.app.ui.components.SlEmptyState
 import com.steplock.app.ui.components.SlIcons
-import com.steplock.app.ui.components.SlConfirmDialog
 import com.steplock.app.ui.components.SlPanel
 import com.steplock.app.ui.components.SlSegmented
 import com.steplock.app.ui.components.TextLink
@@ -108,8 +108,8 @@ fun AppPickerScreen(
                 disclosureFor = null
             },
             onDismiss = { disclosureFor = null },
-            confirmContainerColor = SlColor.Brand,
-            confirmContentColor = SlColor.OnBrand,
+            confirmContainerColor = SlColor.Action,
+            confirmContentColor = SlColor.OnAction,
         )
     }
 
@@ -136,13 +136,13 @@ fun AppPickerScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(SlColor.Background)
+            .background(SlColor.Surface)
             .safeDrawingPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
+                .padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -178,26 +178,14 @@ fun AppPickerScreen(
         }
 
         if (visible.isEmpty()) {
-            Column(modifier = Modifier.padding(horizontal = SlDimen.ScreenPadding)) {
-                SlPanel {
-                    SlEmptyState(
-                        title = stringResource(
-                            if (apps.isEmpty()) {
-                                R.string.app_picker_none_title
-                            } else {
-                                R.string.app_picker_no_match_title
-                            },
-                        ),
-                        description = stringResource(
-                            if (apps.isEmpty()) {
-                                R.string.app_picker_none_desc
-                            } else {
-                                R.string.app_picker_no_match_desc
-                            },
-                        ),
-                    )
-                }
-            }
+            SlEmptyState(
+                title = stringResource(
+                    if (apps.isEmpty()) R.string.app_picker_none_title else R.string.app_picker_no_match_title,
+                ),
+                description = stringResource(
+                    if (apps.isEmpty()) R.string.app_picker_none_desc else R.string.app_picker_no_match_desc,
+                ),
+            )
             return@Column
         }
 
@@ -323,7 +311,7 @@ private fun AppPickerRow(
                 style = SlText.LabelSm,
                 color = when {
                     locked -> SlColor.BrandDeep
-                    stillBlocked -> SlColor.AmberText
+                    stillBlocked -> SlColor.BrandInk
                     else -> SlColor.TextTertiary
                 },
                 modifier = Modifier.padding(top = 4.dp),
@@ -387,16 +375,14 @@ private fun ShortFormChoice(
 }
 
 /**
- * 집중 세션에 관한 안내. 경고가 아니라 규칙 설명이라 브랜드 틴트를 씁니다 —
- * 해제 대기(앰버)와 색이 달라야 둘이 함께 떠도 구분됩니다.
+ * 집중 세션에 관한 안내. 경고가 아니라 규칙 설명이라 살구색 칸을 씁니다 —
+ * 해제 대기(회색 칸)와 색이 달라야 둘이 함께 떠도 구분됩니다.
  */
 @Composable
 private fun FocusNotice(title: String, description: String, modifier: Modifier = Modifier) {
     SlPanel(
         modifier = modifier,
         containerColor = SlColor.BrandTintAlt,
-        borderColor = SlColor.BrandTintAlt,
-        contentPadding = PaddingValues(SlDimen.PanelPadding),
     ) {
         Text(text = title, style = SlText.RowTitle, color = SlColor.BrandDeep)
         Text(
@@ -419,19 +405,17 @@ private fun PendingUnlockNotice(count: Int, applyOn: LocalDate, modifier: Modifi
 
     SlPanel(
         modifier = modifier,
-        containerColor = SlColor.AmberSurface,
-        borderColor = SlColor.AmberBorder,
-        contentPadding = PaddingValues(SlDimen.PanelPadding),
+        containerColor = SlColor.SurfaceAlt,
     ) {
         Text(
             text = stringResource(R.string.app_picker_pending_title, count, whenText),
             style = SlText.RowTitle,
-            color = SlColor.AmberText,
+            color = SlColor.TextPrimary,
         )
         Text(
             text = stringResource(R.string.app_picker_pending_desc),
             style = SlText.RowValue,
-            color = SlColor.AmberSubText,
+            color = SlColor.TextSecondary,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
