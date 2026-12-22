@@ -31,5 +31,7 @@
 - TalkBack으로 홈 · 잠금 화면을 읽었을 때 순서와 문구 점검.
 
 ### 사용자와 정해야 하는 것
-- Supabase 30일 보관 SQL 실행(`supabase/migrations/20261218000000_daily_stats_retention.sql`).
+- 친구 · 랭킹 화면 — 서버는 2026-12-22에 준비됨. 디자인 시안 확정, 공유 동의 화면, 개인정보처리방침 ·
+  데이터 보안 양식 수정이 먼저. 공유하는 걸음은 센서 값만(Health Connect 정책).
+- Supabase 유출된 비밀번호 차단 켜기(Authentication 설정, 요금제에 따라 못 켤 수 있음).
 - 실기기 확인: 갤럭시 걸음 · Health Connect 안내 화면 · Android 16.
