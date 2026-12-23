@@ -181,7 +181,7 @@
     -->
     <string name="settings_section_relax">마음이 바뀔 때</string>
     <string name="settings_relax_title">조건을 느슨하게 바꾸면</string>
-    <string name="settings_relax_desc">목표를 낮추거나 조건을 끄면 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
+    <string name="settings_relax_desc">목표를 낮추는 것처럼 앱이 더 쉽게 열리는 변경은 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
     <string name="settings_relax_immediate">바로</string>
     <string name="settings_relax_next_day">내일부터</string>
     <string name="settings_relax_three_days">3일 뒤</string>
@@ -293,7 +293,7 @@
     <string name="rule_sheet_sleep">최소 수면 시간</string>
     <string name="rule_sheet_pomodoro">집중 세션 목표</string>
     <string name="rule_sheet_on">이 조건 쓰기</string>
-    <string name="rule_sheet_note">높이면 바로, 낮추거나 끄면 대기 기간 뒤에 적용돼요.</string>
+    <string name="rule_sheet_note">앱이 더 쉽게 열리는 변경은 대기 기간 뒤에 적용돼요.</string>
     <string name="rule_sheet_close">잠금 규칙으로 돌아가기</string>
     <string name="rule_steps_or">" 걷거나"</string>
     <string name="rule_steps_and">" 걷고"</string>
@@ -351,6 +351,9 @@
     <string name="home_h_steps">%1$s 더 걸으면\n앱이 열려요</string>
     <string name="home_h_pomodoro">%1$s 더 집중하면\n앱이 열려요</string>
     <string name="home_h_sleep">%1$s 충분히 자면\n앱이 열려요</string>
+    <!-- "모두 채워야"에서 다른 조건도 남았을 때. 이 조건만으로는 열리지 않습니다. -->
+    <string name="home_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="home_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="home_h_almost">%1$s 왔어요\n남은 조건만 채우면 열려요</string>
     <string name="home_h_unlocked">목표를 채웠어요\n이제 마음껏 열어도 돼요</string>
     <string name="home_h_allowed">%1$s까지\n잠시 열어 뒀어요</string>
@@ -366,11 +369,14 @@
     <string name="lock_h_steps">%1$s 더 걸으면\n바로 열어 드릴게요</string>
     <string name="lock_h_pomodoro">%1$s 더 집중하면\n바로 열어 드릴게요</string>
     <string name="lock_h_sleep">%1$s 충분히 자면\n바로 열어 드릴게요</string>
+    <string name="lock_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="lock_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="lock_bubble_steps">같이 조금만 더 걸어요!</string>
     <string name="lock_bubble_sleep">오늘 밤엔 푹 자요!</string>
     <string name="lock_bubble_pomodoro">잠깐 집중하고 와요!</string>
     <string name="lock_bubble_almost">거의 다 왔어요!</string>
     <string name="lock_bubble_focus">끝나면 바로 열어 드릴게요!</string>
+    <string name="lock_bubble_focus_more">끝날 때까지 제가 지킬게요!</string>
     <string name="lock_focus_title">지금은\n집중하는 시간이에요</string>
     <string name="lock_focus_left">남았어요</string>
     <string name="lock_go_walk">닫고 걸으러 가기</string>

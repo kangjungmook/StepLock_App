@@ -139,6 +139,8 @@ class SettingsRepository(context: Context) {
         val usageDate = stringPreferencesKey("usage_date")
         /** `패키지=밀리초` 한 줄씩. */
         val usageMs = stringSetPreferencesKey("usage_ms")
+        /** 저녁 산책을 마지막으로 권한 날(ISO). */
+        val walkNudgeDate = stringPreferencesKey("walk_nudge_date")
         val lockedDate = stringPreferencesKey("locked_date")
         val lockedSeconds = longPreferencesKey("locked_seconds")
         val settingsUpdatedAt = longPreferencesKey("settings_updated_at")
@@ -447,6 +449,22 @@ class SettingsRepository(context: Context) {
             prefs[Keys.blockedHitsDate] = today
             prefs[Keys.blockedHits] = next.map { (pkg, count) -> "$pkg=$count" }.toSet()
         }
+    }
+
+    /**
+     * 저녁 산책 알림을 [date] 몫으로 맡습니다. 그날 처음이면 true.
+     *
+     * 저장소에 적습니다. 전에는 감시 서비스가 기억만 하고 있어서, 시스템이 서비스를
+     * 정리했다 다시 띄울 때마다 같은 저녁에 또 권했습니다.
+     */
+    suspend fun claimWalkNudge(date: LocalDate): Boolean {
+        var first = false
+        store.edit { prefs ->
+            if (prefs[Keys.walkNudgeDate] == date.toString()) return@edit
+            prefs[Keys.walkNudgeDate] = date.toString()
+            first = true
+        }
+        return first
     }
 
     /**

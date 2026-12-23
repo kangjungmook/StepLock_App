@@ -6,7 +6,8 @@ import kotlin.math.roundToInt
 /**
  * 조건을 **느슨하게** 바꿀 때 기다리는 기간.
  *
- * 엄하게 바꾸는 것(목표 올리기, 조건 켜기, 앱 추가)은 언제나 즉시 적용됩니다.
+ * 엄하게 바꾸는 것(목표 올리기, 앱 추가)은 언제나 즉시 적용됩니다. 조건을 켜고 끄는 건
+ * "모두 채워야"인지 "하나만 채워도"인지에 따라 방향이 뒤집힙니다([isLooserThan]).
  * 느슨하게 바꾸는 것만 기다립니다 — 막고 싶은 건 "지금 보고 싶어서" 설정을 고치는
  * 행동이고, 스스로를 더 옥죄는 방향은 막을 이유가 없습니다.
  *
@@ -93,31 +94,46 @@ fun LockSettings.lockLevel(packageName: String): Int = when {
 }
 
 /**
- * [other] 보다 느슨한 항목이 하나라도 있으면 true.
+ * 이 규칙(조건 · 목표 · 하나만/모두)으로 열리는 날이면 [other] 로도 **언제나** 열리는지.
  *
- * 하나라도 느슨해지면 변경 전체를 대기로 돌립니다. 설정 화면은 버튼·스위치 하나가
- * 한 번의 변경이라 느슨함과 엄함이 섞인 변경은 사실상 생기지 않고, 섞였다면
- * 기다리는 쪽이 안전합니다.
- *
- * 잠글 앱은 **앱마다 막는 정도가 줄었는지**로 봅니다 — 목록에서 빼거나 "앱 전체"를
- * "쇼츠만"으로 바꾸는 건 그 앱의 잠금을 푸는 것과 같습니다.
+ * 스위치 하나하나로는 엄해졌는지 알 수 없습니다. "모두 채워야"에서는 조건을 켜면 열기
+ * 어려워지지만, "하나만 채워도"에서는 길이 하나 더 생겨 **쉬워집니다** — 이미 7시간을 잔
+ * 날 수면 조건을 켜면 그 자리에서 풀립니다. 그래서 규칙 전체를 견줍니다.
  */
+private fun LockSettings.opensOnlyWhen(other: LockSettings): Boolean {
+    val mine = enabledGoals()
+    val theirs = other.enabledGoals()
+    // 켠 조건이 없으면 언제나 열려 있습니다.
+    if (theirs.isEmpty()) return true
+    if (mine.isEmpty()) return false
+
+    // 내 규칙이 열리는 길 하나하나가, 상대 규칙이 요구하는 것마다 하나씩은 채워야 합니다.
+    val ways = if (requireAllConditions) listOf(mine.keys) else mine.keys.map { setOf(it) }
+    val needs = if (other.requireAllConditions) theirs.keys.map { setOf(it) } else listOf(theirs.keys)
+    return ways.all { way ->
+        needs.all { need -> (way intersect need).any { mine.getValue(it) >= theirs.getValue(it) } }
+    }
+}
+
+private enum class Goal { Steps, Sleep, Pomodoro }
+
+/** 켜 둔 조건과 목표. 꺼 둔 조건의 목표는 잠금에 쓰이지 않아 견주지 않습니다. */
+private fun LockSettings.enabledGoals(): Map<Goal, Float> = buildMap {
+    if (stepsEnabled) put(Goal.Steps, stepGoal.toFloat())
+    if (sleepEnabled) put(Goal.Sleep, sleepGoalHours)
+    if (pomodoroEnabled) put(Goal.Pomodoro, pomodoroGoal.toFloat())
+}
+
 /**
- * 이것과 [other] 중 **항목마다 더 엄한 쪽**을 골라 모은 값.
+ * 바꾸려는 값(이것)과 적용 중인 값([other])에서 **지금 바로 적용해도 되는 엄한 쪽**을 모은 값.
+ * 결과는 [other] 보다 쉽게 열리지 않습니다.
  *
  * 한 번의 저장에 엄해지는 변경과 느슨해지는 변경이 섞여 있으면, 엄한 쪽은 지금
  * 적용하고 느슨한 쪽만 기다려야 합니다. 그러지 않으면 완화를 기다리는 동안 앱을
  * 하나 추가해도 **대기가 끝날 때까지 그 앱이 막히지 않습니다** — 새로 막겠다고
  * 고른 앱이 일주일 동안 열리는 셈이라, 장치가 거꾸로 작동합니다.
  */
-fun LockSettings.strictestWith(other: LockSettings): LockSettings = copy(
-    stepGoal = maxOf(stepGoal, other.stepGoal),
-    sleepGoalHours = maxOf(sleepGoalHours, other.sleepGoalHours),
-    pomodoroGoal = maxOf(pomodoroGoal, other.pomodoroGoal),
-    stepsEnabled = stepsEnabled || other.stepsEnabled,
-    sleepEnabled = sleepEnabled || other.sleepEnabled,
-    pomodoroEnabled = pomodoroEnabled || other.pomodoroEnabled,
-    requireAllConditions = requireAllConditions || other.requireAllConditions,
+fun LockSettings.strictestWith(other: LockSettings): LockSettings = strictestRule(other).copy(
     // 앱은 합집합입니다 — 목록에서 빼는 건 느슨해지는 쪽이라 기다려야 합니다.
     blockedAppIds = blockedAppIds + other.blockedAppIds,
     // 앱마다 더 엄한 쪽. 한쪽은 "쇼츠만", 다른 쪽은 아예 안 막으면 "쇼츠만"입니다 —
@@ -128,15 +144,39 @@ fun LockSettings.strictestWith(other: LockSettings): LockSettings = copy(
     relaxDelay = if (relaxDelay.days >= other.relaxDelay.days) relaxDelay else other.relaxDelay,
 )
 
+/** [strictestWith] 의 조건 · 목표 · 하나만/모두 부분. */
+private fun LockSettings.strictestRule(other: LockSettings): LockSettings {
+    // 느슨해진 게 없으면 바꾼 규칙 그대로.
+    if (opensOnlyWhen(other)) return this
+
+    val bothAll = requireAllConditions && other.requireAllConditions
+    val bothAny = !requireAllConditions && !other.requireAllConditions
+    // 양쪽 다 켠 조건이 하나도 없으면(걸음 → 수면으로 갈아타기) 지금 조건을 남깁니다.
+    val shared = enabledGoals().keys intersect other.enabledGoals().keys
+    fun enabled(mine: Boolean, theirs: Boolean) = when {
+        bothAll -> mine || theirs
+        bothAny && shared.isNotEmpty() -> mine && theirs
+        else -> theirs
+    }
+    return copy(
+        requireAllConditions = other.requireAllConditions,
+        stepsEnabled = enabled(stepsEnabled, other.stepsEnabled),
+        sleepEnabled = enabled(sleepEnabled, other.sleepEnabled),
+        pomodoroEnabled = enabled(pomodoroEnabled, other.pomodoroEnabled),
+        stepGoal = maxOf(stepGoal, other.stepGoal),
+        sleepGoalHours = maxOf(sleepGoalHours, other.sleepGoalHours),
+        pomodoroGoal = maxOf(pomodoroGoal, other.pomodoroGoal),
+    )
+}
+
+/**
+ * [other] 보다 느슨한 점이 하나라도 있으면 true.
+ *
+ * 조건은 규칙 전체로 견주고([opensOnlyWhen]), 잠글 앱은 **앱마다 막는 정도가 줄었는지**로
+ * 봅니다 — 목록에서 빼거나 "앱 전체"를 "쇼츠만"으로 바꾸는 건 그 앱의 잠금을 푸는 것과 같습니다.
+ */
 fun LockSettings.isLooserThan(other: LockSettings): Boolean =
-    stepGoal < other.stepGoal ||
-        sleepGoalHours < other.sleepGoalHours ||
-        pomodoroGoal < other.pomodoroGoal ||
-        (!stepsEnabled && other.stepsEnabled) ||
-        (!sleepEnabled && other.sleepEnabled) ||
-        (!pomodoroEnabled && other.pomodoroEnabled) ||
-        (!requireAllConditions && other.requireAllConditions) ||
-        // 앱을 빼거나 "앱 전체"를 "쇼츠만"으로 바꾸면 느슨해집니다.
+    !opensOnlyWhen(other) ||
         other.blockedAppIds.any { lockLevel(it) < other.lockLevel(it) } ||
         relaxDelay.days < other.relaxDelay.days
 
@@ -202,7 +242,10 @@ data class AppPreferences(
     val healthStepsToday: Int = 0,
     /** 최근 7일의 시간대별 걸음(0시~23시). 기기에만 보관합니다. */
     val hourlySteps: Map<LocalDate, List<Int>> = emptyMap(),
-)
+) {
+    /** [date] 에 기록해 둔 걸음. 감시 서비스가 1분마다 적습니다. 없으면 0. */
+    fun recordedSteps(date: LocalDate): Int = history.firstOrNull { it.date == date }?.steps ?: 0
+}
 
 /**
  * 진행 중인 세션은 종료 시각으로, 멈춘 세션은 남은 시간으로 저장합니다.
@@ -303,4 +346,27 @@ object UnlockEvaluator {
         if (results.isEmpty()) return true
         return if (settings.requireAllConditions) results.all { it } else results.any { it }
     }
+
+    /**
+     * **걸음만 더 채우면** 열리는지. "모두 채워야"에서 수면이나 집중이 함께 모자라면
+     * 걸어도 열리지 않으므로 "걸으면 열려요"라고 말하면 안 됩니다.
+     */
+    fun opensByWalking(settings: LockSettings, stat: DailyStat): Boolean =
+        settings.stepsEnabled &&
+            !isUnlocked(settings, stat) &&
+            isUnlocked(settings, stat.copy(steps = maxOf(stat.steps, settings.stepGoal)))
 }
+
+/** 저녁 산책을 권하는 시간대. 너무 이르면 잔소리, 너무 늦으면 걸을 수 없습니다. */
+private val NUDGE_HOURS = 19..21
+
+/**
+ * 지금 저녁 산책을 권해도 되는지 — 저녁이고, 막는 앱이 있고, **걷기만 하면 열릴 때**.
+ * 집중 세션 중에는 걸어도 열리지 않으니 끝난 뒤에 봅니다. 하루 한 번은 부르는 쪽이
+ * [SettingsRepository.claimWalkNudge] 로 지킵니다.
+ */
+fun shouldNudgeWalk(settings: LockSettings, stat: DailyStat, focusing: Boolean, hour: Int): Boolean =
+    hour in NUDGE_HOURS &&
+        !focusing &&
+        settings.blockedAppIds.isNotEmpty() &&
+        UnlockEvaluator.opensByWalking(settings, stat)

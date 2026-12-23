@@ -26,4 +26,10 @@ class CombinedStepsTest {
     fun `음수는 0으로 본다`() {
         assertEquals(0, combinedSteps(sensorSteps = -1, healthSteps = -5))
     }
+
+    @Test
+    fun `센서가 첫 값을 주기 전에는 기록해 둔 걸음에서 이어 간다`() {
+        assertEquals(8_120, combinedSteps(sensorSteps = 0, healthSteps = 0, recordedToday = 8_120))
+        assertEquals(8_150, combinedSteps(sensorSteps = 8_150, healthSteps = 0, recordedToday = 8_120))
+    }
 }
