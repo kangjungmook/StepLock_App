@@ -199,6 +199,7 @@ class StepLockViewModel(
                 steps = combinedSteps(
                     sensorSteps = daySteps.steps.takeIf { daySteps.date == date } ?: 0,
                     healthSteps = prefs.healthStepsToday,
+                    recordedToday = prefs.recordedSteps(date),
                 ),
                 sleepMinutes = prefs.sleepMinutesToday,
                 pomodoroSessions = prefs.pomodoro.sessionsToday,

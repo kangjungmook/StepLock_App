@@ -351,6 +351,9 @@
     <string name="home_h_steps">%1$s 더 걸으면\n앱이 열려요</string>
     <string name="home_h_pomodoro">%1$s 더 집중하면\n앱이 열려요</string>
     <string name="home_h_sleep">%1$s 충분히 자면\n앱이 열려요</string>
+    <!-- "모두 채워야"에서 다른 조건도 남았을 때. 이 조건만으로는 열리지 않습니다. -->
+    <string name="home_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="home_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="home_h_almost">%1$s 왔어요\n남은 조건만 채우면 열려요</string>
     <string name="home_h_unlocked">목표를 채웠어요\n이제 마음껏 열어도 돼요</string>
     <string name="home_h_allowed">%1$s까지\n잠시 열어 뒀어요</string>
@@ -366,11 +369,14 @@
     <string name="lock_h_steps">%1$s 더 걸으면\n바로 열어 드릴게요</string>
     <string name="lock_h_pomodoro">%1$s 더 집중하면\n바로 열어 드릴게요</string>
     <string name="lock_h_sleep">%1$s 충분히 자면\n바로 열어 드릴게요</string>
+    <string name="lock_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="lock_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="lock_bubble_steps">같이 조금만 더 걸어요!</string>
     <string name="lock_bubble_sleep">오늘 밤엔 푹 자요!</string>
     <string name="lock_bubble_pomodoro">잠깐 집중하고 와요!</string>
     <string name="lock_bubble_almost">거의 다 왔어요!</string>
     <string name="lock_bubble_focus">끝나면 바로 열어 드릴게요!</string>
+    <string name="lock_bubble_focus_more">끝날 때까지 제가 지킬게요!</string>
     <string name="lock_focus_title">지금은\n집중하는 시간이에요</string>
     <string name="lock_focus_left">남았어요</string>
     <string name="lock_go_walk">닫고 걸으러 가기</string>

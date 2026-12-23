@@ -242,7 +242,10 @@ data class AppPreferences(
     val healthStepsToday: Int = 0,
     /** 최근 7일의 시간대별 걸음(0시~23시). 기기에만 보관합니다. */
     val hourlySteps: Map<LocalDate, List<Int>> = emptyMap(),
-)
+) {
+    /** [date] 에 기록해 둔 걸음. 감시 서비스가 1분마다 적습니다. 없으면 0. */
+    fun recordedSteps(date: LocalDate): Int = history.firstOrNull { it.date == date }?.steps ?: 0
+}
 
 /**
  * 진행 중인 세션은 종료 시각으로, 멈춘 세션은 남은 시간으로 저장합니다.
@@ -343,4 +346,27 @@ object UnlockEvaluator {
         if (results.isEmpty()) return true
         return if (settings.requireAllConditions) results.all { it } else results.any { it }
     }
+
+    /**
+     * **걸음만 더 채우면** 열리는지. "모두 채워야"에서 수면이나 집중이 함께 모자라면
+     * 걸어도 열리지 않으므로 "걸으면 열려요"라고 말하면 안 됩니다.
+     */
+    fun opensByWalking(settings: LockSettings, stat: DailyStat): Boolean =
+        settings.stepsEnabled &&
+            !isUnlocked(settings, stat) &&
+            isUnlocked(settings, stat.copy(steps = maxOf(stat.steps, settings.stepGoal)))
 }
+
+/** 저녁 산책을 권하는 시간대. 너무 이르면 잔소리, 너무 늦으면 걸을 수 없습니다. */
+private val NUDGE_HOURS = 19..21
+
+/**
+ * 지금 저녁 산책을 권해도 되는지 — 저녁이고, 막는 앱이 있고, **걷기만 하면 열릴 때**.
+ * 집중 세션 중에는 걸어도 열리지 않으니 끝난 뒤에 봅니다. 하루 한 번은 부르는 쪽이
+ * [SettingsRepository.claimWalkNudge] 로 지킵니다.
+ */
+fun shouldNudgeWalk(settings: LockSettings, stat: DailyStat, focusing: Boolean, hour: Int): Boolean =
+    hour in NUDGE_HOURS &&
+        !focusing &&
+        settings.blockedAppIds.isNotEmpty() &&
+        UnlockEvaluator.opensByWalking(settings, stat)

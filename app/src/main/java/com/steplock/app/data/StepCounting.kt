@@ -82,6 +82,10 @@ private fun Long.toStepCount(): Int = coerceIn(0L, Int.MAX_VALUE.toLong()).toInt
  * **더하지 않고 큰 쪽을 씁니다.** 삼성 헬스는 대개 같은 폰의 같은 걸음을 세고 있어서,
  * 더하면 한 번 걸은 걸 두 번 셉니다. 한쪽이 0(센서 없음 · 절전 · 권한 없음)이어도
  * 다른 쪽 값이 그대로 남습니다.
+ *
+ * 오늘 이미 기록해 둔 걸음([recordedToday])보다 작아지지도 않습니다. 앱이나 감시 서비스가
+ * 막 떠서 센서가 첫 값을 주기 전에는 0인데, 그대로 믿으면 목표를 채운 사람도 잠깐 잠기고
+ * "해냈어요"를 다시 듣습니다.
  */
-fun combinedSteps(sensorSteps: Int, healthSteps: Int): Int =
-    maxOf(sensorSteps.coerceAtLeast(0), healthSteps.coerceAtLeast(0))
+fun combinedSteps(sensorSteps: Int, healthSteps: Int, recordedToday: Int = 0): Int =
+    maxOf(sensorSteps, healthSteps, recordedToday).coerceAtLeast(0)
