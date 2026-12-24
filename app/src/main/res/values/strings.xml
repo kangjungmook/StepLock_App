@@ -73,6 +73,9 @@
     <string name="pomodoro_notification_running">%1$s 남았어요. 그동안 잠근 앱은 제가 지킬게요</string>
     <string name="pomodoro_notification_done_title">집중 한 번 끝! 수고했어요</string>
     <string name="pomodoro_notification_done_text">완료한 세션을 홈에 쌓아 뒀어요</string>
+    <string name="pomodoro_notification_done_left">%1$d번 더 하면 오늘 목표를 채워요. 누르면 타이머가 열려요</string>
+    <string name="pomodoro_notification_done_goal">오늘 집중 목표를 다 채웠어요</string>
+    <string name="focus_done_channel_name">집중 끝 알림</string>
 
     <!-- 잠금 감시 알림 -->
     <string name="watch_channel_name">잠금 감시</string>

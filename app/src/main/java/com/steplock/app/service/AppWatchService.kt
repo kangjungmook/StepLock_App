@@ -143,11 +143,13 @@ class AppWatchService : Service() {
 
             // 끝난 집중 세션을 여기서도 집계합니다. 타이머 알림 서비스가 떠 있지 않으면
             // (재부팅 뒤, 시스템이 정리한 뒤) 아무도 세션을 끝내지 않아서 **집중 잠금이
-            // 영영 풀리지 않았습니다.** 알림 서비스가 먼저 끝내며 완료 알림을 보내도록
-            // 몇 초 늦게 봅니다.
+            // 영영 풀리지 않았습니다.** 보통은 알림 서비스가 먼저 끝내도록 몇 초
+            // 늦게 보고, 여기서 집계했으면 완료 알림도 여기서 보냅니다.
             val focusEndsAt = current.pomodoro.endsAt
             if (focusEndsAt != null && now - focusEndsAt > FOCUS_COMPLETE_GRACE_MS) {
-                repository.completePomodoroSession()
+                repository.completePomodoroSession()?.let {
+                    FocusDoneNotifier.notify(this, current.settings, sessionsToday = it)
+                }
             }
 
             // 하루 기록을 여기서도 남깁니다.

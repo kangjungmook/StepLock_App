@@ -472,24 +472,32 @@ class SettingsRepository(context: Context) {
      *
      * **끝난 날**의 몫으로 셉니다. 어제 밤에 끝난 세션을 오늘 아침에 집계하면
      * (폰이 꺼져 있었거나, 백업에서 복원한 경우) 오늘 목표를 하나 거저 채우게 됩니다.
+     *
+     * 집계했으면 오늘 몇 번째인지, 아니면 null 을 돌려줍니다. **값을 받은 쪽이 완료 알림을
+     * 보냅니다**([com.steplock.app.service.FocusDoneNotifier]) — 화면 · 타이머 · 감시 서비스 중
+     * 누가 먼저 집계하든 정확히 한 번 알리게.
      */
-    suspend fun completePomodoroSession() {
+    suspend fun completePomodoroSession(): Int? {
+        var count: Int? = null
         store.edit { prefs ->
             val endsAt = prefs[Keys.pomodoroEndsAt] ?: return@edit
-            if (endsAt > System.currentTimeMillis()) return@edit
+            val now = System.currentTimeMillis()
+            if (endsAt > now) return@edit
             prefs.remove(Keys.pomodoroEndsAt)
             prefs.remove(Keys.pomodoroPausedRemaining)
-            val endedOn = Instant.ofEpochMilli(endsAt).atZone(ZoneId.systemDefault()).toLocalDate()
-            val today = LocalDate.now()
-            if (endedOn != today) return@edit
-            val sameDay = prefs[Keys.pomodoroSessionsDate] == today.toString()
-            prefs[Keys.pomodoroSessionsDate] = today.toString()
-            prefs[Keys.pomodoroSessionsCount] = if (sameDay) {
-                (prefs[Keys.pomodoroSessionsCount] ?: 0) + 1
-            } else {
-                1
+            count = focusCountAfter(
+                endsAt = endsAt,
+                now = now,
+                zone = ZoneId.systemDefault(),
+                countedOn = prefs[Keys.pomodoroSessionsDate],
+                counted = prefs[Keys.pomodoroSessionsCount] ?: 0,
+            )?.also {
+                prefs[Keys.pomodoroSessionsDate] =
+                    Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                prefs[Keys.pomodoroSessionsCount] = it
             }
         }
+        return count
     }
 
     /**

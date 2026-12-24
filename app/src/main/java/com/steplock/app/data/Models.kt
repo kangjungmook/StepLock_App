@@ -1,6 +1,8 @@
 package com.steplock.app.data
 
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /**
@@ -312,6 +314,23 @@ object Pomodoro {
     const val SESSION_MINUTES = 25
     const val SESSION_MS = SESSION_MINUTES * 60_000L
 }
+
+/**
+ * [endsAt] 에 끝난 세션을 지금 집계하면 오늘 몇 번째가 되는지. 셀 수 없으면 null —
+ * 아직 안 끝났거나, **어제 끝난 세션**(폰이 꺼져 있었거나 백업에서 복원)이라 오늘 몫이 아닐 때.
+ *
+ * @param countedOn 지금까지 센 횟수가 어느 날의 것인지(ISO). 오늘이 아니면 1부터 셉니다.
+ */
+fun focusCountAfter(endsAt: Long, now: Long, zone: ZoneId, countedOn: String?, counted: Int): Int? {
+    if (endsAt > now) return null
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    if (Instant.ofEpochMilli(endsAt).atZone(zone).toLocalDate() != today) return null
+    return if (countedOn == today.toString()) counted + 1 else 1
+}
+
+/** 오늘 집중 목표까지 남은 횟수. 집중 조건을 꺼 두었으면 목표가 없으니 null. */
+fun focusSessionsLeft(settings: LockSettings, sessionsToday: Int): Int? =
+    if (settings.pomodoroEnabled) (settings.pomodoroGoal - sessionsToday).coerceAtLeast(0) else null
 
 /**
  * 잠금이 **걸려 있는지** — 잠글 앱을 하나 이상 골랐고 해제 조건도 하나 이상 켰을 때.
