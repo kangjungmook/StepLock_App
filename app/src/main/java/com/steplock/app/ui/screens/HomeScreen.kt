@@ -64,6 +64,7 @@ import com.steplock.app.ui.util.formatThousands
 import com.steplock.app.ui.util.goalText
 import com.steplock.app.ui.util.icon
 import com.steplock.app.ui.util.isAchieved
+import com.steplock.app.ui.util.opensAlone
 import com.steplock.app.ui.util.minutesLabel
 import com.steplock.app.ui.util.primaryCondition
 import com.steplock.app.ui.util.progress
@@ -400,12 +401,12 @@ private fun lockedHeadline(hero: UnlockCondition, stat: DailyStat, settings: Loc
         stringResource(R.string.home_big_almost),
     )
     hero == UnlockCondition.Steps -> emphasized(
-        stringResource(R.string.home_h_steps),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.home_h_steps else R.string.home_h_steps_more),
         stringResource(R.string.unit_steps, (settings.stepGoal - stat.steps).coerceAtLeast(0).formatThousands()),
     )
     // 지금 당장 채울 수 없는 조건이라 숫자로 재촉하지 않습니다.
     hero == UnlockCondition.Sleep -> emphasized(
-        stringResource(R.string.home_h_sleep),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.home_h_sleep else R.string.home_h_sleep_more),
         stringResource(R.string.home_big_sleep),
     )
     else -> emphasized(
