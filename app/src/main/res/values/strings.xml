@@ -6,7 +6,7 @@
     <!-- 공통 -->
     <string name="action_back">뒤로 가기</string>
     <string name="unit_steps">%1$s걸음</string>
-    <string name="unit_sessions">%1$d회</string>
+    <string name="unit_sessions_average">%1$.1f회</string>
     <string name="duration_hours">%1$d시간</string>
     <string name="duration_hours_half">%1$d시간 30분</string>
     <string name="duration_hours_minutes">%1$d시간 %2$d분</string>
@@ -277,6 +277,8 @@
     <string name="home_app_blocked_none_today">오늘 안 열어 봄</string>
     <string name="stats_calendar_title">최근 %1$d일</string>
     <string name="stats_average_title">하루 평균</string>
+    <string name="stats_average_note">오늘과 기록이 없는 날은 빼고 평균 냈어요.</string>
+    <string name="stats_average_note_today">지금은 오늘 기록뿐이에요. 내일부터 지난 날의 평균을 보여 드려요.</string>
     <string name="stats_row_usage">잠근 앱 사용</string>
     <string name="stats_row_locked">잠겨 있던 시간</string>
     <string name="stats_day_done">채움</string>
