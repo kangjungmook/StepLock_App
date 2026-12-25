@@ -69,8 +69,9 @@ class PomodoroService : Service() {
                 state.endsAt != null -> {
                     val remaining = state.endsAt - System.currentTimeMillis()
                     if (remaining <= 0) {
-                        repository.completePomodoroSession()
-                        notifySessionDone()
+                        repository.completePomodoroSession()?.let {
+                            FocusDoneNotifier.notify(this, preferences.value.settings, sessionsToday = it)
+                        }
                         stopSelf()
                         return
                     }
@@ -117,20 +118,6 @@ class PomodoroService : Service() {
         notificationManager()?.notify(NOTIFICATION_ID, buildNotification(title, text, ongoing = true))
     }
 
-    private fun notifySessionDone() {
-        notificationManager()?.notify(
-            DONE_NOTIFICATION_ID,
-            Notification.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_steplock)
-                .setSubText(getString(R.string.mascot_name))
-                .setContentTitle(getString(R.string.pomodoro_notification_done_title))
-                .setContentText(getString(R.string.pomodoro_notification_done_text))
-                .setContentIntent(openAppIntent())
-                .setAutoCancel(true)
-                .build(),
-        )
-    }
-
     /**
      * 알림 문구는 스텝이가 말하는 투로 씁니다. 머리글에 이름(subText)을 붙여서,
      * 앱 이름 옆에 "스텝이"가 보이고 누구의 말인지 따로 설명하지 않아도 됩니다.
@@ -160,7 +147,6 @@ class PomodoroService : Service() {
     companion object {
         private const val CHANNEL_ID = "steplock_pomodoro"
         private const val NOTIFICATION_ID = 31
-        private const val DONE_NOTIFICATION_ID = 32
         private const val TICK_MS = 500L
         private const val IDLE_GRACE_MS = 3_000L
 

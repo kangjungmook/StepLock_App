@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.steplock.app.R
 import com.steplock.app.data.DailyStat
 import com.steplock.app.data.LockSettings
+import com.steplock.app.data.UnlockEvaluator
 import com.steplock.app.ui.components.SlIcons
 
 /**
@@ -40,6 +41,21 @@ fun UnlockCondition.progress(stat: DailyStat, settings: LockSettings): Float = w
 
 fun UnlockCondition.isAchieved(stat: DailyStat, settings: LockSettings): Boolean =
     progress(stat, settings) >= 1f
+
+/**
+ * 이 조건 하나만 마저 채우면 열리는지. "모두 채워야"에서 다른 조건도 모자라면 false —
+ * 그때는 "걸으면 열려요"가 아니라 남은 조건도 있다고 말해야 합니다.
+ */
+fun UnlockCondition.opensAlone(stat: DailyStat, settings: LockSettings): Boolean = UnlockEvaluator.isUnlocked(
+    settings,
+    when (this) {
+        UnlockCondition.Steps -> stat.copy(steps = maxOf(stat.steps, settings.stepGoal))
+        UnlockCondition.Sleep ->
+            stat.copy(sleepMinutes = maxOf(stat.sleepMinutes, sleepGoalMinutes(settings.sleepGoalHours)))
+        UnlockCondition.Pomodoro ->
+            stat.copy(pomodoroSessions = maxOf(stat.pomodoroSessions, settings.pomodoroGoal))
+    },
+)
 
 /** 지금까지 채운 만큼 — "5,240걸음", "6시간 40분", "2번 했어요". */
 @Composable

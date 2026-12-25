@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
  * 잠금이 걸려 있는지([isLocking])와 집중 세션을 저절로 시작할지([shouldAutoStartFocus]).
@@ -73,5 +75,39 @@ class FocusRulesTest {
         val running = PomodoroState(endsAt = 1_000_000L + Pomodoro.SESSION_MS)
         assertEquals(1_000_000L, running.startedAt)
         assertEquals(null, PomodoroState().startedAt)
+    }
+
+    private val seoul = ZoneId.of("Asia/Seoul")
+
+    private fun at(text: String): Long = LocalDateTime.parse(text).atZone(seoul).toInstant().toEpochMilli()
+
+    @Test
+    fun `끝난 세션은 오늘 횟수에 하나를 더한다`() {
+        val end = at("2026-12-24T20:00:00")
+        assertEquals(1, focusCountAfter(end, end, seoul, countedOn = null, counted = 0))
+        assertEquals(3, focusCountAfter(end, end + 500, seoul, countedOn = "2026-12-24", counted = 2))
+        // 어제 세던 횟수는 이어 가지 않습니다.
+        assertEquals(1, focusCountAfter(end, end, seoul, countedOn = "2026-12-23", counted = 2))
+    }
+
+    @Test
+    fun `자정을 넘겨 끝난 세션은 끝난 날의 몫이다`() {
+        val end = at("2026-12-25T00:10:00")
+        assertEquals(1, focusCountAfter(end, end, seoul, countedOn = "2026-12-24", counted = 2))
+    }
+
+    @Test
+    fun `아직 안 끝났거나 어제 끝난 세션은 세지 않는다`() {
+        val end = at("2026-12-24T23:50:00")
+        assertEquals(null, focusCountAfter(end, end - 1, seoul, countedOn = "2026-12-24", counted = 2))
+        assertEquals(null, focusCountAfter(end, at("2026-12-25T08:00:00"), seoul, countedOn = null, counted = 0))
+    }
+
+    @Test
+    fun `완료 알림에 적을 남은 횟수`() {
+        assertEquals(2, focusSessionsLeft(locked, sessionsToday = 1))
+        assertEquals(0, focusSessionsLeft(locked, sessionsToday = 3))
+        assertEquals(0, focusSessionsLeft(locked, sessionsToday = 5))
+        assertEquals(null, focusSessionsLeft(locked.copy(pomodoroEnabled = false), sessionsToday = 1))
     }
 }

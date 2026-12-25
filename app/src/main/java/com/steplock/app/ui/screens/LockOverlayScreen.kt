@@ -21,6 +21,7 @@ import com.steplock.app.data.DailyStat
 import com.steplock.app.data.LockSettings
 import com.steplock.app.data.SampleData
 import com.steplock.app.data.TemporaryAllow
+import com.steplock.app.data.UnlockEvaluator
 import com.steplock.app.data.minutesToWalk
 import com.steplock.app.ui.components.ConditionProgressRow
 import com.steplock.app.ui.components.GhostButton
@@ -44,6 +45,7 @@ import com.steplock.app.ui.util.formatCountdown
 import com.steplock.app.ui.util.formatThousands
 import com.steplock.app.ui.util.goalText
 import com.steplock.app.ui.util.isAchieved
+import com.steplock.app.ui.util.opensAlone
 import com.steplock.app.ui.util.minutesLabel
 import com.steplock.app.ui.util.primaryCondition
 import com.steplock.app.ui.util.progress
@@ -90,6 +92,9 @@ fun LockOverlayScreen(
     val focusRemaining = rememberRemaining(focusEndsAt)
     val hero = primaryCondition(settings)
     val heroDone = hero.isAchieved(stat, settings)
+    // 이번 세션이 끝나면 정말 열리는지. 세션이 더 남았거나 다른 조건이 모자라면 아닙니다.
+    val opensAfterFocus =
+        UnlockEvaluator.isUnlocked(settings, stat.copy(pomodoroSessions = stat.pomodoroSessions + 1))
 
     BoxWithConstraints(
         modifier = modifier
@@ -102,7 +107,8 @@ fun LockOverlayScreen(
             LockScene(
                 bubble = stringResource(
                     when {
-                        focusing -> R.string.lock_bubble_focus
+                        focusing && opensAfterFocus -> R.string.lock_bubble_focus
+                        focusing -> R.string.lock_bubble_focus_more
                         heroDone -> R.string.lock_bubble_almost
                         hero == UnlockCondition.Steps -> R.string.lock_bubble_steps
                         hero == UnlockCondition.Sleep -> R.string.lock_bubble_sleep
@@ -304,12 +310,12 @@ private fun timeLeftText(stepsLeft: Int): String {
 private fun lockHeadline(hero: UnlockCondition, stat: DailyStat, settings: LockSettings): AnnotatedString = when {
     hero.isAchieved(stat, settings) -> AnnotatedString(stringResource(R.string.lock_remaining_done))
     hero == UnlockCondition.Steps -> emphasized(
-        stringResource(R.string.lock_h_steps),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.lock_h_steps else R.string.lock_h_steps_more),
         stringResource(R.string.unit_steps, (settings.stepGoal - stat.steps).coerceAtLeast(0).formatThousands()),
     )
     // 지금 당장 채울 수 없는 조건이라 숫자로 재촉하지 않습니다.
     hero == UnlockCondition.Sleep -> emphasized(
-        stringResource(R.string.lock_h_sleep),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.lock_h_sleep else R.string.lock_h_sleep_more),
         stringResource(R.string.home_big_sleep),
     )
     else -> emphasized(

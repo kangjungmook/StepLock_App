@@ -139,6 +139,8 @@ class SettingsRepository(context: Context) {
         val usageDate = stringPreferencesKey("usage_date")
         /** `패키지=밀리초` 한 줄씩. */
         val usageMs = stringSetPreferencesKey("usage_ms")
+        /** 저녁 산책을 마지막으로 권한 날(ISO). */
+        val walkNudgeDate = stringPreferencesKey("walk_nudge_date")
         val lockedDate = stringPreferencesKey("locked_date")
         val lockedSeconds = longPreferencesKey("locked_seconds")
         val settingsUpdatedAt = longPreferencesKey("settings_updated_at")
@@ -450,28 +452,52 @@ class SettingsRepository(context: Context) {
     }
 
     /**
+     * 저녁 산책 알림을 [date] 몫으로 맡습니다. 그날 처음이면 true.
+     *
+     * 저장소에 적습니다. 전에는 감시 서비스가 기억만 하고 있어서, 시스템이 서비스를
+     * 정리했다 다시 띄울 때마다 같은 저녁에 또 권했습니다.
+     */
+    suspend fun claimWalkNudge(date: LocalDate): Boolean {
+        var first = false
+        store.edit { prefs ->
+            if (prefs[Keys.walkNudgeDate] == date.toString()) return@edit
+            prefs[Keys.walkNudgeDate] = date.toString()
+            first = true
+        }
+        return first
+    }
+
+    /**
      * 끝난 세션을 한 번 집계합니다 — 화면과 서비스가 동시에 불러도 중복되지 않게.
      *
      * **끝난 날**의 몫으로 셉니다. 어제 밤에 끝난 세션을 오늘 아침에 집계하면
      * (폰이 꺼져 있었거나, 백업에서 복원한 경우) 오늘 목표를 하나 거저 채우게 됩니다.
+     *
+     * 집계했으면 오늘 몇 번째인지, 아니면 null 을 돌려줍니다. **값을 받은 쪽이 완료 알림을
+     * 보냅니다**([com.steplock.app.service.FocusDoneNotifier]) — 화면 · 타이머 · 감시 서비스 중
+     * 누가 먼저 집계하든 정확히 한 번 알리게.
      */
-    suspend fun completePomodoroSession() {
+    suspend fun completePomodoroSession(): Int? {
+        var count: Int? = null
         store.edit { prefs ->
             val endsAt = prefs[Keys.pomodoroEndsAt] ?: return@edit
-            if (endsAt > System.currentTimeMillis()) return@edit
+            val now = System.currentTimeMillis()
+            if (endsAt > now) return@edit
             prefs.remove(Keys.pomodoroEndsAt)
             prefs.remove(Keys.pomodoroPausedRemaining)
-            val endedOn = Instant.ofEpochMilli(endsAt).atZone(ZoneId.systemDefault()).toLocalDate()
-            val today = LocalDate.now()
-            if (endedOn != today) return@edit
-            val sameDay = prefs[Keys.pomodoroSessionsDate] == today.toString()
-            prefs[Keys.pomodoroSessionsDate] = today.toString()
-            prefs[Keys.pomodoroSessionsCount] = if (sameDay) {
-                (prefs[Keys.pomodoroSessionsCount] ?: 0) + 1
-            } else {
-                1
+            count = focusCountAfter(
+                endsAt = endsAt,
+                now = now,
+                zone = ZoneId.systemDefault(),
+                countedOn = prefs[Keys.pomodoroSessionsDate],
+                counted = prefs[Keys.pomodoroSessionsCount] ?: 0,
+            )?.also {
+                prefs[Keys.pomodoroSessionsDate] =
+                    Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                prefs[Keys.pomodoroSessionsCount] = it
             }
         }
+        return count
     }
 
     /**

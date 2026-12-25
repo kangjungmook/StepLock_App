@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +42,9 @@ import com.steplock.app.data.DailyStat
 import com.steplock.app.data.LockSettings
 import com.steplock.app.data.SampleData
 import com.steplock.app.data.UnlockEvaluator
+import com.steplock.app.data.comparableLastWeek
+import com.steplock.app.data.hasAnything
+import com.steplock.app.data.statAverages
 import com.steplock.app.data.estimateWalk
 import com.steplock.app.ui.components.BottomNavBar
 import com.steplock.app.ui.components.HourlyBars
@@ -392,7 +396,7 @@ private fun hourName(hour: Int): String = stringResource(
 @Composable
 private fun WeekTab(days: List<DailyStat>, settings: LockSettings) {
     val thisWeek = days.takeLast(7)
-    val lastWeek = days.dropLast(7).takeLast(7)
+    val lastWeek = comparableLastWeek(days)
     val thisSum = thisWeek.sumOf { it.steps }
     val hero = primaryCondition(settings)
     // 걸음을 세지 않는 주에는 막대가 켠 조건의 달성률이 됩니다.
@@ -402,7 +406,7 @@ private fun WeekTab(days: List<DailyStat>, settings: LockSettings) {
             stringResource(R.string.stats_h_month),
             stringResource(R.string.stats_h_days, thisWeek.count { UnlockEvaluator.isUnlocked(settings, it) }),
         )
-    } else if (lastWeek.size == 7 && lastWeek.any { it.steps > 0 }) {
+    } else if (lastWeek != null) {
         val diff = thisSum - lastWeek.sumOf { it.steps }
         emphasized(
             stringResource(if (diff >= 0) R.string.stats_h_week_more else R.string.stats_h_week_less),
@@ -655,9 +659,11 @@ private fun DayCell(
 
 // ── 함께 쓰는 줄 ──────────────────────────────────────────────────────────
 
-/** 하루 평균 — 아이콘 · 이름 · 값 한 줄씩. */
+/** 하루 평균 — 아이콘 · 이름 · 값 한 줄씩. 어떤 날로 나누는지는 [statAverages] 에 있습니다. */
 @Composable
 private fun Averages(title: String, days: List<DailyStat>, settings: LockSettings) {
+    val average = remember(days) { statAverages(days) }
+    val none = stringResource(R.string.stats_day_empty)
     Inset(Modifier.padding(top = 24.dp)) {
         SectionLabel(text = title)
         Spacer(Modifier.height(8.dp))
@@ -665,35 +671,41 @@ private fun Averages(title: String, days: List<DailyStat>, settings: LockSetting
             ValueRow(
                 SlIcons.Steps,
                 stringResource(R.string.condition_steps),
-                stringResource(R.string.unit_steps, days.average { it.steps }.formatThousands()),
+                average.steps?.let { stringResource(R.string.unit_steps, it.formatThousands()) } ?: none,
             )
         }
         if (settings.sleepEnabled) {
             ValueRow(
                 SlIcons.Moon,
                 stringResource(R.string.condition_sleep),
-                durationLabel(days.average { it.sleepMinutes }),
+                average.sleepMinutes?.let { durationLabel(it) } ?: none,
             )
         }
         if (settings.pomodoroEnabled) {
             ValueRow(
                 SlIcons.Timer,
                 stringResource(R.string.condition_pomodoro),
-                stringResource(R.string.unit_sessions, days.average { it.pomodoroSessions }),
+                average.sessions?.let { stringResource(R.string.unit_sessions_average, it) } ?: none,
             )
         }
         ValueRow(
             SlIcons.Eye,
             stringResource(R.string.stats_row_usage),
-            minutesLabel(days.average { it.blockedUsageMinutes }),
+            average.blockedUsageMinutes?.let { minutesLabel(it) } ?: none,
         )
         ValueRow(
             SlIcons.Lock,
             stringResource(R.string.stats_row_locked),
-            minutesLabel(days.average { it.lockedMinutes }),
+            average.lockedMinutes?.let { minutesLabel(it) } ?: none,
         )
         Spacer(Modifier.height(8.dp))
-        UsageNote()
+        Text(
+            text = stringResource(
+                if (average.todayOnly) R.string.stats_average_note_today else R.string.stats_average_note,
+            ),
+            style = SlText.Caption,
+            color = SlColor.TextTertiary,
+        )
     }
 }
 
@@ -732,13 +744,6 @@ private fun DailyStat.stateRes(done: Boolean): Int = when {
     !hasAnything -> R.string.stats_day_empty
     else -> R.string.stats_day_not
 }
-
-private val DailyStat.hasAnything: Boolean
-    get() = steps > 0 || sleepMinutes > 0 || pomodoroSessions > 0 ||
-        blockedUsageMinutes > 0 || lockedMinutes > 0
-
-private inline fun List<DailyStat>.average(value: (DailyStat) -> Int): Int =
-    if (isEmpty()) 0 else sumOf(value) / size
 
 @Preview(widthDp = 412, heightDp = 892)
 @Composable
