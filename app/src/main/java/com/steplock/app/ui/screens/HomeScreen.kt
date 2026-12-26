@@ -64,6 +64,7 @@ import com.steplock.app.ui.util.formatThousands
 import com.steplock.app.ui.util.goalText
 import com.steplock.app.ui.util.icon
 import com.steplock.app.ui.util.isAchieved
+import com.steplock.app.ui.util.opensAlone
 import com.steplock.app.ui.util.minutesLabel
 import com.steplock.app.ui.util.primaryCondition
 import com.steplock.app.ui.util.progress
@@ -100,7 +101,7 @@ fun HomeScreen(
     onWarningClick: () -> Unit,
     modifier: Modifier = Modifier,
     /**
-     * 고장은 아니지만 해 두면 좋은 일(삼성 헬스 걸음 연결 · 배터리 제한 풀기). 경고보다
+     * 고장은 아니지만 해 두면 좋은 일(삼성 헬스 걸음 연결 · 배터리 제한 풀기 · 알림 켜기). 경고보다
      * 조용하게, 경고가 없을 때만 보입니다. 없으면 null.
      */
     hintTitle: String? = null,
@@ -400,12 +401,12 @@ private fun lockedHeadline(hero: UnlockCondition, stat: DailyStat, settings: Loc
         stringResource(R.string.home_big_almost),
     )
     hero == UnlockCondition.Steps -> emphasized(
-        stringResource(R.string.home_h_steps),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.home_h_steps else R.string.home_h_steps_more),
         stringResource(R.string.unit_steps, (settings.stepGoal - stat.steps).coerceAtLeast(0).formatThousands()),
     )
     // 지금 당장 채울 수 없는 조건이라 숫자로 재촉하지 않습니다.
     hero == UnlockCondition.Sleep -> emphasized(
-        stringResource(R.string.home_h_sleep),
+        stringResource(if (hero.opensAlone(stat, settings)) R.string.home_h_sleep else R.string.home_h_sleep_more),
         stringResource(R.string.home_big_sleep),
     )
     else -> emphasized(

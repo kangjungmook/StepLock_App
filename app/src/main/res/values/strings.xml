@@ -6,7 +6,7 @@
     <!-- 공통 -->
     <string name="action_back">뒤로 가기</string>
     <string name="unit_steps">%1$s걸음</string>
-    <string name="unit_sessions">%1$d회</string>
+    <string name="unit_sessions_average">%1$.1f회</string>
     <string name="duration_hours">%1$d시간</string>
     <string name="duration_hours_half">%1$d시간 30분</string>
     <string name="duration_hours_minutes">%1$d시간 %2$d분</string>
@@ -73,6 +73,9 @@
     <string name="pomodoro_notification_running">%1$s 남았어요. 그동안 잠근 앱은 제가 지킬게요</string>
     <string name="pomodoro_notification_done_title">집중 한 번 끝! 수고했어요</string>
     <string name="pomodoro_notification_done_text">완료한 세션을 홈에 쌓아 뒀어요</string>
+    <string name="pomodoro_notification_done_left">%1$d번 더 하면 오늘 목표를 채워요. 누르면 타이머가 열려요</string>
+    <string name="pomodoro_notification_done_goal">오늘 집중 목표를 다 채웠어요</string>
+    <string name="focus_done_channel_name">집중 끝 알림</string>
 
     <!-- 잠금 감시 알림 -->
     <string name="watch_channel_name">잠금 감시</string>
@@ -128,6 +131,8 @@
     <string name="home_hint_health_desc">폰 센서가 걸음을 못 세도 삼성 헬스가 센 걸음으로 잠금이 풀려요. 누르면 걸음 읽기를 허용하는 화면이 열려요.</string>
     <string name="home_hint_battery_title">잠금이 멈추지 않게 배터리 제한을 풀어 주세요</string>
     <string name="home_hint_battery_desc">갤럭시는 오래 안 연 앱을 재워서 잠금과 걸음 세기가 멈출 수 있어요. 앱 정보 → 배터리 → \'제한 없음\'을 골라 주세요.</string>
+    <string name="home_hint_notifications_title">잠금이 풀리면 알려 드릴까요?</string>
+    <string name="home_hint_notifications_desc">지금은 알림이 꺼져 있어서 조건을 채워도, 집중이 끝나도 알려 드리지 못해요. 눌러서 켜 주세요.</string>
     <string name="health_steps_permission_denied">걸음 읽기를 허용하지 않아 폰 센서 걸음만 셀게요</string>
     <string name="home_step_sensor_health_silent_desc">폰 센서가 걸음을 못 세고, 삼성 헬스 걸음도 아직 들어오지 않았어요. 삼성 헬스 → 설정 → Health Connect에서 걸음 보내기를 켜 주세요.</string>
     <string name="home_step_sensor_title">이 폰에서는 걸음을 셀 수 없어요</string>
@@ -181,7 +186,7 @@
     -->
     <string name="settings_section_relax">마음이 바뀔 때</string>
     <string name="settings_relax_title">조건을 느슨하게 바꾸면</string>
-    <string name="settings_relax_desc">목표를 낮추거나 조건을 끄면 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
+    <string name="settings_relax_desc">목표를 낮추는 것처럼 앱이 더 쉽게 열리는 변경은 이만큼 기다린 뒤 적용됩니다. 엄하게 바꾸는 건 언제나 바로 적용돼요.</string>
     <string name="settings_relax_immediate">바로</string>
     <string name="settings_relax_next_day">내일부터</string>
     <string name="settings_relax_three_days">3일 뒤</string>
@@ -274,6 +279,8 @@
     <string name="home_app_blocked_none_today">오늘 안 열어 봄</string>
     <string name="stats_calendar_title">최근 %1$d일</string>
     <string name="stats_average_title">하루 평균</string>
+    <string name="stats_average_note">오늘과 기록이 없는 날은 빼고 평균 냈어요.</string>
+    <string name="stats_average_note_today">지금은 오늘 기록뿐이에요. 내일부터 지난 날의 평균을 보여 드려요.</string>
     <string name="stats_row_usage">잠근 앱 사용</string>
     <string name="stats_row_locked">잠겨 있던 시간</string>
     <string name="stats_day_done">채움</string>
@@ -293,7 +300,7 @@
     <string name="rule_sheet_sleep">최소 수면 시간</string>
     <string name="rule_sheet_pomodoro">집중 세션 목표</string>
     <string name="rule_sheet_on">이 조건 쓰기</string>
-    <string name="rule_sheet_note">높이면 바로, 낮추거나 끄면 대기 기간 뒤에 적용돼요.</string>
+    <string name="rule_sheet_note">앱이 더 쉽게 열리는 변경은 대기 기간 뒤에 적용돼요.</string>
     <string name="rule_sheet_close">잠금 규칙으로 돌아가기</string>
     <string name="rule_steps_or">" 걷거나"</string>
     <string name="rule_steps_and">" 걷고"</string>
@@ -351,6 +358,9 @@
     <string name="home_h_steps">%1$s 더 걸으면\n앱이 열려요</string>
     <string name="home_h_pomodoro">%1$s 더 집중하면\n앱이 열려요</string>
     <string name="home_h_sleep">%1$s 충분히 자면\n앱이 열려요</string>
+    <!-- "모두 채워야"에서 다른 조건도 남았을 때. 이 조건만으로는 열리지 않습니다. -->
+    <string name="home_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="home_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="home_h_almost">%1$s 왔어요\n남은 조건만 채우면 열려요</string>
     <string name="home_h_unlocked">목표를 채웠어요\n이제 마음껏 열어도 돼요</string>
     <string name="home_h_allowed">%1$s까지\n잠시 열어 뒀어요</string>
@@ -366,11 +376,14 @@
     <string name="lock_h_steps">%1$s 더 걸으면\n바로 열어 드릴게요</string>
     <string name="lock_h_pomodoro">%1$s 더 집중하면\n바로 열어 드릴게요</string>
     <string name="lock_h_sleep">%1$s 충분히 자면\n바로 열어 드릴게요</string>
+    <string name="lock_h_steps_more">%1$s 더 걷고\n남은 조건도 채우면 열려요</string>
+    <string name="lock_h_sleep_more">%1$s 충분히 자고\n남은 조건도 채우면 열려요</string>
     <string name="lock_bubble_steps">같이 조금만 더 걸어요!</string>
     <string name="lock_bubble_sleep">오늘 밤엔 푹 자요!</string>
     <string name="lock_bubble_pomodoro">잠깐 집중하고 와요!</string>
     <string name="lock_bubble_almost">거의 다 왔어요!</string>
     <string name="lock_bubble_focus">끝나면 바로 열어 드릴게요!</string>
+    <string name="lock_bubble_focus_more">끝날 때까지 제가 지킬게요!</string>
     <string name="lock_focus_title">지금은\n집중하는 시간이에요</string>
     <string name="lock_focus_left">남았어요</string>
     <string name="lock_go_walk">닫고 걸으러 가기</string>

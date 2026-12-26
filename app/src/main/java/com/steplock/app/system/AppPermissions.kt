@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.steplock.app.R
 import com.steplock.app.data.hasActivityRecognitionPermission
@@ -69,6 +70,19 @@ object AppPermissions {
         } else {
             true
         }
+
+    /**
+     * 알림이 실제로 보이는 상태인지. [hasNotifications] 는 권한만 보지만, Android 12 이하에서는
+     * 권한이 없어도 폰 설정에서 앱 알림을 끌 수 있어서 홈 안내는 이쪽을 씁니다.
+     */
+    fun areNotificationsOn(context: Context): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    /** 스텝락의 알림 설정. 여기서 스위치 하나로 켤 수 있습니다. */
+    fun notificationSettings(context: Context): Intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * 대화상자 하나로 함께 물을 수 있는 런타임 권한들.

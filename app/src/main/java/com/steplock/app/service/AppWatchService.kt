@@ -29,6 +29,7 @@ import com.steplock.app.data.StepTracker
 import com.steplock.app.data.stepSensorState
 import com.steplock.app.data.UnlockEvaluator
 import com.steplock.app.data.hasActivityRecognitionPermission
+import com.steplock.app.data.shouldNudgeWalk
 import com.steplock.app.system.ForceStopCheck
 import com.steplock.app.system.ShortFormAccess
 import com.steplock.app.ui.LockActivity
@@ -90,7 +91,9 @@ class AppWatchService : Service() {
         // 이미 열린 상태면 알리지 않습니다 — 재시작할 때마다 "열렸어요"가 뜨면 안 됩니다.
         var sawLocked = false
         var sawLockedOn: LocalDate? = null
+        // 오늘 이미 권했는지 매초 저장소에 묻지 않으려는 기억. 진짜 기록은 저장소에 있습니다.
         var nudgedOn: LocalDate? = null
+        val startedAt = System.currentTimeMillis()
         val usageReader = AppUsageReader(this)
         val foregroundTracker = ForegroundTracker(usageStats)
         // 잠금이 걸려 있던 시간. 1초마다 쌓아 두었다가 기록할 때 한꺼번에 씁니다.
@@ -131,6 +134,8 @@ class AppWatchService : Service() {
                 steps = combinedSteps(
                     sensorSteps = steps.value.takeIf { it.date == today }?.steps ?: 0,
                     healthSteps = current.healthStepsToday,
+                    // 막 떠서 센서 값이 오기 전에는 0입니다. 기록해 둔 걸음에서 이어 갑니다.
+                    recordedToday = current.recordedSteps(today),
                 ),
                 sleepMinutes = current.sleepMinutesToday,
                 pomodoroSessions = current.pomodoro.sessionsToday,
@@ -138,11 +143,13 @@ class AppWatchService : Service() {
 
             // 끝난 집중 세션을 여기서도 집계합니다. 타이머 알림 서비스가 떠 있지 않으면
             // (재부팅 뒤, 시스템이 정리한 뒤) 아무도 세션을 끝내지 않아서 **집중 잠금이
-            // 영영 풀리지 않았습니다.** 알림 서비스가 먼저 끝내며 완료 알림을 보내도록
-            // 몇 초 늦게 봅니다.
+            // 영영 풀리지 않았습니다.** 보통은 알림 서비스가 먼저 끝내도록 몇 초
+            // 늦게 보고, 여기서 집계했으면 완료 알림도 여기서 보냅니다.
             val focusEndsAt = current.pomodoro.endsAt
             if (focusEndsAt != null && now - focusEndsAt > FOCUS_COMPLETE_GRACE_MS) {
-                repository.completePomodoroSession()
+                repository.completePomodoroSession()?.let {
+                    FocusDoneNotifier.notify(this, current.settings, sessionsToday = it)
+                }
             }
 
             // 하루 기록을 여기서도 남깁니다.
@@ -210,17 +217,19 @@ class AppWatchService : Service() {
                 }
             }
 
-            // 저녁 산책 응원 — 하루 한 번, 저녁에 걸음만 모자라 잠겨 있을 때.
+            // 저녁 산책 응원 — 하루 한 번, 저녁에 걸음만 모자라 잠겨 있을 때([shouldNudgeWalk]).
             // 잠긴 걸 알게 되는 건 보통 앱을 열었을 때라 이미 늦습니다. 아직 걸을
             // 시간이 남았을 때 한 번 알려 줍니다. 걸음 권한이 없으면 0보가 진짜인지
             // 알 수 없어 보내지 않습니다.
-            val hour = LocalTime.now().hour
             if (nudgedOn != stat.date &&
-                hour in NUDGE_HOURS &&
-                !unlockedNow &&
-                current.settings.blockedAppIds.isNotEmpty() &&
-                current.settings.stepsEnabled &&
-                stat.steps < current.settings.stepGoal &&
+                // 서비스가 막 떠서 센서가 첫 값을 주기 전에는 남은 걸음이 틀릴 수 있습니다.
+                now - startedAt > NUDGE_WARMUP_MS &&
+                shouldNudgeWalk(
+                    settings = current.settings,
+                    stat = stat,
+                    focusing = current.pomodoro.isRunning,
+                    hour = LocalTime.now().hour,
+                ) &&
                 // 걸음을 셀 수 없는 기기에서는 0보가 진짜가 아니라 권하지 않습니다.
                 // 삼성 헬스 걸음이 들어오고 있으면 센서가 없어도 숫자는 진짜입니다.
                 (
@@ -229,7 +238,9 @@ class AppWatchService : Service() {
                     )
             ) {
                 nudgedOn = stat.date
-                notifyEveningWalk(current.settings.stepGoal - stat.steps)
+                if (repository.claimWalkNudge(stat.date)) {
+                    notifyEveningWalk(current.settings.stepGoal - stat.steps)
+                }
             }
 
             // 고른 앱의 패키지 이름을 그대로 비교합니다. 예전에는 코드에 박아 둔
@@ -403,8 +414,8 @@ class AppWatchService : Service() {
         private const val NUDGE_CHANNEL_ID = "steplock_nudge"
         private const val NUDGE_NOTIFICATION_ID = 23
 
-        /** 저녁 산책을 권하는 시간대. 너무 이르면 잔소리, 너무 늦으면 걸을 수 없습니다. */
-        private val NUDGE_HOURS = 19..21
+        /** 서비스가 뜬 뒤 걸음 센서의 첫 값을 기다리는 시간. */
+        private const val NUDGE_WARMUP_MS = 30_000L
         private const val POLL_INTERVAL_MS = 1_000L
         private const val SLEEP_REFRESH_MS = 10 * 60_000L
 

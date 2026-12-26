@@ -27,6 +27,7 @@ import com.steplock.app.data.SyncRepository
 import com.steplock.app.data.ThemeMode
 import com.steplock.app.data.combinedSteps
 import com.steplock.app.data.currentDates
+import com.steplock.app.service.FocusDoneNotifier
 import com.steplock.app.service.PomodoroService
 import com.steplock.app.ui.components.SocialProvider
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -153,6 +154,8 @@ class StepLockViewModel(
     private val usageReader: AppUsageReader,
     /** 타이머 알림 서비스를 띄웁니다. 세션을 시작한 쪽이 부릅니다. */
     private val startFocusService: () -> Unit,
+    /** 집중 세션을 집계했을 때 부릅니다. 넘기는 값은 설정과 오늘 끝낸 횟수. */
+    private val notifyFocusDone: (LockSettings, Int) -> Unit,
 ) : ViewModel() {
 
     /**
@@ -199,6 +202,7 @@ class StepLockViewModel(
                 steps = combinedSteps(
                     sensorSteps = daySteps.steps.takeIf { daySteps.date == date } ?: 0,
                     healthSteps = prefs.healthStepsToday,
+                    recordedToday = prefs.recordedSteps(date),
                 ),
                 sleepMinutes = prefs.sleepMinutesToday,
                 pomodoroSessions = prefs.pomodoro.sessionsToday,
@@ -295,10 +299,11 @@ class StepLockViewModel(
 
         // 서비스가 죽은 채로 시간이 지난 세션도 앱을 열면 집계됩니다.
         viewModelScope.launch {
-            combine(repository.preferences, secondTicker) { prefs, _ -> prefs.pomodoro.endsAt }
-                .collect { endsAt ->
+            combine(repository.preferences, secondTicker) { prefs, _ -> prefs }
+                .collect { prefs ->
+                    val endsAt = prefs.pomodoro.endsAt
                     if (endsAt != null && endsAt <= System.currentTimeMillis()) {
-                        repository.completePomodoroSession()
+                        repository.completePomodoroSession()?.let { notifyFocusDone(prefs.settings, it) }
                     }
                 }
         }
@@ -625,6 +630,7 @@ class StepLockViewModel(
                     // 백그라운드에서 막히면(안드로이드 12+) 세션은 저장돼 있으니 잠금과
                     // 집계는 감시 서비스가 이어서 합니다. 알림만 늦게 뜹니다.
                     startFocusService = { runCatching { PomodoroService.start(app) } },
+                    notifyFocusDone = { settings, count -> FocusDoneNotifier.notify(app, settings, count) },
                 )
             }
         }
