@@ -31,7 +31,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.steplock.app.R
 import com.steplock.app.data.AuthState
+import com.steplock.app.data.HomeHint
 import com.steplock.app.data.StepSensorState
+import com.steplock.app.data.homeHint
 import com.steplock.app.data.stepSensorState
 import com.steplock.app.service.AppWatchService
 import com.steplock.app.system.AppPermissions
@@ -327,6 +329,7 @@ private fun StepLockNavGraph(
             var batteryUnrestricted by remember {
                 mutableStateOf(AppPermissions.isIgnoringBatteryOptimizations(context))
             }
+            var notificationsOn by remember { mutableStateOf(AppPermissions.areNotificationsOn(context)) }
             // 삼성 헬스 걸음을 읽을 수 있는지. 확인하기 전(null)에는 아무것도 띄우지 않습니다.
             var healthStepsGranted by remember { mutableStateOf<Boolean?>(null) }
             val healthConnectAvailable = remember { viewModel.isHealthConnectAvailable() }
@@ -347,6 +350,7 @@ private fun StepLockNavGraph(
                 shortFormAccessOn = ShortFormAccess.isEnabled(context)
                 stepSensor = stepSensorState(context)
                 batteryUnrestricted = AppPermissions.isIgnoringBatteryOptimizations(context)
+                notificationsOn = AppPermissions.areNotificationsOn(context)
                 homeScope.launch {
                     healthStepsGranted = viewModel.hasHealthStepsPermission()
                     if (healthStepsGranted == true) viewModel.refreshHealthSteps()
@@ -374,8 +378,12 @@ private fun StepLockNavGraph(
                 stepSensor != StepSensorState.Ok &&
                 !suggestHealthSteps &&
                 (healthStepsGranted != true || healthStepsSilent)
-            // 잠근 앱이 있을 때만 — 막을 게 없으면 서비스가 잠들어도 잃는 게 없습니다.
-            val suggestBattery = !batteryUnrestricted && state.settings.blockedAppIds.isNotEmpty()
+            val hint = homeHint(
+                suggestHealthSteps = suggestHealthSteps,
+                batteryUnrestricted = batteryUnrestricted,
+                notificationsOn = notificationsOn,
+                hasBlockedApps = state.settings.blockedAppIds.isNotEmpty(),
+            )
             HomeScreen(
                 userName = state.settings.displayName,
                 stat = state.today,
@@ -418,21 +426,20 @@ private fun StepLockNavGraph(
                     PermissionStep.UsageAccess -> stringResource(R.string.home_permission_usage)
                     PermissionStep.Overlay -> stringResource(R.string.home_permission_overlay)
                 },
-                hintTitle = when {
-                    suggestHealthSteps -> stringResource(R.string.home_hint_health_title)
-                    suggestBattery -> stringResource(R.string.home_hint_battery_title)
-                    else -> null
-                },
-                hintDescription = when {
-                    suggestHealthSteps -> stringResource(R.string.home_hint_health_desc)
-                    suggestBattery -> stringResource(R.string.home_hint_battery_desc)
-                    else -> null
-                },
+                hintTitle = hint?.let { stringResource(it.titleRes) },
+                hintDescription = hint?.let { stringResource(it.descRes) },
                 onHintClick = {
-                    if (suggestHealthSteps) {
-                        runCatching { healthStepsRequest.launch(setOf(viewModel.healthStepsPermission)) }
-                    } else {
-                        context.startActivity(AppPermissions.appDetailsSettings(context))
+                    when (hint) {
+                        HomeHint.HealthSteps ->
+                            runCatching { healthStepsRequest.launch(setOf(viewModel.healthStepsPermission)) }
+                        HomeHint.Battery ->
+                            context.startActivity(AppPermissions.appDetailsSettings(context))
+                        HomeHint.Notifications -> {
+                            // 켜는 순간 스텝락으로 돌아오게 지켜봅니다.
+                            PermissionReturn.watch(context, AppPermissions::areNotificationsOn)
+                            context.startActivity(AppPermissions.notificationSettings(context))
+                        }
+                        null -> Unit
                     }
                 },
                 onWarningClick = onWarningClick@{

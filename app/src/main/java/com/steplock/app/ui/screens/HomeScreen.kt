@@ -101,7 +101,7 @@ fun HomeScreen(
     onWarningClick: () -> Unit,
     modifier: Modifier = Modifier,
     /**
-     * 고장은 아니지만 해 두면 좋은 일(삼성 헬스 걸음 연결 · 배터리 제한 풀기). 경고보다
+     * 고장은 아니지만 해 두면 좋은 일(삼성 헬스 걸음 연결 · 배터리 제한 풀기 · 알림 켜기). 경고보다
      * 조용하게, 경고가 없을 때만 보입니다. 없으면 null.
      */
     hintTitle: String? = null,

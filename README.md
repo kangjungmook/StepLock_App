@@ -241,6 +241,10 @@ Health Connect**에서 걸음 보내기가 켜져 있는지 확인하세요 — 
 앱 정보 화면이 열립니다(배터리 → "제한 없음"). 바로 묻는 대화상자(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)는
 플레이 정책상 쓰임새가 제한돼 쓰지 않았습니다.
 
+**알림.** 알림이 꺼져 있으면 잠금은 그대로 되지만 "잠금이 풀렸어요" · "집중 한 번 끝!"이 오지 않습니다. 잠근 앱이
+있을 때 홈이 안내하고, 누르면 스텝락의 알림 설정이 열립니다. 홈 안내는 한 번에 하나만, 걸음 연결 → 배터리 → 알림
+순서로 보입니다([`HomeHint.kt`](app/src/main/java/com/steplock/app/data/HomeHint.kt)).
+
 수면은 Health Connect의 `SleepSessionRecord` 중 **오늘 끝난 세션**을 분으로 합칩니다
 ([`SleepMinutes.kt`](app/src/main/java/com/steplock/app/data/SleepMinutes.kt)) — 어젯밤 23시에 자서
 오늘 7시에 깼으면 8시간이 통째로 오늘 몫입니다. 건강 앱들이 수면을 깬 날로 치는 것과 같습니다.
